@@ -50,7 +50,8 @@ namespace HollowTower.Enemies
             Vector3 target = player.position;
             target.y = origin.y;
             EnemyProjectile.Spawn(origin, target - origin, data.projectileSpeed, data.projectileRadius,
-                                  Damage, data.projectileColor, gameObject);
+                                  Damage, data.projectileColor, gameObject,
+                                  data.projectileVfx, data.projectileHitVfx, data.projectileVfxScale);
         }
 
         private bool CanSeePlayer()

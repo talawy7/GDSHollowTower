@@ -1,6 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // Week 2: Claude updated the bindings to the new GDD controls (section 5.1).
+// Week 4: Ctrl + wheel is left for camera zoom.
 //
 // Reads keyboard + mouse with the new Input System and exposes simple values.
 //   WASD move, mouse aim, left click Normal Attack,
@@ -34,11 +35,12 @@ namespace HollowTower.Player
         public bool DeliveryReleased => delivery.WasReleasedThisFrame();
         public bool ChainReactionPressed => chainReaction.WasPressedThisFrame();
 
-        /// <summary>+1 / -1 when the wheel scrolls this frame, otherwise 0.</summary>
+        /// <summary>+1 / -1 when the wheel scrolls this frame, otherwise 0. Ctrl + wheel is camera zoom, so it reads 0 then.</summary>
         public int Scroll
         {
             get
             {
+                if (Keyboard.current != null && Keyboard.current.ctrlKey.isPressed) return 0;
                 float y = scroll.ReadValue<Vector2>().y;
                 return y > 0.01f ? 1 : y < -0.01f ? -1 : 0;
             }

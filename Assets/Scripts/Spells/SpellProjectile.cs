@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// Week 4: Claude added particle visuals (cast flash, flying effect, hit effect).
 //
 // A moving spell ball. Used by every attack (GDD 5.3):
 //   Normal / Projectile: stops at the first enemy
@@ -19,6 +20,7 @@ namespace HollowTower.Spells
         private Vector3 direction;
         private float speed, radius, distanceLeft, explosionRadius;
         private bool pierces;
+        private GameObject visual;
 
         private readonly HashSet<Health> alreadyHit = new HashSet<Health>();
         private readonly RaycastHit[] hitBuffer = new RaycastHit[32];
@@ -37,7 +39,10 @@ namespace HollowTower.Spells
             proj.pierces = p.attack.piercesEnemies;
             proj.explosionRadius = p.attack.explosionRadius;
 
-            SpellVisuals.AttachBall(go.transform, p.Color, p.attack.radius * 2f);
+            go.transform.rotation = Quaternion.LookRotation(proj.direction);
+            if (p.attack.vfx != null) proj.visual = SpellVfx.Attach(go.transform, p.attack.vfx, p.attack.vfxScale);
+            else SpellVisuals.AttachBall(go.transform, p.Color, p.attack.radius * 2f);
+            SpellVfx.Spawn(p.attack.castVfx, origin, go.transform.rotation, p.attack.vfxScale);
             return proj;
         }
 
@@ -90,13 +95,23 @@ namespace HollowTower.Spells
         private void Explode(Vector3 point)
         {
             SpellHit.Explode(payload, point, explosionRadius);
-            SpellVisuals.Burst(point, payload.Color, explosionRadius * 0.8f);
-            Destroy(gameObject);
+            if (payload.attack.hitVfx != null)
+                SpellVfx.Spawn(payload.attack.hitVfx, point, Quaternion.LookRotation(-direction), payload.attack.vfxScale * 1.5f);
+            else SpellVisuals.Burst(point, payload.Color, explosionRadius * 0.8f);
+            End();
         }
 
         private void Impact(Vector3 point)
         {
-            SpellVisuals.Burst(point, payload.Color, Mathf.Max(0.5f, radius * 3f));
+            if (payload.attack.hitVfx != null)
+                SpellVfx.Spawn(payload.attack.hitVfx, point, Quaternion.LookRotation(-direction), payload.attack.vfxScale);
+            else SpellVisuals.Burst(point, payload.Color, Mathf.Max(0.5f, radius * 3f));
+            End();
+        }
+
+        private void End()
+        {
+            SpellVfx.DetachAndFade(visual); // trails and smoke fade out instead of vanishing
             Destroy(gameObject);
         }
 

@@ -64,6 +64,16 @@ namespace HollowTower.Data
         [Header("Explosion")]
         [Tooltip("More than 0 = explodes on impact and hits everything in this radius (Nova).")]
         public float explosionRadius;
+
+        [Header("Visuals (optional)")]
+        [Tooltip("Particle prefab that flies with the spell (e.g. a Hovl 'Projectile N'). Empty = simple glowing ball.")]
+        public GameObject vfx;
+        [Tooltip("One-shot effect at the witch's hand when cast (e.g. Hovl 'Flash N').")]
+        public GameObject castVfx;
+        [Tooltip("One-shot effect where it hits (e.g. Hovl 'Hit N').")]
+        public GameObject hitVfx;
+        [Tooltip("Size of the effects.")]
+        public float vfxScale = 1f;
     }
 
     [Serializable]

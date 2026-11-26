@@ -37,6 +37,10 @@ MonoBehaviour:
     maxDistance: 24
     piercesEnemies: 0
     explosionRadius: 0
+    vfx: {fileID: 1481244868773408, guid: 72740f29ee533844cba431f7d8095442, type: 3}
+    castVfx: {fileID: 0}
+    hitVfx: {fileID: 1140696612886092, guid: 5b560e6b1f3f4494b8bf4b354497697e, type: 3}
+    vfxScale: 1.1
   normalFireInterval: 0.18
   projectile:
     displayName: Projectile
@@ -59,6 +63,10 @@ MonoBehaviour:
     maxDistance: 24
     piercesEnemies: 0
     explosionRadius: 0
+    vfx: {fileID: 1032096471364102, guid: 084af1218a1e0ee41a43bdf9d52aea29, type: 3}
+    castVfx: {fileID: 1347307786625236, guid: 5b0ac738fb141244d96b28bbd07be221, type: 3}
+    hitVfx: {fileID: 1065618375357958, guid: 6f8068e2c99ffb04b932ec74e5773db5, type: 3}
+    vfxScale: 0.9
   orb:
     displayName: Orb
     hit:
@@ -80,6 +88,10 @@ MonoBehaviour:
     maxDistance: 16
     piercesEnemies: 1
     explosionRadius: 0
+    vfx: {fileID: 1381080491605798, guid: 9b2879539c049394488bd7a2b3514b6c, type: 3}
+    castVfx: {fileID: 1716391117806116, guid: 6c45d61ea68f82b4eb2c7f1ff7fdcb81, type: 3}
+    hitVfx: {fileID: 1348390491135638, guid: d7d554880214e644bbbbfc89aa884b26, type: 3}
+    vfxScale: 1.4
   nova:
     displayName: Nova
     hit:
@@ -101,6 +113,10 @@ MonoBehaviour:
     maxDistance: 14
     piercesEnemies: 0
     explosionRadius: 3.5
+    vfx: {fileID: 1699459221867030, guid: 281aabf73dcc5844faf849b3dc30c1aa, type: 3}
+    castVfx: {fileID: 1016717492136352, guid: d9a16b144bb6373498d4374fb5d0d3b2, type: 3}
+    hitVfx: {fileID: 1029544359644514, guid: aab2daf1fd2b23f4a9bdbbb38fc95704, type: 3}
+    vfxScale: 1
   chainReaction:
     pullRadius: 6
     pullDuration: 0.35

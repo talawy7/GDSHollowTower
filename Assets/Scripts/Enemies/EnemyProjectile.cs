@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// Week 4: Claude added optional particle visuals.
 //
 // Slow magic bolt shot by enemies (Ghost). Hurts the player, stops at walls.
 // Passes through the player while she is dodging (Health.Invulnerable),
@@ -21,8 +22,12 @@ namespace HollowTower.Enemies
         private Color color;
         private readonly RaycastHit[] hits = new RaycastHit[16];
 
+        private GameObject visual, hitVfx;
+        private float vfxScale = 1f;
+
         public static EnemyProjectile Spawn(Vector3 origin, Vector3 dir, float speed, float radius,
-                                            float damage, Color color, GameObject owner)
+                                            float damage, Color color, GameObject owner,
+                                            GameObject vfx = null, GameObject hitVfx = null, float vfxScale = 1f)
         {
             var go = new GameObject("EnemyBolt");
             go.transform.position = origin;
@@ -34,14 +39,18 @@ namespace HollowTower.Enemies
             p.damage = damage;
             p.owner = owner;
             p.color = color;
-            SpellVisuals.AttachBall(go.transform, color, radius * 2f);
+            go.transform.rotation = Quaternion.LookRotation(p.direction);
+            p.hitVfx = hitVfx;
+            p.vfxScale = vfxScale;
+            if (vfx != null) p.visual = SpellVfx.Attach(go.transform, vfx, vfxScale);
+            else SpellVisuals.AttachBall(go.transform, color, radius * 2f);
             return p;
         }
 
         private void Update()
         {
             life += Time.deltaTime;
-            if (life > MaxLifetime) { Destroy(gameObject); return; }
+            if (life > MaxLifetime) { End(); return; }
 
             float step = speed * Time.deltaTime;
             Vector3 pos = transform.position;
@@ -63,12 +72,20 @@ namespace HollowTower.Enemies
                 var hit = hits[nearestIndex];
                 var h = hit.collider.GetComponentInParent<Health>();
                 if (h != null) h.TakeDamage(damage, owner);
-                SpellVisuals.Burst(hit.distance <= 0f ? pos : hit.point, color, 0.8f);
-                Destroy(gameObject);
+                Vector3 at = hit.distance <= 0f ? pos : hit.point;
+                if (hitVfx != null) SpellVfx.Spawn(hitVfx, at, Quaternion.LookRotation(-direction), vfxScale);
+                else SpellVisuals.Burst(at, color, 0.8f);
+                End();
                 return;
             }
 
             transform.position = pos + direction * step;
+        }
+
+        private void End()
+        {
+            SpellVfx.DetachAndFade(visual);
+            Destroy(gameObject);
         }
     }
 }

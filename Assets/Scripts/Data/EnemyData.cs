@@ -44,6 +44,10 @@ namespace HollowTower.Data
         public float projectileSpeed = 7f;
         public float projectileRadius = 0.3f;
         public Color projectileColor = new Color(0.6f, 1f, 0.8f);
+        [Tooltip("Optional particle prefab for the bolt. Empty = glowing ball.")]
+        public GameObject projectileVfx;
+        public GameObject projectileHitVfx;
+        public float projectileVfxScale = 1f;
 
         [Header("Look")]
         [Tooltip("Ghost floats above the ground.")]

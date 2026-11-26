@@ -30,7 +30,7 @@ namespace HollowTower.EditorTools
 {
     public static class RunScenesBuilder
     {
-        private const string SceneDir = "Assets/Scenes/Run";
+        private const string SceneDir = "Assets/LevelScenes/Run";
         private const string FloorDataDir = "Assets/Data/Floors";
         private const string PlayerPrefabPath = "Assets/Prefabs/Player.prefab";
         /// <summary>The player is on this layer so the NavMesh bake ignores her (2 = Ignore Raycast).</summary>
@@ -59,8 +59,8 @@ namespace HollowTower.EditorTools
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
-            B.EnsureFolder("Assets", "Scenes");
-            B.EnsureFolder("Assets/Scenes", "Run");
+            B.EnsureFolder("Assets", "LevelScenes");
+            B.EnsureFolder("Assets/LevelScenes", "Run");
             B.EnsureFolder("Assets", "Data");
             B.EnsureFolder("Assets/Data", "Floors");
 

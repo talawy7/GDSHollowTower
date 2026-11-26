@@ -7,7 +7,7 @@
 //   2. Creates the data assets with the GDD numbers (only if they don't exist yet,
 //      so your own tuning is never overwritten).
 //   3. Creates enemy prefabs from the Synty models (only if they don't exist yet).
-//   4. Builds Assets/Scenes/CombatTest.unity: a room with a runtime NavMesh,
+//   4. Builds Assets/LevelScenes/CombatTest.unity: a room with a runtime NavMesh,
 //      the capsule player, training dummies and a group of enemies.
 
 using System.Linq;
@@ -34,7 +34,7 @@ namespace HollowTower.EditorTools
         private const string EnemyDataDir = "Assets/Data/Enemies";
         private const string MatDir = "Assets/Data/Materials";
         private const string PrefabDir = "Assets/Prefabs/Enemies";
-        private const string ScenePath = "Assets/Scenes/CombatTest.unity";
+        private const string ScenePath = "Assets/LevelScenes/CombatTest.unity";
 
         private const string SyntyChars = "Assets/levelAssets/PolygonDungeon/Prefabs/Characters";
         private const string GoblinModel = SyntyChars + "/GoblinMonsters/SM_Chr_Goblin_Male_01.prefab";
@@ -157,7 +157,7 @@ namespace HollowTower.EditorTools
             EnsureFolder("Assets", "Resources");
             EnsureFolder("Assets", "Prefabs");
             EnsureFolder("Assets/Prefabs", "Enemies");
-            EnsureFolder("Assets", "Scenes");
+            EnsureFolder("Assets", "LevelScenes");
 
             // ---------- data ----------
             a.stats = LoadOrCreate<PlayerStats>($"{DataDir}/PlayerStats.asset", s => { });

@@ -29,6 +29,9 @@ MonoBehaviour:
   projectileSpeed: 7
   projectileRadius: 0.3
   projectileColor: {r: 0.6, g: 1, b: 0.8, a: 1}
+  projectileVfx: {fileID: 1261555563981962, guid: 24c86df1468884d499ca1d5cb865a6f7, type: 3}
+  projectileHitVfx: {fileID: 1438542530079480, guid: 21710859533a00746ad2bdd323061a2d, type: 3}
+  projectileVfxScale: 0.8
   hoverHeight: 0.5
   soulInk: 2
   eliteHealthMultiplier: 2.5
