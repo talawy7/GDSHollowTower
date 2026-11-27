@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Frost Ink
   description: Ice spells deal +30% damage.
   icon: {fileID: 0}
+  cardArt: {fileID: 21300000, guid: 5a2d3457bd9f76c4189372fcb886f279, type: 3}
   rarity: 0
   modifiers:
   - effect: 4

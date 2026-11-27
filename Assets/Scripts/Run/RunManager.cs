@@ -185,6 +185,13 @@ namespace HollowTower.Run
             else ReturnToCell();
         }
 
+        /// <summary>Pause menu "Restart Run": ends this run (counts as lost, Soul Ink kept) and starts a new one.</summary>
+        public void RestartRun()
+        {
+            if (InRun) EndRun(won: false, killer: "gave up");
+            StartRun();
+        }
+
         /// <summary>Pause menu "Give up": ends the run (counts as a lost run, Soul Ink is kept).</summary>
         public void AbandonRun()
         {

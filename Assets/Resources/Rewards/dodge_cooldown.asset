@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Shadow Slip
   description: Dodge cooldown -30%.
   icon: {fileID: 0}
+  cardArt: {fileID: 21300000, guid: 985657ac285b0b044927eb4c8f503e7d, type: 3}
   rarity: 0
   modifiers:
   - effect: 9

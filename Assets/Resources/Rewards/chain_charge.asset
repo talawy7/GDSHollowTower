@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Restless Spirit
   description: Chain Reaction (Q) charges 40% faster.
   icon: {fileID: 0}
+  cardArt: {fileID: 21300000, guid: f16a2edcc0469004582c8fa530b586a4, type: 3}
   rarity: 1
   modifiers:
   - effect: 7

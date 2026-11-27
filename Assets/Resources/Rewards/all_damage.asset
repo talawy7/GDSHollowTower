@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Sharpened Quill
   description: All spells deal +15% damage.
   icon: {fileID: 0}
+  cardArt: {fileID: 21300000, guid: ba226b7b258b1454d8562676db1ca5da, type: 3}
   rarity: 1
   modifiers:
   - effect: 2

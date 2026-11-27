@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Light Steps
   description: Move 12% faster.
   icon: {fileID: 0}
+  cardArt: {fileID: 21300000, guid: 1bd38edb1e9a2ac4ca461296bf944752, type: 3}
   rarity: 0
   modifiers:
   - effect: 8

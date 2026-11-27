@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Soul Siphon
   description: Heal 3 health for every enemy you kill.
   icon: {fileID: 0}
+  cardArt: {fileID: 21300000, guid: b4314aca1bf96674f858d07f05165282, type: 3}
   rarity: 1
   modifiers:
   - effect: 10

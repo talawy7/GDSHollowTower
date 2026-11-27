@@ -15,6 +15,12 @@ MonoBehaviour:
   type: 0
   displayName: Fire
   color: {r: 1, g: 0.45, b: 0.08, a: 1}
+  icon: {fileID: 21300000, guid: ff07cd205fec18046aaeba4b70e085ff, type: 3}
+  normalAttackIcon: {fileID: 21300000, guid: 2b58c0d091d430943bab98dac4e04d4a, type: 3}
+  projectileIcon: {fileID: 21300000, guid: 361ee859545f39e4597507d960e71c29, type: 3}
+  orbIcon: {fileID: 21300000, guid: 07f107772ba9cdc44ac8d533751a014f, type: 3}
+  novaIcon: {fileID: 21300000, guid: 41bc35f900956bb47a732ca614a3a45e, type: 3}
+  chainReactionIcon: {fileID: 21300000, guid: cb5c4eb5ae98d6c4088c831d2f1fe2d1, type: 3}
   playstyle: High damage and damage over time.
   normalAttack:
     displayName: Normal Attack

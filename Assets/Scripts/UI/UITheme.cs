@@ -62,6 +62,19 @@ namespace HollowTower.UI
         public Color settingsTextOnDark = new Color(1f, 0.95f, 0.9f, 1f);
         public Color settingsHighlight = new Color(1f, 0.85f, 0.9f, 1f);
 
+        [Header("Pause menu art (empty = plain style)")]
+        [Tooltip("Whole pause window with its 5 buttons drawn in: Continue, Settings, Restart Run, Return to Main Menu, Quit.")]
+        public Sprite pauseFrame;
+        [Tooltip("The 5 drawn buttons — x, y = center, width, height (0-1 of the picture, 0,0 = bottom-left).")]
+        public Rect[] pauseButtonAreas =
+        {
+            new Rect(0.506f, 0.681f, 0.667f, 0.075f),
+            new Rect(0.506f, 0.576f, 0.667f, 0.075f),
+            new Rect(0.506f, 0.474f, 0.667f, 0.075f),
+            new Rect(0.506f, 0.372f, 0.667f, 0.075f),
+            new Rect(0.506f, 0.265f, 0.667f, 0.075f),
+        };
+
         [Header("Main menu clouds (parallax)")]
         [Tooltip("The menu picture with the sky cut out (tower, ruins, title, buttons). Clouds in layers that are not 'In Front' go behind it.")]
         public Sprite menuForeground;

@@ -15,6 +15,12 @@ MonoBehaviour:
   type: 1
   displayName: Ice
   color: {r: 0.55, g: 0.85, b: 1, a: 1}
+  icon: {fileID: 21300000, guid: 32b53de4df724fe4c978a74f75a8e8a4, type: 3}
+  normalAttackIcon: {fileID: 21300000, guid: 4fab76a1f9ffdd14da0dc10e58b1d540, type: 3}
+  projectileIcon: {fileID: 21300000, guid: 38a2cea35c732e84ca13df88090abb73, type: 3}
+  orbIcon: {fileID: 21300000, guid: 87167c84faf19784e8e5a621ee5798cc, type: 3}
+  novaIcon: {fileID: 21300000, guid: 216d86933592dcb4485b9608c341a89e, type: 3}
+  chainReactionIcon: {fileID: 21300000, guid: a5156de59bef0e44b9d4efa1a88291d0, type: 3}
   playstyle: Crowd control, slowing, and weakening enemies.
   normalAttack:
     displayName: Normal Attack

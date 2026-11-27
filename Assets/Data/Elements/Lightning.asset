@@ -15,6 +15,12 @@ MonoBehaviour:
   type: 2
   displayName: Lightning
   color: {r: 0.85, g: 0.7, b: 1, a: 1}
+  icon: {fileID: 21300000, guid: 3efaf2f7d5d77d04f93d6a2b16fcb635, type: 3}
+  normalAttackIcon: {fileID: 21300000, guid: 5f354adcc4886ec41aa9fa636daef1a0, type: 3}
+  projectileIcon: {fileID: 21300000, guid: 344e01e469fec314989ed111c49d1ba1, type: 3}
+  orbIcon: {fileID: 21300000, guid: bd461d58d1d9e4c4698746bec7e268a0, type: 3}
+  novaIcon: {fileID: 21300000, guid: ecd388411bedf044f9a2696a94374daa, type: 3}
+  chainReactionIcon: {fileID: 21300000, guid: cf5156c3e29c55743883b0331d030c45, type: 3}
   playstyle: Fast attacks, high mobility, and multi-target damage.
   normalAttack:
     displayName: Normal Attack

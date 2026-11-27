@@ -1,5 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 27 Nov: Claude added Tala's pause menu art (5 drawn buttons, glow on hover, pop-in)
+//         and Restart Run (ends this run and starts a new one).
 //
 // Esc during play opens the pause menu (it creates itself, nothing to place):
 //   Resume, Settings, Give Up (back to the Cell, run lost), Main Menu, Quit.
@@ -10,6 +12,7 @@
 using HollowTower.Core;
 using HollowTower.Run;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 namespace HollowTower.UI
@@ -63,6 +66,13 @@ namespace HollowTower.UI
             DontDestroyOnLoad(canvas.gameObject); // destroyed manually on scene change
             UIFactory.Dim(canvas.transform);
 
+            if (theme.pauseFrame != null && theme.pauseButtonAreas != null && theme.pauseButtonAreas.Length >= 5)
+            {
+                BuildArt(theme);
+                GameInput.PushMenu();
+                return;
+            }
+
             buttons = UIFactory.Panel(canvas.transform, new Vector2(520, 640));
             UIFactory.VerticalList(buttons, 16f, 40);
 
@@ -82,6 +92,59 @@ namespace HollowTower.UI
             buttons = (RectTransform)buttons.parent; // hide the whole framed panel when settings open
             GameInput.PushMenu();
         }
+
+        /// <summary>Tala's pause window: the buttons are drawn in the picture; glowing click areas go over them.</summary>
+        private void BuildArt(UITheme theme)
+        {
+            var frame = UIFactory.Image(canvas.transform, "PauseFrame", Color.white, null);
+            frame.sprite = theme.pauseFrame;
+            frame.type = Image.Type.Simple;
+            frame.raycastTarget = true; // clicks on the window don't fall through
+            float height = 920f;
+            float width = height * theme.pauseFrame.rect.width / theme.pauseFrame.rect.height;
+            UIFactory.Center(frame.rectTransform, new Vector2(width, height));
+            buttons = frame.rectTransform;
+            frame.gameObject.AddComponent<PopIn>();
+
+            bool inRun = RunManager.Exists && RunManager.Instance.InRun;
+            System.Action[] actions = { Close, OpenSettings, AskRestart, AskMainMenu, AskQuit };
+            for (int i = 0; i < 5; i++)
+            {
+                var area = theme.pauseButtonAreas[i];
+                var glow = UIFactory.Image(frame.transform, "Button" + i, theme.settingsHighlight, null);
+                glow.sprite = MainMenuAnimator.Soft;
+                var rt = glow.rectTransform;
+                rt.anchorMin = new Vector2(area.x - area.width * 0.55f, area.y - area.height * 0.8f);
+                rt.anchorMax = new Vector2(area.x + area.width * 0.55f, area.y + area.height * 0.8f);
+                rt.offsetMin = rt.offsetMax = Vector2.zero;
+                var b = glow.gameObject.AddComponent<Button>();
+                b.targetGraphic = glow;
+                var c = b.colors;
+                c.normalColor = new Color(1, 1, 1, 0f);
+                c.highlightedColor = new Color(1, 1, 1, 0.4f);
+                c.selectedColor = new Color(1, 1, 1, 0f);
+                c.pressedColor = new Color(1, 1, 1, 0.65f);
+                c.disabledColor = new Color(1, 1, 1, 0f);
+                c.fadeDuration = 0.12f;
+                b.colors = c;
+                var action = actions[i];
+                b.onClick.AddListener(() => action());
+
+                if (i == 2 && !inRun)
+                {
+                    // Not in a run (Cell / test scene): Restart Run is greyed out.
+                    b.interactable = false;
+                    var shade = UIFactory.Image(frame.transform, "RestartDisabled", new Color(0.1f, 0.04f, 0.08f, 0.55f), null);
+                    shade.raycastTarget = false;
+                    shade.rectTransform.anchorMin = new Vector2(area.x - area.width * 0.4f, area.y - area.height * 0.38f);
+                    shade.rectTransform.anchorMax = new Vector2(area.x + area.width * 0.4f, area.y + area.height * 0.38f);
+                    shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
+                }
+            }
+        }
+
+        private void AskRestart() => Ask("Restart this run?\n<size=24>The current run ends (rewards are lost, Soul Ink is kept) and a new run starts.</size>",
+            "Restart", () => { Close(); RunManager.Instance.RestartRun(); });
 
         private void Close()
         {
@@ -127,5 +190,20 @@ namespace HollowTower.UI
                 Application.Quit();
 #endif
             });
+    }
+
+    /// <summary>Small pop-in when a window opens (works while the game is paused).</summary>
+    public class PopIn : MonoBehaviour
+    {
+        private float start;
+        private void OnEnable() => start = Time.unscaledTime;
+        private void Update()
+        {
+            float p = Mathf.Clamp01((Time.unscaledTime - start) / 0.22f);
+            float e = 1f - (1f - p) * (1f - p) * (1f - p);
+            float s = Mathf.Lerp(0.9f, 1f, e);
+            transform.localScale = new Vector3(s, s, 1f);
+            if (p >= 1f) enabled = false;
+        }
     }
 }

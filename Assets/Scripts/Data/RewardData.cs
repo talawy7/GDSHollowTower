@@ -44,6 +44,8 @@ namespace HollowTower.Data
         public string displayName = "Reward";
         [TextArea] public string description;
         public Sprite icon;
+        [Tooltip("Full card picture (frame, icon and text drawn in). If every offered reward has one, the reward screen shows these.")]
+        public Sprite cardArt;
         public RewardRarity rarity = RewardRarity.Common;
         public List<RewardModifier> modifiers = new List<RewardModifier>();
 

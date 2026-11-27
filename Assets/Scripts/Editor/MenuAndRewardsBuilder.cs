@@ -163,6 +163,91 @@ namespace HollowTower.EditorTools
             Debug.Log("[Hollow Tower] Settings art set in UITheme" + (theme.settingsFrame != null ? "." : " — frame MISSING."));
         }
 
+        private const string PauseArtPath = "Assets/Art/UI/Pause/PauseMenu.png";
+        private const string RewardCardDir = "Assets/Art/UI/Rewards";
+
+        /// <summary>Tala's pause window (Assets/Art/UI/Pause/PauseMenu.png) into the UI theme.</summary>
+        [MenuItem("Hollow Tower/Use Pause Menu Art")]
+        public static void UsePauseArt()
+        {
+            if (!MakeSprite(PauseArtPath, mipmaps: false)) { Debug.LogWarning("[Hollow Tower] Missing " + PauseArtPath); return; }
+            var theme = SpellTestSceneBuilder.LoadOrCreate<UITheme>("Assets/Resources/UITheme.asset", _ => { });
+            theme.pauseFrame = AssetDatabase.LoadAssetAtPath<Sprite>(PauseArtPath);
+            EditorUtility.SetDirty(theme);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Hollow Tower] Pause menu art set in UITheme.");
+        }
+
+        /// <summary>Gives each reward its card picture: Assets/Art/UI/Rewards/Card_&lt;reward id&gt;.png.</summary>
+        [MenuItem("Hollow Tower/Use Reward Card Art")]
+        public static void UseRewardCards()
+        {
+            int set = 0, missing = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:RewardData", new[] { RewardDir }))
+            {
+                var reward = AssetDatabase.LoadAssetAtPath<RewardData>(AssetDatabase.GUIDToAssetPath(guid));
+                string path = $"{RewardCardDir}/Card_{reward.id}.png";
+                if (MakeSprite(path, mipmaps: false))
+                {
+                    reward.cardArt = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                    EditorUtility.SetDirty(reward);
+                    set++;
+                }
+                else
+                {
+                    missing++;
+                    Debug.LogWarning($"[Hollow Tower] No card picture for reward '{reward.id}' (expected {path}). It will use the plain card.");
+                }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Hollow Tower] Reward card art: {set} set, {missing} missing.");
+        }
+
+        private const string IconDir = "Assets/Art/UI/Icons";
+
+        /// <summary>
+        /// Puts the skill and element icons (Assets/Art/UI/Icons/&lt;Element&gt;_&lt;Skill&gt;.png and
+        /// Element_&lt;Element&gt;.png) on the element assets in Assets/Data/Elements, for the HUD.
+        /// </summary>
+        [MenuItem("Hollow Tower/Use Skill Icons")]
+        public static void UseSkillIcons()
+        {
+            Sprite S(string file)
+            {
+                string path = $"{IconDir}/{file}.png";
+                return MakeSprite(path, mipmaps: false) ? AssetDatabase.LoadAssetAtPath<Sprite>(path) : null;
+            }
+
+            int count = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:ElementData"))
+            {
+                var e = AssetDatabase.LoadAssetAtPath<ElementData>(AssetDatabase.GUIDToAssetPath(guid));
+                string el = e.type.ToString(); // Fire / Ice / Lightning
+                e.icon = S($"Element_{el}");
+                e.normalAttackIcon = S($"{el}_Normal");
+                e.projectileIcon = S($"{el}_Projectile");
+                e.orbIcon = S($"{el}_Orb");
+                e.novaIcon = S($"{el}_Nova");
+                e.chainReactionIcon = S($"{el}_ChainReaction");
+                EditorUtility.SetDirty(e);
+                count++;
+                if (e.icon == null || e.projectileIcon == null) Debug.LogWarning($"[Hollow Tower] Some icons missing for {el}.");
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Hollow Tower] Skill icons set on {count} elements.");
+        }
+
+        /// <summary>Runs all the art setup steps at once.</summary>
+        [MenuItem("Hollow Tower/Use All UI Art", priority = 0)]
+        public static void UseAllArt()
+        {
+            UseMenuArt();
+            UseSettingsArt();
+            UsePauseArt();
+            UseRewardCards();
+            UseSkillIcons();
+        }
+
         private static bool MakeSprite(string path, bool mipmaps) => MakeSprite(path, mipmaps, Vector4.zero);
 
         private static bool MakeSprite(string path, bool mipmaps, Vector4 border)
@@ -174,7 +259,10 @@ namespace HollowTower.EditorTools
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = mipmaps;
             importer.maxTextureSize = 4096;
-            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            // UI art: full quality (no compression, no mipmaps = sharpest). Clouds keep mipmaps + compression (there are many).
+            importer.textureCompression = mipmaps ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.npotScale = TextureImporterNPOTScale.None;
             importer.spriteBorder = border;
             importer.SaveAndReimport();
             return true;

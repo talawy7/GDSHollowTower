@@ -1,0 +1,412 @@
+// AI-assisted: Claude (Anthropic) wrote the first version of this script.
+// Team changes: (none yet)
+//
+// The in-game HUD (GDD 5.x), built with Unity UI and Tala's icons. It creates itself
+// in any scene that has a player — nothing to place.
+//   Top-left      health bar (with a lighter "recent damage" part that drains)
+//   Top-right     Soul Ink this run, floor / wave
+//   Bottom-center the 2 skill slots (element icons; scroll or 1/2 switches),
+//                 Normal Attack (LMB), Delivery style (E) with cooldown sweep,
+//                 Chain Reaction (Q) with charge fill, Dodge (Space)
+//   Hold E        the 3 delivery styles pop up above the E slot; the picked one is big
+// Icons come from each ElementData (Hollow Tower > Use Skill Icons).
+// The old text panel is still there for testing: F1.
+
+using HollowTower.Core;
+using HollowTower.Data;
+using HollowTower.Player;
+using HollowTower.Run;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace HollowTower.UI
+{
+    public class GameHUD : MonoBehaviour
+    {
+        public static bool Active => instance != null && instance.root != null && instance.root.gameObject.activeSelf;
+        private static GameHUD instance;
+
+        // player
+        private PlayerController player;
+        private Health health;
+        private SpellLoadout loadout;
+        private DeliveryAbility delivery;
+        private ChainReactionAbility chain;
+        private WaveSpawner waves;
+
+        // ui
+        private Canvas canvas;
+        private RectTransform root;
+        private Image hpFill, hpTrail;
+        private Text hpText, inkText, floorText;
+        private readonly Slot[] elementSlots = new Slot[2];
+        private Slot normalSlot, deliverySlot, chainSlot, dodgeSlot;
+        private RectTransform chooser;
+        private readonly Slot[] chooserSlots = new Slot[3];
+        private float trail = 1f;
+
+        private static Sprite circle;
+
+        private class Slot
+        {
+            public RectTransform rt;
+            public Image icon, glow, shade;
+            public Text key, timer;
+        }
+
+        // ---------- creation ----------
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Bootstrap()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            TryCreate();
+        }
+
+        private static void OnSceneLoaded(Scene s, LoadSceneMode m) => TryCreate();
+
+        private static void TryCreate()
+        {
+            if (instance != null) return;
+            var p = FindAnyObjectByType<PlayerController>();
+            if (p == null) return;
+            var go = new GameObject("GameHUD");
+            instance = go.AddComponent<GameHUD>();
+            instance.Build(p);
+        }
+
+        private void OnDestroy()
+        {
+            if (instance == this) instance = null;
+        }
+
+        private static Sprite white;
+        private static Sprite White => white != null ? white
+            : white = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f));
+
+        /// <summary>Hard-edged filled circle, used for the cooldown sweeps.</summary>
+        private static Sprite Circle
+        {
+            get
+            {
+                if (circle != null) return circle;
+                const int n = 128;
+                var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                        float d = Mathf.Sqrt(dx * dx + dy * dy);
+                        tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01((1f - d) * n * 0.5f)));
+                    }
+                tex.Apply();
+                circle = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+                return circle;
+            }
+        }
+
+        private void Build(PlayerController p)
+        {
+            player = p;
+            health = p.GetComponent<Health>();
+            loadout = p.GetComponent<SpellLoadout>();
+            delivery = p.GetComponent<DeliveryAbility>();
+            chain = p.GetComponent<ChainReactionAbility>();
+            waves = FindAnyObjectByType<WaveSpawner>();
+
+            var theme = UIFactory.Theme;
+            canvas = UIFactory.CreateCanvas("GameHUDCanvas", 20);
+            canvas.transform.SetParent(transform, false);
+            root = UIFactory.Rect(canvas.transform, "HUD");
+            UIFactory.Stretch(root);
+
+            BuildHealth(theme);
+            BuildTopRight(theme);
+            BuildBottom(theme);
+        }
+
+        private void BuildHealth(UITheme theme)
+        {
+            var box = UIFactory.Rect(root, "Health");
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0, 1);
+            box.anchoredPosition = new Vector2(36, -30);
+            box.sizeDelta = new Vector2(460, 40);
+
+            var back = UIFactory.Image(box, "Back", Color.white, theme.sliderTrackSprite);
+            if (theme.sliderTrackSprite == null) back.color = theme.panel;
+            UIFactory.Stretch(back.rectTransform);
+
+            var inner = UIFactory.Rect(box, "Inner");
+            UIFactory.Stretch(inner);
+            inner.offsetMin = new Vector2(16, 10);
+            inner.offsetMax = new Vector2(-16, -10);
+            hpTrail = Bar(inner, "Trail", new Color(1f, 0.75f, 0.7f, 0.85f));
+            hpFill = Bar(inner, "Fill", new Color(0.78f, 0.13f, 0.2f, 1f));
+
+            hpText = UIFactory.Label(box, "", 24, theme.settingsTextOnDark, TextAnchor.MiddleCenter);
+            hpText.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.9f);
+            UIFactory.Stretch(hpText.rectTransform);
+        }
+
+        private static Image Bar(Transform parent, string name, Color color)
+        {
+            var img = UIFactory.Image(parent, name, color, null);
+            img.sprite = White; // Filled images need a sprite
+            img.type = Image.Type.Filled;
+            img.fillMethod = Image.FillMethod.Horizontal;
+            img.fillOrigin = 0;
+            UIFactory.Stretch(img.rectTransform);
+            img.raycastTarget = false;
+            return img;
+        }
+
+        private void BuildTopRight(UITheme theme)
+        {
+            var box = UIFactory.Rect(root, "TopRight");
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(1, 1);
+            box.anchoredPosition = new Vector2(-36, -26);
+            box.sizeDelta = new Vector2(700, 90);
+
+            var drop = UIFactory.Image(box, "InkGlow", new Color(0.3f, 0.95f, 0.85f, 0.9f), null);
+            drop.sprite = MainMenuAnimator.Soft;
+            drop.rectTransform.anchorMin = drop.rectTransform.anchorMax = new Vector2(1, 1);
+            drop.rectTransform.sizeDelta = new Vector2(34, 34);
+            drop.rectTransform.anchoredPosition = new Vector2(-17, -20);
+
+            inkText = UIFactory.Label(box, "", 30, theme.text, TextAnchor.MiddleRight);
+            inkText.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.9f);
+            inkText.rectTransform.anchorMin = new Vector2(0, 0.5f);
+            inkText.rectTransform.anchorMax = new Vector2(1, 1);
+            inkText.rectTransform.offsetMin = Vector2.zero;
+            inkText.rectTransform.offsetMax = new Vector2(-44, 0);
+
+            floorText = UIFactory.Label(box, "", 24, theme.textDim, TextAnchor.MiddleRight);
+            floorText.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.9f);
+            floorText.rectTransform.anchorMin = new Vector2(0, 0);
+            floorText.rectTransform.anchorMax = new Vector2(1, 0.5f);
+            floorText.rectTransform.offsetMin = Vector2.zero;
+            floorText.rectTransform.offsetMax = new Vector2(-6, 0);
+        }
+
+        private void BuildBottom(UITheme theme)
+        {
+            var bar = UIFactory.Rect(root, "SkillBar");
+            bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0.5f, 0);
+            bar.anchoredPosition = new Vector2(0, 46);
+            bar.sizeDelta = new Vector2(900, 140);
+
+            // x positions (center of each slot)
+            elementSlots[0] = MakeSlot(bar, "Element1", new Vector2(-370, 60), 96, "1");
+            elementSlots[1] = MakeSlot(bar, "Element2", new Vector2(-262, 60), 96, "2");
+            normalSlot = MakeSlot(bar, "Normal", new Vector2(-110, 60), 118, "LMB");
+            deliverySlot = MakeSlot(bar, "Delivery", new Vector2(30, 60), 118, "E");
+            chainSlot = MakeSlot(bar, "Chain", new Vector2(170, 60), 118, "Q");
+            dodgeSlot = MakeSlot(bar, "Dodge", new Vector2(300, 52), 78, "Space");
+            dodgeSlot.icon.sprite = MainMenuAnimator.Soft;
+            dodgeSlot.icon.color = new Color(0.75f, 0.7f, 0.9f, 0.55f);
+
+            // Delivery chooser (hold E): 3 icons above the E slot.
+            chooser = UIFactory.Rect(bar, "DeliveryChooser");
+            chooser.anchorMin = chooser.anchorMax = new Vector2(0.5f, 0);
+            chooser.anchoredPosition = new Vector2(30, 210);
+            chooser.sizeDelta = new Vector2(400, 140);
+            float[] xs = { -125, 0, 125 };
+            float[] ys = { -10, 18, -10 };
+            for (int i = 0; i < 3; i++)
+            {
+                chooserSlots[i] = MakeSlot(chooser, "Option" + i, new Vector2(xs[i], ys[i]), 104, "");
+                chooserSlots[i].rt.anchorMin = chooserSlots[i].rt.anchorMax = new Vector2(0.5f, 0.5f);
+            }
+            chooser.gameObject.SetActive(false);
+        }
+
+        private Slot MakeSlot(RectTransform parent, string name, Vector2 pos, float size, string key)
+        {
+            var theme = UIFactory.Theme;
+            var rt = UIFactory.Rect(parent, name);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0);
+            rt.sizeDelta = new Vector2(size, size);
+            rt.anchoredPosition = pos;
+            var s = new Slot { rt = rt };
+
+            s.glow = UIFactory.Image(rt, "Glow", Color.white, null);
+            s.glow.sprite = MainMenuAnimator.Soft;
+            s.glow.raycastTarget = false;
+            UIFactory.Center(s.glow.rectTransform, new Vector2(size * 1.6f, size * 1.6f));
+            SetAlpha(s.glow, 0f);
+
+            s.icon = UIFactory.Image(rt, "Icon", Color.white, null);
+            s.icon.preserveAspect = true;
+            s.icon.raycastTarget = false;
+            UIFactory.Stretch(s.icon.rectTransform);
+
+            // Dark cooldown sweep over the round part of the icon.
+            s.shade = UIFactory.Image(rt, "Shade", new Color(0.03f, 0.01f, 0.05f, 0.72f), null);
+            s.shade.sprite = Circle;
+            s.shade.type = Image.Type.Filled;
+            s.shade.fillMethod = Image.FillMethod.Radial360;
+            s.shade.fillOrigin = (int)Image.Origin360.Top;
+            s.shade.fillClockwise = false;
+            s.shade.fillAmount = 0f;
+            s.shade.raycastTarget = false;
+            UIFactory.Center(s.shade.rectTransform, new Vector2(size * 0.84f, size * 0.84f));
+
+            s.timer = UIFactory.Label(rt, "", Mathf.RoundToInt(size * 0.3f), Color.white, TextAnchor.MiddleCenter);
+            s.timer.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 1f);
+            UIFactory.Stretch(s.timer.rectTransform);
+
+            if (!string.IsNullOrEmpty(key))
+            {
+                s.key = UIFactory.Label(rt, key, 22, theme.text, TextAnchor.MiddleCenter);
+                s.key.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 1f);
+                s.key.rectTransform.anchorMin = new Vector2(0, 0);
+                s.key.rectTransform.anchorMax = new Vector2(1, 0);
+                s.key.rectTransform.pivot = new Vector2(0.5f, 1f);
+                s.key.rectTransform.sizeDelta = new Vector2(40, 28);
+                s.key.rectTransform.anchoredPosition = new Vector2(0, -2);
+            }
+            return s;
+        }
+
+        // ---------- update ----------
+
+        private void Update()
+        {
+            if (player == null)
+            {
+                // Player gone (scene change): rebuild for the next scene.
+                Destroy(gameObject);
+                return;
+            }
+
+            // Hide under menus and when dead.
+            bool show = !GameInput.MenuOpen && (health == null || !health.IsDead);
+            if (root.gameObject.activeSelf != show) root.gameObject.SetActive(show);
+            if (!show) return;
+
+            float t = Time.unscaledTime;
+            UpdateHealth();
+            UpdateTopRight();
+
+            var element = loadout != null ? loadout.Current : null;
+            Color ec = element != null ? element.color : Color.white;
+
+            // Element slots: the active one is big and glowing, the other dimmed.
+            for (int i = 0; i < 2; i++)
+            {
+                var s = elementSlots[i];
+                var e = loadout != null && i < loadout.Slots.Count ? loadout.Slots[i] : null;
+                s.icon.sprite = e != null ? e.icon : null;
+                s.icon.enabled = s.icon.sprite != null;
+                bool active = loadout != null && loadout.CurrentIndex == i;
+                float sc = active ? 1.12f : 0.85f;
+                s.rt.localScale = Vector3.Lerp(s.rt.localScale, new Vector3(sc, sc, 1f), 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
+                s.icon.color = active ? Color.white : new Color(0.6f, 0.55f, 0.65f, 0.8f);
+                SetGlow(s, e != null ? e.color : Color.white, active ? 0.45f + 0.1f * Mathf.Sin(t * 2.5f) : 0f);
+            }
+
+            // Normal attack.
+            normalSlot.icon.sprite = element != null ? element.normalAttackIcon : null;
+            normalSlot.icon.enabled = normalSlot.icon.sprite != null;
+
+            // Delivery (E): icon of the selected style, cooldown sweep and seconds.
+            if (delivery != null)
+            {
+                deliverySlot.icon.sprite = element != null ? element.GetDeliveryIcon(delivery.Selected) : null;
+                deliverySlot.icon.enabled = deliverySlot.icon.sprite != null;
+                deliverySlot.shade.fillAmount = delivery.Cooldown01;
+                deliverySlot.timer.text = delivery.Ready ? "" : Mathf.CeilToInt(delivery.CooldownLeft).ToString();
+                SetGlow(deliverySlot, ec, delivery.Ready ? 0.25f + 0.15f * Mathf.Sin(t * 3f) : 0f);
+                UpdateChooser(element, ec, t);
+            }
+
+            // Chain Reaction (Q): fills up as you deal damage, pulses when ready.
+            if (chain != null)
+            {
+                chainSlot.icon.sprite = element != null ? element.chainReactionIcon : null;
+                chainSlot.icon.enabled = chainSlot.icon.sprite != null;
+                chainSlot.shade.fillAmount = 1f - chain.Charge01;
+                chainSlot.timer.text = chain.Ready ? "" : Mathf.RoundToInt(chain.Charge01 * 100f) + "%";
+                chainSlot.timer.fontSize = 24;
+                float pulse = chain.Ready ? 0.55f + 0.3f * Mathf.Sin(t * 5f) : 0f;
+                SetGlow(chainSlot, ec, pulse);
+                float sc = chain.Ready ? 1f + 0.05f * Mathf.Sin(t * 5f) : 1f;
+                chainSlot.rt.localScale = new Vector3(sc, sc, 1f);
+            }
+
+            // Dodge.
+            if (player != null)
+            {
+                float cd = player.DodgeCooldown01;
+                dodgeSlot.shade.fillAmount = cd;
+                SetAlpha(dodgeSlot.icon, cd > 0f ? 0.3f : 0.6f);
+            }
+        }
+
+        private void UpdateChooser(ElementData element, Color ec, float t)
+        {
+            bool open = delivery.IsChoosing;
+            if (chooser.gameObject.activeSelf != open) chooser.gameObject.SetActive(open);
+            if (!open) return;
+            DeliveryType[] order = { DeliveryType.Projectile, DeliveryType.Orb, DeliveryType.Nova };
+            for (int i = 0; i < 3; i++)
+            {
+                var s = chooserSlots[i];
+                s.icon.sprite = element != null ? element.GetDeliveryIcon(order[i]) : null;
+                s.icon.enabled = s.icon.sprite != null;
+                bool sel = delivery.Selected == order[i];
+                float sc = sel ? 1.25f : 0.8f;
+                s.rt.localScale = Vector3.Lerp(s.rt.localScale, new Vector3(sc, sc, 1f), 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime));
+                s.icon.color = sel ? Color.white : new Color(0.6f, 0.55f, 0.65f, 0.7f);
+                SetGlow(s, ec, sel ? 0.55f + 0.15f * Mathf.Sin(t * 4f) : 0f);
+                s.shade.fillAmount = delivery.Cooldown01;
+            }
+        }
+
+        private void UpdateHealth()
+        {
+            if (health == null) return;
+            float target = health.Max > 0f ? health.Current / health.Max : 0f;
+            hpFill.fillAmount = target;
+            // The light part catches up slowly, so you can see how much you just lost.
+            trail = target > trail ? target : Mathf.MoveTowards(trail, target, Time.deltaTime * 0.6f);
+            hpTrail.fillAmount = trail;
+            hpText.text = $"{Mathf.CeilToInt(health.Current)} / {Mathf.CeilToInt(health.Max)}";
+        }
+
+        private void UpdateTopRight()
+        {
+            var run = RunManager.Exists ? RunManager.Instance : null;
+            inkText.text = $"Soul Ink  {(run != null ? run.SoulInkThisRun : 0)}";
+
+            if (waves == null) waves = FindAnyObjectByType<WaveSpawner>();
+            string where;
+            if (waves == null) where = "The Cell";
+            else if (run != null && run.InBoss) where = "Boss";
+            else if (run != null && run.FloorCount > 0) where = $"Floor {run.CurrentFloorNumber}/{run.FloorCount}";
+            else where = "Test floor";
+            if (waves != null)
+            {
+                if (waves.Floor != null && !string.IsNullOrEmpty(waves.Floor.displayName)) where += "  ·  " + waves.Floor.displayName;
+                if (waves.Cleared) where += "  ·  Cleared";
+                else if (waves.CurrentWave > 0) where += $"  ·  Wave {waves.CurrentWave}/{waves.WaveCount}";
+            }
+            floorText.text = where;
+        }
+
+        private static void SetGlow(Slot s, Color c, float a)
+        {
+            c.a = Mathf.Clamp01(a);
+            s.glow.color = c;
+        }
+
+        private static void SetAlpha(Graphic g, float a)
+        {
+            var c = g.color;
+            c.a = a;
+            g.color = c;
+        }
+    }
+}

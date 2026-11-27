@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Glass Cannon
   description: All spells deal +40% damage, but -20 max health.
   icon: {fileID: 0}
+  cardArt: {fileID: 21300000, guid: 16b3d1745ba77b74caecb33042e06f0f, type: 3}
   rarity: 2
   modifiers:
   - effect: 2

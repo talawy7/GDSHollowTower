@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 27 Nov: Claude hid the text panel behind F1 now that the real HUD exists.
 // Week 4: Claude made it hide while a menu is open.
 //
 // TEST ONLY. On-screen readout for the combat test scene:
@@ -101,6 +102,7 @@ namespace HollowTower.Testing
         {
             var kb = Keyboard.current;
             if (kb == null || HollowTower.Core.GameInput.MenuOpen) return;
+            if (kb.f1Key.wasPressedThisFrame) ShowDebugPanel = !ShowDebugPanel;
             if (kb.zKey.wasPressedThisFrame) CycleElement();
             if (kb.tKey.wasPressedThisFrame) EnemyBase.AIEnabled = !EnemyBase.AIEnabled;
             if (kb.cKey.wasPressedThisFrame && chain != null) chain.FillCharge();
@@ -161,6 +163,9 @@ namespace HollowTower.Testing
         // is wrapped in an explicit white color tag (inner color tags still win).
         private static void Line(string text, GUIStyle style) => GUILayout.Label($"<color=#F2F2F2>{text}</color>", style);
 
+        /// <summary>F1 shows the old text panel (the real HUD replaces it). Test keys always work.</summary>
+        public static bool ShowDebugPanel;
+
         private void OnGUI()
         {
             if (player == null || loadout == null) return;
@@ -176,7 +181,9 @@ namespace HollowTower.Testing
             small ??= WhiteLabel(11);
             big ??= new GUIStyle(WhiteLabel(32)) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
 
-            var panel = new Rect(10, 10, 360, 275);
+            bool drawPanel = ShowDebugPanel || !HollowTower.UI.GameHUD.Active;
+            var panel = new Rect(10, drawPanel && HollowTower.UI.GameHUD.Active ? 90 : 10, 360, 275);
+            if (drawPanel) {
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
             GUI.DrawTexture(panel, Texture2D.whiteTexture);
             GUI.color = Color.white;
@@ -223,8 +230,9 @@ namespace HollowTower.Testing
             Line($"Last cast: {lastCast}", small);
             string ai = EnemyBase.AIEnabled ? "<color=#7CFC00>on</color>" : "<color=#FF6060>off</color>";
             Line($"<color=#AAAAAA>Z = element   C = fill Q   K = kill all   T = enemy AI ({ai}<color=#AAAAAA>)</color></color>", small);
-            Line("<color=#AAAAAA>Hold E + scroll = pick delivery, release E = cast</color>", small);
+            Line("<color=#AAAAAA>Hold E + scroll = pick delivery, release E = cast   F1 = hide</color>", small);
             GUILayout.EndArea();
+            }
 
             if (won)
             {

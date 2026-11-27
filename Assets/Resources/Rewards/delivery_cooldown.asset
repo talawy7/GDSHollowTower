@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Quick Hands
   description: Delivery style (E) cooldown -25%.
   icon: {fileID: 0}
+  cardArt: {fileID: 21300000, guid: 2de8f56bd4680f14ca82f41fc7758c76, type: 3}
   rarity: 1
   modifiers:
   - effect: 6

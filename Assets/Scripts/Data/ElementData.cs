@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 27 Nov: Claude added HUD icon slots.
 //
 // GDD 5.2: one element (Fire, Ice, Lightning) and everything it can do:
 //   - Normal Attack   (left click, no cooldown)
@@ -20,6 +21,17 @@ namespace HollowTower.Data
         public string displayName = "Element";
         [Tooltip("Spell color. GDD: Fire orange, Ice light blue, Lightning purple-white.")]
         public Color color = Color.white;
+
+        [Header("Icons (HUD) — set by Hollow Tower > Use Skill Icons")]
+        public Sprite icon;
+        public Sprite normalAttackIcon, projectileIcon, orbIcon, novaIcon, chainReactionIcon;
+
+        public Sprite GetDeliveryIcon(DeliveryType d) => d switch
+        {
+            DeliveryType.Orb => orbIcon,
+            DeliveryType.Nova => novaIcon,
+            _ => projectileIcon,
+        };
         [TextArea] public string playstyle;
 
         [Header("Normal Attack (left click)")]

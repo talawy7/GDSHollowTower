@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Mended Pages
   description: Restore 40% of your health.
   icon: {fileID: 0}
+  cardArt: {fileID: 21300000, guid: 130b4e472b9fd8b41a67edcea4fb88c8, type: 3}
   rarity: 0
   modifiers:
   - effect: 0
