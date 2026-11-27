@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71a476b236f274046b3b36b68e0e6ff4, type: 3}
+  m_Name: UITheme
+  m_EditorClassIdentifier: Assembly-CSharp::HollowTower.UI.UITheme
+  font: {fileID: 12800000, guid: 07d52aaaab62a0e4b9c17bb6b4801559, type: 3}
+  panelSprite: {fileID: 0}
+  buttonSprite: {fileID: 0}
+  cardSprite: {fileID: 0}
+  menuBackground: {fileID: 21300000, guid: ab79582a991c4ee47ab5a47a5fed80c5, type: 3}
+  menuArtHasTitleAndButtons: 1
+  menuButtonAreas:
+  - serializedVersion: 2
+    x: 0.326
+    y: 0.48
+    width: 0.18
+    height: 0.062
+  - serializedVersion: 2
+    x: 0.326
+    y: 0.403
+    width: 0.18
+    height: 0.062
+  - serializedVersion: 2
+    x: 0.326
+    y: 0.323
+    width: 0.18
+    height: 0.062
+  - serializedVersion: 2
+    x: 0.326
+    y: 0.244
+    width: 0.18
+    height: 0.062
+  menuFlameSpots:
+  - {x: 0.652, y: 0.522}
+  - {x: 0.547, y: 0.373}
+  - {x: 0.493, y: 0.256}
+  - {x: 0.943, y: 0.362}
+  - {x: 0.841, y: 0.182}
+  - {x: 0.807, y: 0.724}
+  menuTwinkleSpots:
+  - {x: 0.314, y: 0.841}
+  - {x: 0.328, y: 0.609}
+  settingsFrame: {fileID: 21300000, guid: ff97fb189660fe7418b1807ab6da52f2, type: 3}
+  settingsTabAreas:
+  - serializedVersion: 2
+    x: 0.126
+    y: 0.78
+    width: 0.15
+    height: 0.068
+  - serializedVersion: 2
+    x: 0.126
+    y: 0.69
+    width: 0.15
+    height: 0.068
+  - serializedVersion: 2
+    x: 0.127
+    y: 0.599
+    width: 0.15
+    height: 0.068
+  - serializedVersion: 2
+    x: 0.128
+    y: 0.507
+    width: 0.15
+    height: 0.068
+  settingsBackArea:
+    serializedVersion: 2
+    x: 0.119
+    y: 0.147
+    width: 0.13
+    height: 0.068
+  settingsContentArea:
+    serializedVersion: 2
+    x: 0.285
+    y: 0.125
+    width: 0.505
+    height: 0.65
+  keyButtonSprite: {fileID: 21300000, guid: 408997965ff99d641b26a8a892a74c13, type: 3}
+  ornateButtonSprite: {fileID: 21300000, guid: 04c34747c0ec26f49bbbf51ab866588b, type: 3}
+  dropdownSprite: {fileID: 21300000, guid: 04fb437ebd8468342bab33b9a73d9622, type: 3}
+  checkBoxSprite: {fileID: 21300000, guid: 1fd122971d41e5e46b703017d8d551e4, type: 3}
+  checkMarkSprite: {fileID: 21300000, guid: 3ac246a783466114f9b9d4ddc9b584f7, type: 3}
+  sliderTrackSprite: {fileID: 21300000, guid: 735ed09f2a53e984d8f4394d563e1583, type: 3}
+  sliderFillSprite: {fileID: 21300000, guid: 5221f55b96403df43af51d5ba65def0d, type: 3}
+  sliderHandleSprite: {fileID: 21300000, guid: bba0e42689099804da6e89f693191def, type: 3}
+  settingsText: {r: 0.12, g: 0.03, b: 0.11, a: 1}
+  settingsTextOnDark: {r: 1, g: 0.95, b: 0.9, a: 1}
+  settingsHighlight: {r: 1, g: 0.85, b: 0.9, a: 1}
+  menuForeground: {fileID: 21300000, guid: c38de0f04a4a13747969d62bcec08657, type: 3}
+  menuClouds:
+  - {fileID: 21300000, guid: d67d1795e7fc7604493f321f4ac74467, type: 3}
+  - {fileID: 21300000, guid: 9064e2ad068fdec4aa82d38b396ea014, type: 3}
+  - {fileID: 21300000, guid: 1b4fc1e5869c4ca42aeb4b8d3da00320, type: 3}
+  - {fileID: 21300000, guid: cad9518d8f76b0d4d893fdd43ba9d105, type: 3}
+  - {fileID: 21300000, guid: b5a2bb5ba6e15db449606c086cb55a2d, type: 3}
+  - {fileID: 21300000, guid: 1c48afae0d288244e907bc8dd63162b9, type: 3}
+  - {fileID: 21300000, guid: 3170c9e9aa6277e4fac5158bbd596dc2, type: 3}
+  - {fileID: 21300000, guid: 339cee8c2fb02294ca4c14eac98e965a, type: 3}
+  - {fileID: 21300000, guid: 133b153956e84f44786bd3175f702d09, type: 3}
+  - {fileID: 21300000, guid: 1035b71a27f48b84b9c4f521fb969522, type: 3}
+  - {fileID: 21300000, guid: ef168371fe5ce844aa6c9c1fc700b0fa, type: 3}
+  - {fileID: 21300000, guid: 184f6b9de25c7514c9e9cae288c44250, type: 3}
+  - {fileID: 21300000, guid: 6c6fc0b517163674aba7324b36b03c89, type: 3}
+  - {fileID: 21300000, guid: 821ff1bca0103a443abca7ff1d5c18db, type: 3}
+  - {fileID: 21300000, guid: 1073ca8d7e9e81b4aa0dd269e0cdeb09, type: 3}
+  - {fileID: 21300000, guid: f0b6de6c78f2b3e45a95d851aa180198, type: 3}
+  - {fileID: 21300000, guid: 1634d2e1a13196349bb8e509b7242a06, type: 3}
+  - {fileID: 21300000, guid: e1399ecc5ab8de64fb867282326321d3, type: 3}
+  - {fileID: 21300000, guid: 9842ad9cd45811c46be72355a9f363c9, type: 3}
+  - {fileID: 21300000, guid: f14d8fba9c1d2524a9abe17fffad9fa7, type: 3}
+  - {fileID: 21300000, guid: a1b4510b95f75b84791a426272a43dfc, type: 3}
+  - {fileID: 21300000, guid: 77bfcae07eb1a094286e3c0a901fcdad, type: 3}
+  - {fileID: 21300000, guid: dde83de3445cddf4e8363feb18e38e62, type: 3}
+  - {fileID: 21300000, guid: 41b3663c455142b48a7d2b7482b17d1e, type: 3}
+  - {fileID: 21300000, guid: 479a68c28ab1ee94cb5d04166518caca, type: 3}
+  - {fileID: 21300000, guid: 67b0ec75d9fa1384c96aeb22a0d9295a, type: 3}
+  - {fileID: 21300000, guid: 925f30fd4617f0241af9db62c6e9557a, type: 3}
+  - {fileID: 21300000, guid: 617a49aec6ac99842819277364e2d34d, type: 3}
+  - {fileID: 21300000, guid: e918962929b336b4eb231ace887180f1, type: 3}
+  - {fileID: 21300000, guid: 084410675429bc14ab669b087d44d9c2, type: 3}
+  - {fileID: 21300000, guid: bcfdac4abf93c2a45917aae055b596b7, type: 3}
+  - {fileID: 21300000, guid: d5cf1c2c4d8050942984dcf0d37d85ab, type: 3}
+  menuCloudLayers:
+  - name: Background
+    count: 5
+    yRange: {x: 0.66, y: 0.95}
+    heightRange: {x: 0.09, y: 0.15}
+    speed: 0.004
+    alpha: 0.55
+    tint: {r: 0.72, g: 0.68, b: 0.85, a: 1}
+    parallax: 0.3
+    inFront: 0
+  - name: Middle
+    count: 4
+    yRange: {x: 0.4, y: 0.7}
+    heightRange: {x: 0.16, y: 0.26}
+    speed: 0.01
+    alpha: 0.85
+    tint: {r: 0.88, g: 0.84, b: 0.95, a: 1}
+    parallax: 0.7
+    inFront: 0
+  - name: Foreground
+    count: 4
+    yRange: {x: -0.06, y: 0.05}
+    heightRange: {x: 0.18, y: 0.28}
+    speed: 0.024
+    alpha: 0.95
+    tint: {r: 0.6, g: 0.52, b: 0.7, a: 1}
+    parallax: 1.6
+    inFront: 1
+  menuTowerShade: {fileID: 21300000, guid: c5459b4d392e482458743b42026a6cad, type: 3}
+  menuTowerShadeStrength: 0.72
+  menuFogColor: {r: 0.42, g: 0.32, b: 0.55, a: 1}
+  menuFogStrength: 0.38
+  menuArtMaterial: {fileID: 0}
+  menuGlow: {r: 0.85, g: 0.75, b: 1, a: 1}
+  menuFlame: {r: 1, g: 0.42, b: 0.35, a: 1}
+  screenDim: {r: 0, g: 0, b: 0, a: 0.7}
+  background: {r: 0.04, g: 0.04, b: 0.07, a: 1}
+  panel: {r: 0.1, g: 0.1, b: 0.14, a: 0.97}
+  panelBorder: {r: 0.35, g: 0.32, b: 0.4, a: 1}
+  button: {r: 0.17, g: 0.16, b: 0.22, a: 1}
+  buttonHover: {r: 0.27, g: 0.25, b: 0.35, a: 1}
+  buttonPressed: {r: 0.12, g: 0.11, b: 0.16, a: 1}
+  buttonDisabled: {r: 0.12, g: 0.12, b: 0.14, a: 0.6}
+  text: {r: 0.92, g: 0.9, b: 0.85, a: 1}
+  textDim: {r: 0.62, g: 0.6, b: 0.58, a: 1}
+  title: {r: 0.86, g: 0.8, b: 0.66, a: 1}
+  accent: {r: 0.3, g: 0.88, b: 0.82, a: 1}
+  danger: {r: 0.9, g: 0.32, b: 0.3, a: 1}

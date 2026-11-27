@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// Week 4: Claude added run-reward damage bonuses.
 // Week 2: Claude rewrote it for the new GDD combat (section 5).
 //
 // Left click: the current element's Normal Attack. No cooldown (GDD 5.1);
@@ -92,11 +93,18 @@ namespace HollowTower.Player
 
         private SpellPayload MakePayload(ElementData e, AttackData attack, DeliveryType? delivery)
         {
+            // Run rewards (e.g. "+30% fire damage") scale the hit and its damage over time.
+            HitEffect hit = attack.hit;
+            float mult = RunBuffs.Current.DamageMultiplier(e.type);
+            hit.damage *= mult;
+            hit.burnDps *= mult;
+            hit.shockDps *= mult;
+
             return new SpellPayload
             {
                 element = e,
                 attack = attack,
-                hit = attack.hit,
+                hit = hit,
                 caster = gameObject,
                 casterTeam = health != null ? health.Team : Team.Player,
                 delivery = delivery,

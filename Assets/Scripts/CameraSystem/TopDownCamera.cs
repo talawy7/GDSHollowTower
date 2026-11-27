@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// Week 4: Claude made the start distance come from Settings > Gameplay.
 // Week 4: Claude made it find the player automatically if no target is set,
 //         and added zoom (Ctrl + mouse wheel / touchpad pinch, Page Up / Page Down).
 //
@@ -49,7 +50,16 @@ namespace HollowTower.CameraSystem
 
         private void Awake()
         {
+            startDistance = HollowTower.Core.GameSettings.Current.cameraDistance;
             targetDistance = distance = Mathf.Clamp(startDistance, minDistance, maxDistance);
+            HollowTower.Core.GameSettings.OnChanged += HandleSettingsChanged;
+        }
+
+        private void OnDestroy() => HollowTower.Core.GameSettings.OnChanged -= HandleSettingsChanged;
+
+        private void HandleSettingsChanged()
+        {
+            targetDistance = Mathf.Clamp(HollowTower.Core.GameSettings.Current.cameraDistance, minDistance, maxDistance);
         }
 
         private void Start()

@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// Week 4: Claude added the run-reward cooldown bonus.
 //
 // GDD 5.1 Delivery Style (E):
 //   Hold E and scroll to pick Projectile / Orb / Nova.
@@ -29,7 +30,9 @@ namespace HollowTower.Player
         public bool Ready => cooldownLeft <= 0f;
         public float CooldownLeft => Mathf.Max(0f, cooldownLeft);
         /// <summary>1 = just used, 0 = ready. For the HUD.</summary>
-        public float Cooldown01 => Mathf.Clamp01(cooldownLeft / Mathf.Max(0.01f, CombatSettings.Current.deliveryCooldown));
+        public float Cooldown01 => Mathf.Clamp01(cooldownLeft / Mathf.Max(0.01f, FullCooldown));
+        /// <summary>10 s from the settings, shortened by run rewards.</summary>
+        public float FullCooldown => CombatSettings.Current.deliveryCooldown * HollowTower.Core.RunBuffs.Current.deliveryCooldown;
 
         public event Action<DeliveryType> OnSelectionChanged;
         public event Action<DeliveryType> OnUsed;
@@ -58,7 +61,7 @@ namespace HollowTower.Player
             {
                 if (caster.CastDelivery(Selected))
                 {
-                    cooldownLeft = CombatSettings.Current.deliveryCooldown;
+                    cooldownLeft = FullCooldown;
                     OnUsed?.Invoke(Selected);
                 }
             }

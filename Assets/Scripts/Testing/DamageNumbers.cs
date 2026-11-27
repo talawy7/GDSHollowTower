@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// Week 4: Claude made it follow the "Show damage numbers" setting.
 //
 // TEST ONLY. Floating damage numbers drawn with OnGUI, so we can check
 // spell damage while balancing. Creates itself the first time it's used.
@@ -28,6 +29,7 @@ namespace HollowTower.Testing
 
         public static void Show(Vector3 worldPos, float amount, Color color)
         {
+            if (!HollowTower.Core.GameSettings.Current.showDamageNumbers) return;
             if (instance == null)
             {
                 instance = new GameObject("DamageNumbers").AddComponent<DamageNumbers>();
@@ -60,6 +62,7 @@ namespace HollowTower.Testing
 
         private void OnGUI()
         {
+            if (HollowTower.Core.GameInput.MenuOpen) return; // don't draw over menus
             var cam = Camera.main;
             if (cam == null) return;
             style ??= new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };

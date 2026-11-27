@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// Week 4: Claude made it hide while a menu is open.
 //
 // TEST ONLY. On-screen readout for the combat test scene:
 // health, the 2 element skills, delivery style (E) + cooldown, Q charge,
@@ -99,7 +100,7 @@ namespace HollowTower.Testing
         private void Update()
         {
             var kb = Keyboard.current;
-            if (kb == null) return;
+            if (kb == null || HollowTower.Core.GameInput.MenuOpen) return;
             if (kb.zKey.wasPressedThisFrame) CycleElement();
             if (kb.tKey.wasPressedThisFrame) EnemyBase.AIEnabled = !EnemyBase.AIEnabled;
             if (kb.cKey.wasPressedThisFrame && chain != null) chain.FillCharge();
@@ -163,6 +164,7 @@ namespace HollowTower.Testing
         private void OnGUI()
         {
             if (player == null || loadout == null) return;
+            if (HollowTower.Core.GameInput.MenuOpen) return; // menus (pause, rewards) cover the HUD
 
             GUI.depth = -10; // draw on top of the dummies' health bars
             GUI.contentColor = Color.white;

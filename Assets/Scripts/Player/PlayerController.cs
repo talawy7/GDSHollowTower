@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// Week 4: Claude added run-reward speed and dodge bonuses.
 //
 // GDD 4.1: the witch moves in 8 directions, always faces the mouse, and
 // dashes a short distance with Space. She can't be hit during the dash,
@@ -41,7 +42,7 @@ namespace HollowTower.Player
         public Vector3 AimDirection => aimDirection;
         public bool IsDodging => isDodging;
         /// <summary>0 = ready, 1 = just used. For the HUD.</summary>
-        public float DodgeCooldown01 => stats == null || stats.dodgeCooldown <= 0f ? 0f : Mathf.Clamp01(dodgeCooldownTimer / stats.dodgeCooldown);
+        public float DodgeCooldown01 => stats == null || stats.dodgeCooldown <= 0f ? 0f : Mathf.Clamp01(dodgeCooldownTimer / (stats.dodgeCooldown * RunBuffs.Current.dodgeCooldown));
         /// <summary>Set false to freeze the player (dialogue, workbench, pause, death).</summary>
         public bool ControlEnabled { get; set; } = true;
 
@@ -89,7 +90,7 @@ namespace HollowTower.Player
         private void UpdateMovement()
         {
             Vector3 wish = CameraRelative(input.Move);
-            Vector3 target = wish * stats.moveSpeed;
+            Vector3 target = wish * stats.moveSpeed * RunBuffs.Current.moveSpeed;
             velocity = Vector3.MoveTowards(velocity, target, stats.acceleration * Time.deltaTime);
             Move(velocity);
         }
@@ -152,7 +153,7 @@ namespace HollowTower.Player
 
             isDodging = true;
             dodgeTimer = stats.dodgeDuration;
-            dodgeCooldownTimer = stats.dodgeCooldown;
+            dodgeCooldownTimer = stats.dodgeCooldown * RunBuffs.Current.dodgeCooldown;
             health.Invulnerable = true;
             OnDodge?.Invoke();
         }

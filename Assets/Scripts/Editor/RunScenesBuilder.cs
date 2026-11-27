@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// Week 4: Claude made it keep the MainMenu scene first in Build Settings.
 //
 // EDITOR ONLY. Menu: Hollow Tower > Create Run Scenes (Cell, Floor1-4, Boss)
 // Creates base scenes for the run: Cell, Floor1, Floor2, Floor3, Floor4, Boss.
@@ -257,6 +258,9 @@ namespace HollowTower.EditorTools
             var others = EditorBuildSettings.scenes.Where(s => !runPaths.Contains(s.path)).ToList();
             var list = runPaths.Select(p => new EditorBuildSettingsScene(p, true)).ToList();
             list.AddRange(others);
+            // The main menu (if it exists) always stays first.
+            int menu = list.FindIndex(x => x.path.EndsWith("/MainMenu.unity"));
+            if (menu > 0) { var m = list[menu]; list.RemoveAt(menu); list.Insert(0, m); }
             EditorBuildSettings.scenes = list.ToArray();
         }
     }

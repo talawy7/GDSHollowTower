@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// Week 4: Claude added the run-reward charge bonus.
 //
 // GDD 5.1 / 5.2 Elemental Modifier (Q) = Chain Reaction.
 // It's rechargeable: dealing damage fills it (CombatSettings.chainChargeRequired).
@@ -53,7 +54,7 @@ namespace HollowTower.Player
         private void HandleDamageDealt(GameObject source, float amount)
         {
             if (source != gameObject) return;
-            charge = Mathf.Min(Required, charge + amount);
+            charge = Mathf.Min(Required, charge + amount * RunBuffs.Current.chainCharge);
         }
 
         private void Update()

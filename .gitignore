@@ -107,3 +107,7 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Files over GitHub's 100 MB limit (unused leftovers from asset packs)
+/Assets/Multistory Dungeons/OBSOLETE/OBSOLETE.zip
+/Assets/Multistory Dungeons/OBSOLETE/OBSOLETE.zip.meta

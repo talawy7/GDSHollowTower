@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// Week 4: Claude added the reward screen before the exits open.
 //
 // Sends a floor's enemies in waves instead of all at once.
 //   1. Waits a moment after the floor loads.
@@ -137,9 +138,25 @@ namespace HollowTower.Run
         {
             if (Cleared) return;
             Cleared = true;
+            OnFloorCleared?.Invoke();
+
+            // Pick 1 of 3 rewards first (not in the boss scene, which has the Victory exit),
+            // then the exits open.
+            var exits = FindObjectsByType<LevelExit>();
+            bool isBoss = System.Array.Exists(exits, e => e.Type == ExitType.Victory);
+            var player = FindAnyObjectByType<HollowTower.Player.PlayerController>();
+            var playerHealth = player != null ? player.GetComponent<Health>() : null;
+            bool playerAlive = playerHealth == null || !playerHealth.IsDead;
+            if (!isBoss && playerAlive && RunManager.AllRewards.Length > 0)
+                HollowTower.UI.RewardScreen.Show(RunManager.Instance.RollRewards(3), OpenExits);
+            else
+                OpenExits();
+        }
+
+        private void OpenExits()
+        {
             foreach (var exit in FindObjectsByType<LevelExit>())
                 if (exit.Type != ExitType.StartRun) exit.Open();
-            OnFloorCleared?.Invoke();
         }
     }
 }
