@@ -1,5 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 29 Nov: Claude connected the Scribe (memory, boon) to the run.
+// 29 Nov: Claude added Soul Altar upgrades to the run bonuses.
 // Week 4: Claude added rewards (pick 1 of 3 after each floor) and saving:
 //         the run is saved at the start of every floor, so "Continue" in the
 //         main menu puts you back there with the same health and rewards.
@@ -57,6 +59,8 @@ namespace HollowTower.Run
         public static bool Exists => instance != null;
 
         public bool InRun { get; private set; }
+        /// <summary>True while the player is in the Cell between runs (no shooting there).</summary>
+        public bool InCell => !InRun && SceneManager.GetActiveScene().name == cellScene;
         /// <summary>How many floors were already cleared this run (0 on the first floor). Used for difficulty.</summary>
         public int FloorsCleared => InRun ? floorIndex : 0;
         public int FloorCount => order.Count;
@@ -80,6 +84,15 @@ namespace HollowTower.Run
         {
             if (instance != null && instance != this) { Destroy(gameObject); return; }
             instance = this;
+            RebuildBuffs();
+            // The Scribe's boon: less damage from one kind of enemy.
+            Health.DamageModifier = (target, source, amount) =>
+            {
+                var buffs = RunBuffs.Current;
+                if (string.IsNullOrEmpty(buffs.boonEnemy) || buffs.boonDamageTaken == 1f || source == null) return amount;
+                if (target.GetComponent<PlayerController>() == null) return amount;
+                return KillerName(source) == buffs.boonEnemy ? amount * buffs.boonDamageTaken : amount;
+            };
             DontDestroyOnLoad(gameObject);
         }
 
@@ -113,6 +126,7 @@ namespace HollowTower.Run
             savedHealth = -1f; // full health
             SoulInkThisRun = 0;
             rewards.Clear();
+            HollowTower.Scribe.ScribeBrain.OnRunStarted(); // her boon (if any) starts now
             RebuildBuffs();
 
             SaveSystem.Data.totalRuns++;
@@ -249,9 +263,25 @@ namespace HollowTower.Run
         private void RebuildBuffs()
         {
             var b = new RunBuffs();
+            PermanentUpgrades.ApplyTo(b); // Soul Altar upgrades (kept between runs)
+            HollowTower.Scribe.ScribeBrain.ApplyActiveBoon(b); // the Scribe's boon for this run
             foreach (var reward in rewards)
                 foreach (var m in reward.modifiers) b.Apply(m.effect, m.value);
             RunBuffs.Current = b;
+        }
+
+        /// <summary>After buying at the Soul Altar: update the bonuses and the player's max health now.</summary>
+        public void ApplyPermanentUpgradesNow()
+        {
+            float oldBonus = RunBuffs.Current.maxHealthBonus;
+            RebuildBuffs();
+            float delta = RunBuffs.Current.maxHealthBonus - oldBonus;
+            var h = PlayerHealth();
+            if (h != null && delta != 0f)
+            {
+                h.SetMax(h.Max + delta, refill: false);
+                if (delta > 0f) h.Heal(delta);
+            }
         }
 
         // ---------- saving ----------
@@ -271,6 +301,8 @@ namespace HollowTower.Run
         /// <summary>Run over: keep the Soul Ink, update the stats, clear the saved run.</summary>
         private void EndRun(bool won, string killer)
         {
+            int floorReached = InBoss ? 5 : CurrentFloorNumber;
+            HollowTower.Scribe.ScribeBrain.OnRunEnded(won, floorReached, InBoss || won);
             InRun = false;
             var save = SaveSystem.Data;
             save.soulInk += SoulInkThisRun;
@@ -338,6 +370,11 @@ namespace HollowTower.Run
             if (RunBuffs.Current.maxHealthBonus != 0f) h.SetMax(h.Max + RunBuffs.Current.maxHealthBonus, refill: true);
             if (InRun && savedHealth > 0f) h.SetCurrent(savedHealth);
             h.OnDied += HandlePlayerDied;
+
+            // The Scribe remembers which elements you use.
+            var caster = player.GetComponent<SpellCaster>();
+            if (caster != null) caster.OnCast += p => { if (InRun && p.element != null) HollowTower.Scribe.ScribeBrain.OnCast(p.element.type); };
+            HollowTower.Scribe.ScribeBrain.NewVisit();
         }
 
         private void HandlePlayerDied(GameObject killer)
@@ -351,7 +388,7 @@ namespace HollowTower.Run
 
         private void HandleEnemyKilled(EnemyBase enemy, GameObject killer)
         {
-            if (enemy.Data != null) SoulInkThisRun += enemy.Data.soulInk;
+            if (enemy.Data != null) SoulInkThisRun += Mathf.RoundToInt(enemy.Data.soulInk * RunBuffs.Current.soulInkGain);
             if (RunBuffs.Current.healPerKill > 0f)
             {
                 var h = PlayerHealth();

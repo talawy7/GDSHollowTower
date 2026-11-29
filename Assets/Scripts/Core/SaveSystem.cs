@@ -1,5 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 29 Nov: Claude added the Scribe's memory.
+// 29 Nov: Claude added the Soul Altar upgrade levels.
 //
 // Saves the player's progress to a JSON file (GDD: Soul Ink and unlocks are kept
 // between runs; the Scribe will also keep her memory here).
@@ -55,6 +57,12 @@ namespace HollowTower.Core
 
         public ActiveRunData activeRun = new ActiveRunData();
 
+        [Header("Soul Altar: permanent upgrade levels (id + level)")]
+        public List<KillCount> upgrades = new List<KillCount>();
+
+        [Header("The Scribe's memory")]
+        public HollowTower.Scribe.ScribeMemory scribe = new HollowTower.Scribe.ScribeMemory();
+
         public void AddDeathBy(string enemyId)
         {
             if (string.IsNullOrEmpty(enemyId)) enemyId = "unknown";
@@ -70,6 +78,8 @@ namespace HollowTower.Core
 
         public static string FilePath => Path.Combine(Application.persistentDataPath, "save.json");
         public static bool HasSave => File.Exists(FilePath);
+        /// <summary>The save file existed but couldn't be read (the Scribe notices).</summary>
+        public static bool LoadedBroken { get; private set; }
 
         /// <summary>The current save (loaded the first time it's used).</summary>
         public static SaveData Data
@@ -84,6 +94,7 @@ namespace HollowTower.Core
         public static void Load()
         {
             data = null;
+            LoadedBroken = false;
             if (File.Exists(FilePath))
             {
                 try
@@ -92,6 +103,7 @@ namespace HollowTower.Core
                 }
                 catch (Exception e)
                 {
+                    LoadedBroken = true;
                     Debug.LogWarning($"[SaveSystem] Save file is broken ({e.Message}). Keeping it as save.broken.json and starting fresh.");
                     try { File.Copy(FilePath, Path.Combine(Application.persistentDataPath, "save.broken.json"), true); }
                     catch { /* best effort */ }
@@ -101,6 +113,12 @@ namespace HollowTower.Core
             data.activeRun ??= new ActiveRunData();
             data.unlocks ??= new List<string>();
             data.deathsByEnemy ??= new List<KillCount>();
+            data.upgrades ??= new List<KillCount>();
+            data.scribe ??= new HollowTower.Scribe.ScribeMemory();
+            data.scribe.elementUse ??= new List<KillCount>();
+            data.scribe.runElementUse ??= new List<KillCount>();
+            data.scribe.lineLastSaid ??= new List<KillCount>();
+            data.scribe.topicLastSaid ??= new List<KillCount>();
         }
 
         public static void Save()

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4c1071d610e6ef408a7353e13758465, type: 3}
+  m_Name: fire_potency
+  m_EditorClassIdentifier: Assembly-CSharp::HollowTower.Data.UpgradeData
+  id: fire_potency
+  displayName: Searing Flames
+  description: Burn is {0} stronger and lasts {0} longer.
+  category: 0
+  stat: 1
+  valuePerLevel: 0.15
+  isPercent: 1
+  maxLevel: 3
+  baseCost: 60
+  costIncrease: 45
+  icon: {fileID: 0}
+  order: 1

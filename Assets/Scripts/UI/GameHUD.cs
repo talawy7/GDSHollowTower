@@ -43,6 +43,8 @@ namespace HollowTower.UI
         private readonly Slot[] elementSlots = new Slot[2];
         private Slot normalSlot, deliverySlot, chainSlot, dodgeSlot;
         private RectTransform chooser;
+        private RectTransform skillBar;   // hidden in the Cell (no spells there)
+        private RectTransform healthBox;  // hidden in the Cell too
         private readonly Slot[] chooserSlots = new Slot[3];
         private float trail = 1f;
 
@@ -130,7 +132,30 @@ namespace HollowTower.UI
         private void BuildHealth(UITheme theme)
         {
             var box = UIFactory.Rect(root, "Health");
+            healthBox = box;
             box.anchorMin = box.anchorMax = box.pivot = new Vector2(0, 1);
+
+            if (theme.hpFrame != null)
+            {
+                // Art version: heart medallion + thorny bar. Back, fill and frame are the same size,
+                // the fill only covers the bar part (hpFillRange = where the bar starts/ends, 0-1).
+                float w = 470f;
+                float h = w * theme.hpFrame.rect.height / theme.hpFrame.rect.width;
+                box.anchoredPosition = new Vector2(14, -6);
+                box.sizeDelta = new Vector2(w, h);
+                if (theme.hpBack != null) { var bk = UIFactory.Image(box, "Back", Color.white, theme.hpBack); UIFactory.Stretch(bk.rectTransform); bk.raycastTarget = false; }
+                hpTrail = ArtBar(box, "Trail", theme.hpFill, new Color(1f, 0.85f, 0.75f, 0.55f));
+                hpFill = ArtBar(box, "Fill", theme.hpFill, Color.white);
+                var fr = UIFactory.Image(box, "Frame", Color.white, theme.hpFrame);
+                UIFactory.Stretch(fr.rectTransform); fr.raycastTarget = false;
+                hpText = UIFactory.Label(box, "", 22, theme.settingsTextOnDark, TextAnchor.MiddleCenter);
+                hpText.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.9f);
+                var tr = hpText.rectTransform;
+                tr.anchorMin = new Vector2(theme.hpFillRange.x, 0.3f); tr.anchorMax = new Vector2(theme.hpFillRange.y, 0.72f);
+                tr.offsetMin = tr.offsetMax = Vector2.zero;
+                return;
+            }
+
             box.anchoredPosition = new Vector2(36, -30);
             box.sizeDelta = new Vector2(460, 40);
 
@@ -148,6 +173,28 @@ namespace HollowTower.UI
             hpText = UIFactory.Label(box, "", 24, theme.settingsTextOnDark, TextAnchor.MiddleCenter);
             hpText.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.9f);
             UIFactory.Stretch(hpText.rectTransform);
+        }
+
+        private bool artBar;
+
+        private Image ArtBar(Transform parent, string name, Sprite sprite, Color color)
+        {
+            artBar = true;
+            var img = UIFactory.Image(parent, name, color, sprite);
+            img.type = Image.Type.Filled;
+            img.fillMethod = Image.FillMethod.Horizontal;
+            img.fillOrigin = 0;
+            UIFactory.Stretch(img.rectTransform);
+            img.raycastTarget = false;
+            return img;
+        }
+
+        /// <summary>0-1 health -> fillAmount. The art bar only fills between hpFillRange.x and .y.</summary>
+        private float ToFill(float v)
+        {
+            if (!artBar) return v;
+            var r = UIFactory.Theme.hpFillRange;
+            return v <= 0f ? 0f : Mathf.Lerp(r.x, r.y, v);
         }
 
         private static Image Bar(Transform parent, string name, Color color)
@@ -193,6 +240,7 @@ namespace HollowTower.UI
         private void BuildBottom(UITheme theme)
         {
             var bar = UIFactory.Rect(root, "SkillBar");
+            skillBar = bar;
             bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0.5f, 0);
             bar.anchoredPosition = new Vector2(0, 46);
             bar.sizeDelta = new Vector2(900, 140);
@@ -287,8 +335,14 @@ namespace HollowTower.UI
             if (!show) return;
 
             float t = Time.unscaledTime;
-            UpdateHealth();
             UpdateTopRight();
+
+            // No fighting in the Cell, so no spell bar or health bar either.
+            bool inCell = RunManager.Exists && RunManager.Instance.InCell;
+            if (skillBar != null && skillBar.gameObject.activeSelf == inCell) skillBar.gameObject.SetActive(!inCell);
+            if (healthBox != null && healthBox.gameObject.activeSelf == inCell) healthBox.gameObject.SetActive(!inCell);
+            if (inCell) return;
+            UpdateHealth();
 
             var element = loadout != null ? loadout.Current : null;
             Color ec = element != null ? element.color : Color.white;
@@ -369,10 +423,10 @@ namespace HollowTower.UI
         {
             if (health == null) return;
             float target = health.Max > 0f ? health.Current / health.Max : 0f;
-            hpFill.fillAmount = target;
+            hpFill.fillAmount = ToFill(target);
             // The light part catches up slowly, so you can see how much you just lost.
             trail = target > trail ? target : Mathf.MoveTowards(trail, target, Time.deltaTime * 0.6f);
-            hpTrail.fillAmount = trail;
+            hpTrail.fillAmount = ToFill(trail);
             hpText.text = $"{Mathf.CeilToInt(health.Current)} / {Mathf.CeilToInt(health.Max)}";
         }
 

@@ -61,6 +61,7 @@ namespace HollowTower.Player
         {
             if (!input.ChainReactionPressed || !Ready) return;
             if (!player.ControlEnabled || (health != null && health.IsDead)) return;
+            if (HollowTower.Run.RunManager.Exists && HollowTower.Run.RunManager.Instance.InCell) return; // no spells in the Cell
             Fire();
         }
 

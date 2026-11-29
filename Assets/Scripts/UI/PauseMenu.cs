@@ -51,7 +51,8 @@ namespace HollowTower.UI
             GameInput.EnsureInitialized();
             if (!GameInput.Pause.WasPressedThisFrame()) return;
             if (GameInput.IsRebinding || GameInput.RebindJustEnded) return;
-            if (MainMenu.IsMainMenuScene || RewardScreen.IsOpen) return;
+            if (MainMenu.IsMainMenuScene || RewardScreen.IsOpen || SoulAltarScreen.IsOpen || SoulAltarScreen.JustClosed
+                || HollowTower.Scribe.ScribeDialogue.IsOpen || HollowTower.Scribe.ScribeDialogue.JustClosed) return;
 
             if (!IsOpen) Open();
             else if (dialog != null) { Destroy(dialog); dialog = null; buttons.gameObject.SetActive(true); }

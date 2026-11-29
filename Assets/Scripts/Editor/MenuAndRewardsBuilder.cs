@@ -237,7 +237,96 @@ namespace HollowTower.EditorTools
             Debug.Log($"[Hollow Tower] Skill icons set on {count} elements.");
         }
 
+        private const string UpgradeDir = "Assets/Resources/Upgrades";
+
+        /// <summary>Creates the starting Soul Altar upgrades (only the missing ones).</summary>
+        [MenuItem("Hollow Tower/Create Soul Altar Upgrades")]
+        public static void CreateUpgrades()
+        {
+            SpellTestSceneBuilder.EnsureFolder("Assets", "Resources");
+            SpellTestSceneBuilder.EnsureFolder("Assets/Resources", "Upgrades");
+            int n = 0;
+            // Elements: more damage, stronger effects.
+            n += U("fire_power", "Ember Mastery", "+{0} damage with Fire spells.", UpgradeCategory.Fire, UpgradeStat.ElementDamage, 0.08f, true, 5, 40, 30, 0);
+            n += U("fire_potency", "Searing Flames", "Burn is {0} stronger and lasts {0} longer.", UpgradeCategory.Fire, UpgradeStat.ElementPotency, 0.15f, true, 3, 60, 45, 1);
+            n += U("ice_power", "Frost Mastery", "+{0} damage with Ice spells.", UpgradeCategory.Ice, UpgradeStat.ElementDamage, 0.08f, true, 5, 40, 30, 0);
+            n += U("ice_potency", "Deep Freeze", "Freeze and slow last {0} longer.", UpgradeCategory.Ice, UpgradeStat.ElementPotency, 0.15f, true, 3, 60, 45, 1);
+            n += U("lightning_power", "Storm Mastery", "+{0} damage with Lightning spells.", UpgradeCategory.Lightning, UpgradeStat.ElementDamage, 0.08f, true, 5, 40, 30, 0);
+            n += U("lightning_potency", "High Voltage", "Shock is {0} stronger and lasts {0} longer.", UpgradeCategory.Lightning, UpgradeStat.ElementPotency, 0.15f, true, 3, 60, 45, 1);
+            // Reactions: more damage.
+            n += U("shatter_power", "Shatter", "Shatter (Fire + Ice) deals {0} more damage.", UpgradeCategory.Reactions, UpgradeStat.ShatterDamage, 0.25f, true, 4, 50, 40, 0);
+            n += U("overload_power", "Overload", "Overload (Fire + Lightning) deals {0} more damage.", UpgradeCategory.Reactions, UpgradeStat.OverloadDamage, 0.25f, true, 4, 50, 40, 1);
+            n += U("charged_freeze_power", "Charged Freeze", "Charged Freeze (Ice + Lightning) deals {0} more damage.", UpgradeCategory.Reactions, UpgradeStat.ChargedFreezeDamage, 0.25f, true, 4, 50, 40, 2);
+            // The witch herself.
+            n += U("vitality", "Vitality", "+{0} max health.", UpgradeCategory.Witch, UpgradeStat.MaxHealth, 10f, false, 5, 40, 30, 0);
+            n += U("swift_feet", "Swift Feet", "Move {0} faster.", UpgradeCategory.Witch, UpgradeStat.MoveSpeed, 0.04f, true, 3, 50, 40, 1);
+            n += U("shadow_step", "Shadow Step", "Dodge cooldown {0} shorter.", UpgradeCategory.Witch, UpgradeStat.DodgeCooldown, 0.08f, true, 3, 50, 40, 2);
+            n += U("quick_casting", "Quick Casting", "Delivery style (E) cooldown {0} shorter.", UpgradeCategory.Witch, UpgradeStat.DeliveryCooldown, 0.06f, true, 3, 60, 45, 3);
+            n += U("deep_focus", "Deep Focus", "Chain Reaction (Q) charges {0} faster.", UpgradeCategory.Witch, UpgradeStat.ChainCharge, 0.10f, true, 3, 60, 45, 4);
+            n += U("soul_harvest", "Soul Harvest", "Enemies drop {0} more Soul Ink.", UpgradeCategory.Witch, UpgradeStat.SoulInkGain, 0.10f, true, 3, 70, 50, 5);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Hollow Tower] Soul Altar: {n} new upgrades in {UpgradeDir}. Press Tab in the Cell to open it.");
+        }
+
+        private static int U(string id, string name, string desc, UpgradeCategory cat, UpgradeStat stat, float value, bool percent,
+                             int maxLevel, int baseCost, int increase, int order)
+        {
+            string path = $"{UpgradeDir}/{id}.asset";
+            if (AssetDatabase.LoadAssetAtPath<UpgradeData>(path) != null) return 0;
+            var u = ScriptableObject.CreateInstance<UpgradeData>();
+            u.id = id; u.displayName = name; u.description = desc; u.category = cat; u.stat = stat;
+            u.valuePerLevel = value; u.isPercent = percent; u.maxLevel = maxLevel;
+            u.baseCost = baseCost; u.costIncrease = increase; u.order = order;
+            AssetDatabase.CreateAsset(u, path);
+            return 1;
+        }
+
+        /// <summary>For testing the Soul Altar.</summary>
+        [MenuItem("Hollow Tower/Test: Give 500 Soul Ink")]
+        public static void GiveInk()
+        {
+            SaveSystem.Load();
+            SaveSystem.Data.soulInk += 500;
+            SaveSystem.Save();
+            Debug.Log($"[Hollow Tower] Soul Ink is now {SaveSystem.Data.soulInk}.");
+        }
+
         /// <summary>Runs all the art setup steps at once.</summary>
+        private const string HealthArtDir = "Assets/Art/UI/Health";
+        private const string ScribeArtDir = "Assets/Art/UI/Scribe";
+        private static readonly string[] ScribeFaceNames = { "Neutral", "Interested", "Happy", "Wary", "Angry", "Surprised" };
+
+        /// <summary>Thorny heart health bar: Assets/Art/UI/Health/HealthFrame/HealthBack/HealthFill.png.</summary>
+        [MenuItem("Hollow Tower/Use Health Bar Art")]
+        public static void UseHealthArt()
+        {
+            var theme = SpellTestSceneBuilder.LoadOrCreate<UITheme>("Assets/Resources/UITheme.asset", _ => { });
+            Sprite Load(string n) => MakeSprite($"{HealthArtDir}/{n}.png", mipmaps: false) ? AssetDatabase.LoadAssetAtPath<Sprite>($"{HealthArtDir}/{n}.png") : null;
+            theme.hpFrame = Load("HealthFrame");
+            theme.hpBack = Load("HealthBack");
+            theme.hpFill = Load("HealthFill");
+            theme.hpFillRange = new Vector2(0.242f, 0.9315f);
+            EditorUtility.SetDirty(theme);
+            AssetDatabase.SaveAssets();
+            Debug.Log(theme.hpFrame != null ? "[Hollow Tower] Health bar art set in UITheme." : "[Hollow Tower] Missing health bar art in " + HealthArtDir);
+        }
+
+        /// <summary>Scribe dialogue box, answer button and her 6 faces: Assets/Art/UI/Scribe/.</summary>
+        [MenuItem("Hollow Tower/Use Scribe Dialogue Art")]
+        public static void UseScribeArt()
+        {
+            var theme = SpellTestSceneBuilder.LoadOrCreate<UITheme>("Assets/Resources/UITheme.asset", _ => { });
+            Sprite Load(string n) => MakeSprite($"{ScribeArtDir}/{n}.png", mipmaps: false) ? AssetDatabase.LoadAssetAtPath<Sprite>($"{ScribeArtDir}/{n}.png") : null;
+            theme.scribeFrame = Load("ScribeDialogFrame");
+            theme.scribeButton = Load("ScribeButton");
+            theme.scribeFaces = new Sprite[ScribeFaceNames.Length];
+            for (int i = 0; i < ScribeFaceNames.Length; i++) theme.scribeFaces[i] = Load("Scribe_" + ScribeFaceNames[i]);
+            if (theme.scribeFaces[0] != null) theme.scribePortrait = theme.scribeFaces[0];
+            EditorUtility.SetDirty(theme);
+            AssetDatabase.SaveAssets();
+            Debug.Log(theme.scribeFrame != null ? "[Hollow Tower] Scribe dialogue art set in UITheme." : "[Hollow Tower] Missing Scribe art in " + ScribeArtDir);
+        }
+
         [MenuItem("Hollow Tower/Use All UI Art", priority = 0)]
         public static void UseAllArt()
         {
@@ -246,6 +335,8 @@ namespace HollowTower.EditorTools
             UsePauseArt();
             UseRewardCards();
             UseSkillIcons();
+            UseHealthArt();
+            UseScribeArt();
         }
 
         private static bool MakeSprite(string path, bool mipmaps) => MakeSprite(path, mipmaps, Vector4.zero);

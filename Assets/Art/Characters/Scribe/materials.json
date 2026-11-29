@@ -1,0 +1,229 @@
+{
+ "items": [
+  {
+   "name": "CN_IP_4023_F_HAIR_1_shd",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "MASK",
+   "albedo": "CN_IP_4023_F_HAIR_1_shd_albedo",
+   "mr": "CN_IP_4023_F_HAIR_1_shd_mr",
+   "normal": ""
+  },
+  {
+   "name": "Material_001",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_001_albedo",
+   "mr": "Material_001_mr",
+   "normal": "Material_001_normal"
+  },
+  {
+   "name": "Material_011",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_011_albedo",
+   "mr": "Material_011_mr",
+   "normal": "Material_011_normal"
+  },
+  {
+   "name": "Material_014",
+   "baseColor": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "metal": 0.23009593934000558,
+   "rough": 0.11428606258609549,
+   "alpha": "OPAQUE",
+   "albedo": "",
+   "mr": "",
+   "normal": ""
+  },
+  {
+   "name": "Material_016",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_016_albedo",
+   "mr": "Material_016_mr",
+   "normal": "Material_016_normal"
+  },
+  {
+   "name": "Material_002",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_002_albedo",
+   "mr": "Material_002_mr",
+   "normal": "Material_002_normal"
+  },
+  {
+   "name": "Material_004",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_004_albedo",
+   "mr": "Material_004_mr",
+   "normal": "Material_004_normal"
+  },
+  {
+   "name": "Material_005",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_005_albedo",
+   "mr": "Material_005_mr",
+   "normal": "Material_005_normal"
+  },
+  {
+   "name": "Material_006",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_006_albedo",
+   "mr": "Material_006_mr",
+   "normal": "Material_006_normal"
+  },
+  {
+   "name": "Material_007",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_007_albedo",
+   "mr": "Material_007_mr",
+   "normal": "Material_007_normal"
+  },
+  {
+   "name": "Material_008",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_008_albedo",
+   "mr": "Material_008_mr",
+   "normal": "Material_008_normal"
+  },
+  {
+   "name": "Material_009",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_009_albedo",
+   "mr": "Material_009_mr",
+   "normal": "Material_009_normal"
+  },
+  {
+   "name": "Material_010",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_010_albedo",
+   "mr": "Material_010_mr",
+   "normal": "Material_010_normal"
+  },
+  {
+   "name": "Material_012",
+   "baseColor": [
+    0.693335446355646,
+    0.693335446355646,
+    0.693335446355646,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.6,
+   "alpha": "OPAQUE",
+   "albedo": "",
+   "mr": "",
+   "normal": ""
+  },
+  {
+   "name": "Material_013",
+   "baseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 1,
+   "rough": 1,
+   "alpha": "OPAQUE",
+   "albedo": "Material_013_albedo",
+   "mr": "Material_013_mr",
+   "normal": "Material_013_normal"
+  }
+ ]
+}

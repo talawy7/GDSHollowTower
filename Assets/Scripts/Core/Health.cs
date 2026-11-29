@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 29 Nov: Claude added DamageModifier (used by the Scribe's boon).
 // Week 2: Claude added the Team field so spells know who to hit.
 //
 // Generic health component. Used by the witch now, and by enemies later.
@@ -56,9 +57,14 @@ namespace HollowTower.Core
             OnHealthChanged?.Invoke(Current, maxHealth);
         }
 
+        /// <summary>Optional change to incoming damage (e.g. the Scribe's boon). Args: target, source, amount.</summary>
+        public static System.Func<Health, GameObject, float, float> DamageModifier;
+
         public void TakeDamage(float amount, GameObject source = null)
         {
             if (IsDead || Invulnerable || amount <= 0f) return;
+            if (DamageModifier != null) amount = DamageModifier(this, source, amount);
+            if (amount <= 0f) return;
 
             Current = Mathf.Max(0f, Current - amount);
             OnDamaged?.Invoke(amount, source);

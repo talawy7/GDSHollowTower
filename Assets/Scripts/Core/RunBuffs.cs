@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 29 Nov: Claude added Soul Altar (permanent upgrade) bonuses.
 //
 // Bonuses from the rewards picked during the current run (GDD: run rewards
 // are lost when you die). The RunManager rebuilds this from the list of
@@ -21,6 +22,46 @@ namespace HollowTower.Core
         public float dodgeCooldown = 1f;
         public float maxHealthBonus;
         public float healPerKill;
+
+        // From Soul Altar upgrades.
+        public float firePotency = 1f, icePotency = 1f, lightningPotency = 1f; // effect strength & duration
+        public float shatterDamage = 1f, overloadDamage = 1f, chargedFreezeDamage = 1f;
+        public float soulInkGain = 1f;
+
+        // From the Scribe's boon (this run only).
+        public string boonEnemy = "";
+        public float boonDamageTaken = 1f;
+
+        public float Potency(ElementType element) =>
+            element == ElementType.Fire ? firePotency : element == ElementType.Ice ? icePotency : lightningPotency;
+
+        /// <summary>Adds a permanent Soul Altar upgrade. Percent values are fractions.</summary>
+        public void ApplyUpgrade(UpgradeStat stat, UpgradeCategory category, float value)
+        {
+            switch (stat)
+            {
+                case UpgradeStat.ElementDamage:
+                    if (category == UpgradeCategory.Fire) fireDamage *= 1f + value;
+                    else if (category == UpgradeCategory.Ice) iceDamage *= 1f + value;
+                    else if (category == UpgradeCategory.Lightning) lightningDamage *= 1f + value;
+                    else allDamage *= 1f + value;
+                    break;
+                case UpgradeStat.ElementPotency:
+                    if (category == UpgradeCategory.Fire) firePotency *= 1f + value;
+                    else if (category == UpgradeCategory.Ice) icePotency *= 1f + value;
+                    else if (category == UpgradeCategory.Lightning) lightningPotency *= 1f + value;
+                    break;
+                case UpgradeStat.ShatterDamage:       shatterDamage *= 1f + value; break;
+                case UpgradeStat.OverloadDamage:      overloadDamage *= 1f + value; break;
+                case UpgradeStat.ChargedFreezeDamage: chargedFreezeDamage *= 1f + value; break;
+                case UpgradeStat.MaxHealth:           maxHealthBonus += value; break;
+                case UpgradeStat.MoveSpeed:           moveSpeed *= 1f + value; break;
+                case UpgradeStat.DodgeCooldown:       dodgeCooldown *= 1f - value; break;
+                case UpgradeStat.DeliveryCooldown:    deliveryCooldown *= 1f - value; break;
+                case UpgradeStat.ChainCharge:         chainCharge *= 1f + value; break;
+                case UpgradeStat.SoulInkGain:         soulInkGain *= 1f + value; break;
+            }
+        }
 
         public float DamageMultiplier(ElementType element)
         {

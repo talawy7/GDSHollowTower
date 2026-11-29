@@ -1,0 +1,362 @@
+// AI-assisted: Claude (Anthropic) wrote the first version of this script.
+// Team changes: (none yet)
+// 29 Nov: Claude added conversations: a list of answers that changes as you talk.
+//
+// Dialogue box for the Scribe (GDD 5.x): her picture, her name and mood, her line
+// (typed out letter by letter), and a list of answers (ScribeBrain.GetChoices): thank her,
+// ask for advice, ask about the tower or about her, be rude, say goodbye.
+// If she gives a boon, a card shows above the box.
+// The game pauses while it's open. F or click finishes the typing; Esc leaves.
+// Portrait: UITheme.scribePortrait (empty = a placeholder glow).
+// 29 Nov: art version (UITheme.scribeFrame/scribeButton/scribeFaces): the drawn box, and her face
+// changes with her mood and with what you say (thanks = happy, rude = angry).
+
+using HollowTower.Core;
+using HollowTower.UI;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HollowTower.Scribe
+{
+    public class ScribeDialogue : MonoBehaviour
+    {
+        public static bool IsOpen { get; private set; }
+        public static bool JustClosed => Time.frameCount - closedFrame <= 1;
+        private static int closedFrame = -10;
+
+        private Text lineText, moodText;
+        private string fullLine = "";
+        private float typed;
+        private RectTransform answers;
+        private bool answered;
+        private Image face;
+        private bool art;
+        private float openTime;
+
+        private static readonly Color Parchment = new Color(0.90f, 0.72f, 0.70f, 1f);
+        private static readonly Color Plum = new Color(0.25f, 0.08f, 0.22f, 1f);
+        private static readonly Color Teal = new Color(0.3f, 0.9f, 0.82f, 1f);
+
+        public static void Open()
+        {
+            if (IsOpen) return;
+            var canvas = UIFactory.CreateCanvas("ScribeDialogue", 56);
+            var d = canvas.gameObject.AddComponent<ScribeDialogue>();
+            IsOpen = true;
+            GameInput.PushMenu();
+            d.openTime = Time.unscaledTime;
+            d.Build(ScribeBrain.Talk());
+        }
+
+        private void Build(ScribeReply reply)
+        {
+            var theme = UIFactory.Theme;
+            var t = transform;
+            var dim = UIFactory.Dim(t);
+            dim.color = new Color(0, 0, 0, 0.35f);
+
+            if (theme.scribeFrame != null)
+            {
+                BuildArt(reply);
+                if (!string.IsNullOrEmpty(reply.boonText)) BuildBoonCard(reply.boonText);
+                return;
+            }
+
+            // Box at the bottom.
+            var frame = UIFactory.Image(t, "Box", Plum, null);
+            var fr = frame.rectTransform;
+            fr.anchorMin = fr.anchorMax = fr.pivot = new Vector2(0.5f, 0f);
+            fr.anchoredPosition = new Vector2(0, 40);
+            fr.sizeDelta = new Vector2(1560, 380);
+            frame.gameObject.AddComponent<PopIn>();
+            var page = UIFactory.Image(frame.transform, "Parchment", Parchment, null);
+            UIFactory.Stretch(page.rectTransform, 8f);
+            var box = page.rectTransform;
+
+            // Portrait.
+            var ring = UIFactory.Image(box, "PortraitGlow", Teal, null);
+            ring.sprite = MainMenuAnimator.Soft;
+            Place(ring.rectTransform, new Vector2(0, 0.5f), new Vector2(160, 0), new Vector2(300, 300));
+            var portrait = UIFactory.Image(box, "Portrait", Color.white, null);
+            portrait.preserveAspect = true;
+            Place(portrait.rectTransform, new Vector2(0, 0.5f), new Vector2(160, 0), new Vector2(240, 240));
+            if (theme.scribePortrait != null) portrait.sprite = theme.scribePortrait;
+            else
+            {
+                portrait.sprite = MainMenuAnimator.Soft;
+                portrait.color = new Color(0.15f, 0.05f, 0.18f, 0.95f);
+                var quill = UIFactory.Image(portrait.transform, "Spark", Teal, null);
+                quill.sprite = MainMenuAnimator.Sparkle;
+                UIFactory.Stretch(quill.rectTransform, 60f);
+            }
+
+            // Name and mood.
+            var name = UIFactory.Label(box, "The Scribe", 40, theme.settingsText, TextAnchor.MiddleLeft);
+            Place(name.rectTransform, new Vector2(0, 1), new Vector2(510, -42), new Vector2(400, 50));
+            moodText = UIFactory.Label(box, MoodLabel(ScribeBrain.Mood), 24, MoodColor(ScribeBrain.Mood), TextAnchor.MiddleLeft);
+            Place(moodText.rectTransform, new Vector2(0, 1), new Vector2(790, -44), new Vector2(300, 40));
+
+            // Her line.
+            lineText = UIFactory.Label(box, "", 32, theme.settingsText, TextAnchor.UpperLeft);
+            var lr = lineText.rectTransform;
+            lr.anchorMin = new Vector2(0, 0); lr.anchorMax = new Vector2(1, 1);
+            lr.offsetMin = new Vector2(320, 30);
+            lr.offsetMax = new Vector2(-560, -85);
+            SetLine(reply.text);
+
+            // Answers (right side).
+            var divider = UIFactory.Image(box, "Divider", new Color(Plum.r, Plum.g, Plum.b, 0.25f), null);
+            divider.rectTransform.anchorMin = new Vector2(1, 0); divider.rectTransform.anchorMax = new Vector2(1, 1);
+            divider.rectTransform.pivot = new Vector2(1, 0.5f);
+            divider.rectTransform.sizeDelta = new Vector2(2, -40);
+            divider.rectTransform.anchoredPosition = new Vector2(-530, 0);
+            answers = UIFactory.Rect(box, "Answers");
+            answers.anchorMin = new Vector2(1, 0); answers.anchorMax = new Vector2(1, 1);
+            answers.pivot = new Vector2(1, 0.5f);
+            answers.anchoredPosition = new Vector2(-24, 0);
+            answers.sizeDelta = new Vector2(480, -36);
+            UIFactory.VerticalList(answers, 8f, 0, TextAnchor.MiddleCenter);
+            ShowChoices();
+
+            // Boon card.
+            if (!string.IsNullOrEmpty(reply.boonText)) BuildBoonCard(reply.boonText);
+        }
+
+        // ---------- art version ----------
+        // Everything is placed in the picture's own pixels (2172 x 724, 0,0 = top-left) and then scaled down.
+        private const float ArtW = 2172f, ArtH = 724f;
+
+        private void BuildArt(ScribeReply reply)
+        {
+            art = true;
+            var theme = UIFactory.Theme;
+            float scale = 1180f / ArtW;   // box width on a 1920 screen
+            var box = UIFactory.Rect(transform, "Box");
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0f);
+            box.anchoredPosition = new Vector2(0, 14);
+            box.sizeDelta = new Vector2(ArtW, ArtH);
+            box.localScale = Vector3.one * scale;
+            box.gameObject.AddComponent<PopIn>();
+
+            // Face behind the frame (the frame has a hole for it).
+            face = UIFactory.Image(box, "Face", Color.white, null);
+            face.raycastTarget = false;
+            ArtPlace(face.rectTransform, 152, 99, 343, 495);
+            SetFace(FaceFor(ScribeBrain.Mood, null));
+
+            var frame = UIFactory.Image(box, "Frame", Color.white, theme.scribeFrame);
+            UIFactory.Stretch(frame.rectTransform);
+
+            // Mood (her name is drawn in the picture).
+            moodText = UIFactory.Label(box, "", 34, theme.settingsText, TextAnchor.MiddleCenter);
+            moodText.fontStyle = FontStyle.Italic;
+            ArtPlace(moodText.rectTransform, 1080, 160, 190, 56);
+            moodText.text = ArtMood(ScribeBrain.Mood);
+
+            // Her line.
+            lineText = UIFactory.Label(box, "", 42, theme.settingsText, TextAnchor.UpperLeft);
+            ArtPlace(lineText.rectTransform, 566, 250, 730, 200);
+            lineText.resizeTextForBestFit = true; lineText.resizeTextMinSize = 28; lineText.resizeTextMaxSize = 42;
+            SetLine(reply.text);
+
+            // Answers on the right.
+            answers = UIFactory.Rect(box, "Answers");
+            ArtPlace(answers, 1350, 160, 660, 390);
+            UIFactory.VerticalList(answers, 12f, 0, TextAnchor.MiddleCenter);
+            ShowChoices();
+        }
+
+        private static void ArtPlace(RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
+            rt.pivot = new Vector2(0, 1);
+            rt.anchoredPosition = new Vector2(x, -y);
+            rt.sizeDelta = new Vector2(w, h);
+        }
+
+        private void ArtAnswer(string label, System.Action onClick, bool rude)
+        {
+            var theme = UIFactory.Theme;
+            var img = UIFactory.Image(answers, "Answer_" + label, Color.white, theme.scribeButton);
+            if (theme.scribeButton == null) img.color = Plum;
+            var b = img.gameObject.AddComponent<Button>();
+            b.targetGraphic = img;
+            var c = b.colors;
+            c.highlightedColor = new Color(1f, 0.82f, 0.82f);
+            c.pressedColor = new Color(0.75f, 0.65f, 0.65f);
+            b.colors = c;
+            b.onClick.AddListener(() => onClick());
+            var txt = UIFactory.Label(img.transform, label, 38, rude ? new Color(1f, 0.72f, 0.68f) : new Color(0.98f, 0.9f, 0.76f));
+            UIFactory.Stretch(txt.rectTransform, 4f);
+            txt.rectTransform.offsetMin = new Vector2(90, 4); txt.rectTransform.offsetMax = new Vector2(-90, -4);
+            txt.resizeTextForBestFit = true; txt.resizeTextMinSize = 24; txt.resizeTextMaxSize = 38;
+            UIFactory.Size(img, 643, 85);
+        }
+
+        private void SetFace(int i)
+        {
+            var faces = UIFactory.Theme.scribeFaces;
+            if (face == null || faces == null || faces.Length == 0) return;
+            face.sprite = faces[Mathf.Clamp(i, 0, faces.Length - 1)];
+        }
+
+        // 0 Neutral, 1 Interested, 2 Happy, 3 Wary, 4 Angry, 5 Surprised
+        private static int FaceFor(ScribeMood mood, ScribeChoiceId? said)
+        {
+            if (said == ScribeChoiceId.Rude) return mood == ScribeMood.Ally ? 2 : 4;
+            if (said == ScribeChoiceId.Thank) return mood == ScribeMood.Stranger ? 0 : 2;
+            if (said == ScribeChoiceId.WhoAreYou) return mood == ScribeMood.Ally ? 0 : 3;
+            return mood switch
+            {
+                ScribeMood.Wary => 3,
+                ScribeMood.Interested => 1,
+                ScribeMood.Ally => 2,
+                ScribeMood.Worried => 5,
+                _ => 0,
+            };
+        }
+
+        private static string ArtMood(ScribeMood m) => m switch
+        {
+            ScribeMood.Stranger => "Stranger",
+            ScribeMood.Wary => "Wary",
+            ScribeMood.Interested => "Interested",
+            ScribeMood.Ally => "Ally",
+            ScribeMood.Worried => "Worried",
+            _ => "",
+        };
+
+        private void BuildBoonCard(string text)
+        {
+            var theme = UIFactory.Theme;
+            var glow = UIFactory.Image(transform, "BoonGlow", Teal, null);
+            glow.sprite = MainMenuAnimator.Soft;
+            glow.raycastTarget = false;
+            var gr = glow.rectTransform;
+            gr.anchorMin = gr.anchorMax = gr.pivot = new Vector2(0.5f, 0f);
+            gr.anchoredPosition = new Vector2(0, 440);
+            gr.sizeDelta = new Vector2(820, 260);
+
+            var card = UIFactory.Image(transform, "BoonCard", Plum, null);
+            var cr = card.rectTransform;
+            cr.anchorMin = cr.anchorMax = cr.pivot = new Vector2(0.5f, 0f);
+            cr.anchoredPosition = new Vector2(0, 460);
+            cr.sizeDelta = new Vector2(640, 160);
+            card.gameObject.AddComponent<PopIn>();
+            var inner = UIFactory.Image(card.transform, "Inner", Parchment, null);
+            UIFactory.Stretch(inner.rectTransform, 6f);
+            var title = UIFactory.Label(inner.transform, "The Scribe's boon", 30, Plum);
+            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -32), new Vector2(600, 40));
+            var body = UIFactory.Label(inner.transform, text, 26, theme.settingsText);
+            Place(body.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(600, 70));
+        }
+
+        private void ShowChoices()
+        {
+            for (int i = answers.childCount - 1; i >= 0; i--) Destroy(answers.GetChild(i).gameObject);
+            foreach (var choice in ScribeBrain.GetChoices())
+            {
+                var c = choice;
+                Answer(c.label, () => Pick(c.id), c.id == ScribeChoiceId.Rude);
+            }
+        }
+
+        private void Pick(ScribeChoiceId id)
+        {
+            if (answered) return;
+            string reply = ScribeBrain.Choose(id, out bool ends);
+            SetLine(reply);
+            if (art) { moodText.text = ArtMood(ScribeBrain.Mood); SetFace(FaceFor(ScribeBrain.Mood, id)); }
+            else { moodText.text = MoodLabel(ScribeBrain.Mood); moodText.color = MoodColor(ScribeBrain.Mood); }
+            if (ends)
+            {
+                answered = true;
+                for (int i = answers.childCount - 1; i >= 0; i--) Destroy(answers.GetChild(i).gameObject);
+                Answer("(Leave)", Close, false);
+            }
+            else ShowChoices();
+        }
+
+        private void Answer(string label, System.Action onClick, bool rude)
+        {
+            if (art) { ArtAnswer(label, onClick, rude); return; }
+            var theme = UIFactory.Theme;
+            var img = UIFactory.Image(answers, "Answer_" + label, theme.keyButtonSprite != null ? Color.white : Plum, theme.keyButtonSprite);
+            var b = img.gameObject.AddComponent<Button>();
+            b.targetGraphic = img;
+            var c = b.colors;
+            c.highlightedColor = new Color(1f, 0.85f, 0.95f);
+            c.pressedColor = new Color(0.8f, 0.72f, 0.8f);
+            b.colors = c;
+            b.onClick.AddListener(() => onClick());
+            var txt = UIFactory.Label(img.transform, label, 26, rude ? new Color(1f, 0.7f, 0.7f) : theme.settingsTextOnDark);
+            UIFactory.Stretch(txt.rectTransform, 4f);
+            UIFactory.Size(img, 470, 46);
+        }
+
+        private void SetLine(string text)
+        {
+            fullLine = text ?? "";
+            typed = 0f;
+            lineText.text = "";
+        }
+
+        private void Update()
+        {
+            // Type the line out.
+            if (typed < fullLine.Length)
+            {
+                typed += Time.unscaledDeltaTime * 55f;
+                bool skip = GameInput.Interact.WasPressedThisFrame()
+                            || UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.fKey.wasPressedThisFrame;
+                if (skip && Time.unscaledTime - openTime > 0.15f) typed = fullLine.Length;
+                lineText.text = fullLine.Substring(0, Mathf.Min(fullLine.Length, Mathf.FloorToInt(typed)));
+            }
+            if (GameInput.Pause.WasPressedThisFrame())
+            {
+                if (!answered) ScribeBrain.LeaveSilently();
+                Close();
+            }
+        }
+
+        private void Close()
+        {
+            if (!IsOpen) return;
+            IsOpen = false;
+            closedFrame = Time.frameCount;
+            GameInput.PopMenu();
+            Destroy(gameObject);
+        }
+
+        private void OnDestroy()
+        {
+            if (IsOpen) { IsOpen = false; GameInput.PopMenu(); }
+        }
+
+        private static string MoodLabel(ScribeMood m) => m switch
+        {
+            ScribeMood.Stranger => "· stranger",
+            ScribeMood.Wary => "· wary",
+            ScribeMood.Interested => "· interested",
+            ScribeMood.Ally => "· ally",
+            ScribeMood.Worried => "· worried",
+            _ => "",
+        };
+
+        private static Color MoodColor(ScribeMood m) => m switch
+        {
+            ScribeMood.Ally => new Color(0.2f, 0.5f, 0.4f),
+            ScribeMood.Interested => new Color(0.35f, 0.3f, 0.55f),
+            ScribeMood.Worried => new Color(0.6f, 0.25f, 0.25f),
+            _ => new Color(0.35f, 0.25f, 0.33f),
+        };
+
+        private static void Place(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+        }
+    }
+}

@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 29 Nov: Claude added Soul Altar reaction damage upgrades.
 //
 // GDD 5.4: when an enemy already carries one element and gets hit by a
 // different one, a reaction happens and both elements are used up.
@@ -57,7 +58,7 @@ namespace HollowTower.Spells
             {
                 case ReactionType.Shatter:
                     status.BreakFreeze();
-                    SpellHit.DealDamage(target, s.shatterDamage, caster);
+                    SpellHit.DealDamage(target, s.shatterDamage * HollowTower.Core.RunBuffs.Current.shatterDamage, caster);
                     SpellVisuals.Burst(center, new Color(0.8f, 0.95f, 1f), 2.2f);
                     break;
 
@@ -68,7 +69,7 @@ namespace HollowTower.Spells
                         away.y = 0f;
                         if (away.sqrMagnitude < 0.01f) away = UnityEngine.Random.insideUnitSphere;
                         var hs = StatusEffects.GetOrAdd(h);
-                        SpellHit.DealDamage(h, s.overloadDamage, caster);
+                        SpellHit.DealDamage(h, s.overloadDamage * HollowTower.Core.RunBuffs.Current.overloadDamage, caster);
                         hs.Stun(s.overloadStun);
                         hs.Push(away.normalized * s.overloadKnockback, 0.25f);
                     }
@@ -78,7 +79,7 @@ namespace HollowTower.Spells
 
                 case ReactionType.ChargedFreeze:
                     status.Freeze(s.chargedFreezeFreeze);
-                    status.AddCharges(s.chargedFreezeCharges, s.chargedFreezeDamagePerCharge, s.chargedFreezeInterval, caster);
+                    status.AddCharges(s.chargedFreezeCharges, s.chargedFreezeDamagePerCharge * HollowTower.Core.RunBuffs.Current.chargedFreezeDamage, s.chargedFreezeInterval, caster);
                     SpellVisuals.Burst(center, new Color(0.7f, 0.8f, 1f), 1.6f);
                     break;
             }

@@ -62,6 +62,23 @@ namespace HollowTower.UI
         public Color settingsTextOnDark = new Color(1f, 0.95f, 0.9f, 1f);
         public Color settingsHighlight = new Color(1f, 0.85f, 0.9f, 1f);
 
+        [Header("Health bar art (empty = plain bar)")]
+        public Sprite hpFrame;
+        public Sprite hpBack;
+        public Sprite hpFill;
+        [Tooltip("Where the red bar starts and ends in the picture (0-1 of its width).")]
+        public Vector2 hpFillRange = new Vector2(0.242f, 0.9315f);
+
+        [Header("The Scribe")]
+        [Tooltip("Her picture in the dialogue box (empty = placeholder glow).")]
+        public Sprite scribePortrait;
+        [Tooltip("Dialogue box art with a hole for her face (empty = plain box).")]
+        public Sprite scribeFrame;
+        [Tooltip("One answer button (text is drawn on top).")]
+        public Sprite scribeButton;
+        [Tooltip("Her faces: Neutral, Interested, Happy, Wary, Angry, Surprised.")]
+        public Sprite[] scribeFaces;
+
         [Header("Pause menu art (empty = plain style)")]
         [Tooltip("Whole pause window with its 5 buttons drawn in: Continue, Settings, Restart Run, Return to Main Menu, Quit.")]
         public Sprite pauseFrame;

@@ -1,0 +1,11 @@
+Model Information:
+* title:	Maya Female Character
+* source:	https://sketchfab.com/3d-models/maya-female-character-ca8ff6fbce1b44cfa61f0cc610344bb6
+* author:	al8na (https://sketchfab.com/al8n_a)
+
+Model License:
+* license type:	CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+* requirements:	Author must be credited. No commercial use.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Maya Female Character" (https://sketchfab.com/3d-models/maya-female-character-ca8ff6fbce1b44cfa61f0cc610344bb6) by al8na (https://sketchfab.com/al8n_a) licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)

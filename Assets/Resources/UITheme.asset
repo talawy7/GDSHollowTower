@@ -94,6 +94,20 @@ MonoBehaviour:
   settingsText: {r: 0.12, g: 0.03, b: 0.11, a: 1}
   settingsTextOnDark: {r: 1, g: 0.95, b: 0.9, a: 1}
   settingsHighlight: {r: 1, g: 0.85, b: 0.9, a: 1}
+  hpFrame: {fileID: 21300000, guid: b180c23ebe04ea043855386f3c9e18d2, type: 3}
+  hpBack: {fileID: 21300000, guid: 6da4643d8eef7754980112ce2e795120, type: 3}
+  hpFill: {fileID: 21300000, guid: 9a5ced8e3d6bd5b42ad5cc7a8308de93, type: 3}
+  hpFillRange: {x: 0.242, y: 0.9315}
+  scribePortrait: {fileID: 21300000, guid: 89f1ad19f70378644bd598a0db0e41a9, type: 3}
+  scribeFrame: {fileID: 21300000, guid: 0148d94c6d38a174bbf276725a813f35, type: 3}
+  scribeButton: {fileID: 21300000, guid: 63f39868486b375459193fb299e38df2, type: 3}
+  scribeFaces:
+  - {fileID: 21300000, guid: 89f1ad19f70378644bd598a0db0e41a9, type: 3}
+  - {fileID: 21300000, guid: 58a121e5a3263004ab0a3a39569b2d4a, type: 3}
+  - {fileID: 21300000, guid: cfb33f0d31d35374e86e85d311db3524, type: 3}
+  - {fileID: 21300000, guid: 5661413653901c841902fce468a48c09, type: 3}
+  - {fileID: 21300000, guid: a90c2728dfa8a1f42988f7195fc60a45, type: 3}
+  - {fileID: 21300000, guid: 76bdf642f7650744e8731d98a889b3ab, type: 3}
   pauseFrame: {fileID: 21300000, guid: 7290ad291d1b8584daea5b0cb4500923, type: 3}
   pauseButtonAreas:
   - serializedVersion: 2

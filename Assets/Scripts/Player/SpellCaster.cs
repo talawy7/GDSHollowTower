@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 29 Nov: Claude added Soul Altar potency upgrades.
 // Week 4: Claude added run-reward damage bonuses.
 // Week 2: Claude rewrote it for the new GDD combat (section 5).
 //
@@ -36,7 +37,8 @@ namespace HollowTower.Player
         /// <summary>(payload of the first shot) — fired on every cast. Later: sounds, Scribe spell stats.</summary>
         public event Action<SpellPayload> OnCast;
 
-        public bool CanCast => player.ControlEnabled && !player.IsDodging && (health == null || !health.IsDead);
+        public bool CanCast => player.ControlEnabled && !player.IsDodging && (health == null || !health.IsDead)
+                               && !(HollowTower.Run.RunManager.Exists && HollowTower.Run.RunManager.Instance.InCell); // no shooting in the Cell
 
         private void Awake()
         {
@@ -99,6 +101,14 @@ namespace HollowTower.Player
             hit.damage *= mult;
             hit.burnDps *= mult;
             hit.shockDps *= mult;
+            // Soul Altar "potency": stronger and longer burn / freeze & slow / shock.
+            float pot = RunBuffs.Current.Potency(e.type);
+            if (pot != 1f)
+            {
+                hit.burnDps *= pot; hit.burnDuration *= pot;
+                hit.slowDuration *= pot; hit.freezeDuration *= pot;
+                hit.shockDps *= pot; hit.shockDuration *= pot;
+            }
 
             return new SpellPayload
             {
