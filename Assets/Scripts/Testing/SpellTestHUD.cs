@@ -245,7 +245,7 @@ namespace HollowTower.Testing
                 GUI.Label(c, "<size=22><color=#7FE0FF>Floor cleared — find the exit</color></size>", big);
             }
 
-            if (health != null && health.IsDead)
+            if (health != null && health.IsDead && !HollowTower.UI.DeathScreen.Showing && !RunManager.Exists)
             {
                 var r = new Rect(0, Screen.height * 0.35f, Screen.width, 80);
                 GUI.Label(r, $"<color=#FF5050>YOU DIED</color>\n<size=18><color=#F2F2F2>killed by {lastKiller} — press R to restart</color></size>", big);

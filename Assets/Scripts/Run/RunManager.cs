@@ -185,7 +185,7 @@ namespace HollowTower.Run
             InRun = false;
             rewards.Clear();
             RebuildBuffs();
-            if (Application.CanStreamedLevelBeLoaded(cellScene)) SceneManager.LoadScene(cellScene);
+            if (Application.CanStreamedLevelBeLoaded(cellScene)) HollowTower.UI.LoadingScreen.Load(cellScene);
             else Debug.LogError($"[RunManager] Can't load '{cellScene}'. Add it to File > Build Settings.");
         }
 
@@ -195,7 +195,7 @@ namespace HollowTower.Run
             InRun = false;
             rewards.Clear();
             RebuildBuffs();
-            if (Application.CanStreamedLevelBeLoaded(MainMenuScene)) SceneManager.LoadScene(MainMenuScene);
+            if (Application.CanStreamedLevelBeLoaded(MainMenuScene)) HollowTower.UI.LoadingScreen.Load(MainMenuScene);
             else ReturnToCell();
         }
 
@@ -330,8 +330,8 @@ namespace HollowTower.Run
             InRun = false;
             rewards.Clear();
             RebuildBuffs();
-            if (Application.CanStreamedLevelBeLoaded(cellScene)) SceneManager.LoadScene(cellScene);
-            else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            if (Application.CanStreamedLevelBeLoaded(cellScene)) HollowTower.UI.LoadingScreen.Load(cellScene);
+            else HollowTower.UI.LoadingScreen.Load(SceneManager.GetActiveScene().name);
         }
 
         private void LoadNext()
@@ -343,7 +343,7 @@ namespace HollowTower.Run
                 ReturnToCell();
                 return;
             }
-            SceneManager.LoadScene(next);
+            HollowTower.UI.LoadingScreen.Load(next);
         }
 
         // ---------- carrying state between scenes ----------
@@ -383,7 +383,7 @@ namespace HollowTower.Run
             EndRun(won: false, killer: KillerName(killer));
             Debug.Log($"[RunManager] Died on floor {CurrentFloorNumber} to {KillerName(killer)}.");
             OnRunLost?.Invoke();
-            // The HUD's "press R" sends the player back to the Cell.
+            HollowTower.UI.DeathScreen.Show(KillerName(killer), InBoss ? 5 : CurrentFloorNumber, SoulInkThisRun);
         }
 
         private void HandleEnemyKilled(EnemyBase enemy, GameObject killer)

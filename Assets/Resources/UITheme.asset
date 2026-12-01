@@ -94,6 +94,9 @@ MonoBehaviour:
   settingsText: {r: 0.12, g: 0.03, b: 0.11, a: 1}
   settingsTextOnDark: {r: 1, g: 0.95, b: 0.9, a: 1}
   settingsHighlight: {r: 1, g: 0.85, b: 0.9, a: 1}
+  deathScreen: {fileID: 21300000, guid: c4b4eedf18814424c9e04b023b506704, type: 3}
+  loadingBack: {fileID: 21300000, guid: b7f0645627f244547aed8d7f58f44cc0, type: 3}
+  loadingBar: {fileID: 21300000, guid: bea236e162fd33047a540bc8e8d32a23, type: 3}
   hpFrame: {fileID: 21300000, guid: b180c23ebe04ea043855386f3c9e18d2, type: 3}
   hpBack: {fileID: 21300000, guid: 6da4643d8eef7754980112ce2e795120, type: 3}
   hpFill: {fileID: 21300000, guid: 9a5ced8e3d6bd5b42ad5cc7a8308de93, type: 3}
@@ -105,9 +108,18 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 89f1ad19f70378644bd598a0db0e41a9, type: 3}
   - {fileID: 21300000, guid: 58a121e5a3263004ab0a3a39569b2d4a, type: 3}
   - {fileID: 21300000, guid: cfb33f0d31d35374e86e85d311db3524, type: 3}
+  - {fileID: 21300000, guid: fc68286909296f348b9f86512c63faf3, type: 3}
   - {fileID: 21300000, guid: 5661413653901c841902fce468a48c09, type: 3}
   - {fileID: 21300000, guid: a90c2728dfa8a1f42988f7195fc60a45, type: 3}
+  - {fileID: 21300000, guid: 8ef43392415b5494e8e285d4650213a8, type: 3}
+  - {fileID: 21300000, guid: 0f1b3760fbca71c49bf4fab9eb7f0650, type: 3}
+  - {fileID: 21300000, guid: 4aaf09c9406afed4ba6b6fb80e08148a, type: 3}
   - {fileID: 21300000, guid: 76bdf642f7650744e8731d98a889b3ab, type: 3}
+  - {fileID: 21300000, guid: 648d2b8cc60a5854f8523a4c94b62916, type: 3}
+  - {fileID: 21300000, guid: 170e3b87ad8ac76489fcfbacac924155, type: 3}
+  - {fileID: 21300000, guid: 8f98e0045feb19446898c4d2014a14cc, type: 3}
+  - {fileID: 21300000, guid: a22cc3ee1e785da4199a94b48b5a23f8, type: 3}
+  - {fileID: 21300000, guid: 91ee820929aa1404e990884a4319d123, type: 3}
   pauseFrame: {fileID: 21300000, guid: 7290ad291d1b8584daea5b0cb4500923, type: 3}
   pauseButtonAreas:
   - serializedVersion: 2

@@ -9,7 +9,8 @@
 // The game pauses while it's open. F or click finishes the typing; Esc leaves.
 // Portrait: UITheme.scribePortrait (empty = a placeholder glow).
 // 29 Nov: art version (UITheme.scribeFrame/scribeButton/scribeFaces): the drawn box, and her face
-// changes with her mood and with what you say (thanks = happy, rude = angry).
+// changes with her mood, what you say and what she says (15 faces, see FaceFor).
+// 1 Dec: 15 faces (Scribe_<Face>.png), shown in the box's own ornate window.
 
 using HollowTower.Core;
 using HollowTower.UI;
@@ -130,19 +131,24 @@ namespace HollowTower.Scribe
         {
             art = true;
             var theme = UIFactory.Theme;
-            float scale = 1180f / ArtW;   // box width on a 1920 screen
-            var box = UIFactory.Rect(transform, "Box");
-            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0f);
-            box.anchoredPosition = new Vector2(0, 14);
+            float scale = 1100f / ArtW;   // box width on a 1920 screen (change this number to resize)
+            // Outer box = real size on screen (PopIn animates its scale), inner "Art" = picture pixels scaled down.
+            var outer = UIFactory.Rect(transform, "Box");
+            outer.anchorMin = outer.anchorMax = outer.pivot = new Vector2(0.5f, 0f);
+            outer.anchoredPosition = new Vector2(0, 14);
+            outer.sizeDelta = new Vector2(ArtW, ArtH) * scale;
+            outer.gameObject.AddComponent<PopIn>();
+            var box = UIFactory.Rect(outer, "Art");
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0.5f);
+            box.anchoredPosition = Vector2.zero;
             box.sizeDelta = new Vector2(ArtW, ArtH);
             box.localScale = Vector3.one * scale;
-            box.gameObject.AddComponent<PopIn>();
 
             // Face behind the frame (the frame has a hole for it).
             face = UIFactory.Image(box, "Face", Color.white, null);
             face.raycastTarget = false;
             ArtPlace(face.rectTransform, 152, 99, 343, 495);
-            SetFace(FaceFor(ScribeBrain.Mood, null));
+            SetFace(FaceFor(ScribeBrain.Mood, null, ScribeBrain.LastLineId));
 
             var frame = UIFactory.Image(box, "Frame", Color.white, theme.scribeFrame);
             UIFactory.Stretch(frame.rectTransform);
@@ -189,7 +195,9 @@ namespace HollowTower.Scribe
             var txt = UIFactory.Label(img.transform, label, 38, rude ? new Color(1f, 0.72f, 0.68f) : new Color(0.98f, 0.9f, 0.76f));
             UIFactory.Stretch(txt.rectTransform, 4f);
             txt.rectTransform.offsetMin = new Vector2(90, 4); txt.rectTransform.offsetMax = new Vector2(-90, -4);
-            txt.resizeTextForBestFit = true; txt.resizeTextMinSize = 24; txt.resizeTextMaxSize = 38;
+            // Long answers get a smaller font so they stay on one line.
+            txt.fontSize = 38;
+            while (txt.preferredWidth > 643 - 180 && txt.fontSize > 18) txt.fontSize--;
             UIFactory.Size(img, 643, 85);
         }
 
@@ -197,23 +205,58 @@ namespace HollowTower.Scribe
         {
             var faces = UIFactory.Theme.scribeFaces;
             if (face == null || faces == null || faces.Length == 0) return;
-            face.sprite = faces[Mathf.Clamp(i, 0, faces.Length - 1)];
+            if (i < 0 || i >= faces.Length || faces[i] == null) i = 0;
+            face.sprite = faces[i];
         }
 
-        // 0 Neutral, 1 Interested, 2 Happy, 3 Wary, 4 Angry, 5 Surprised
-        private static int FaceFor(ScribeMood mood, ScribeChoiceId? said)
+        // Face names, in the order of UITheme.scribeFaces.
+        public static readonly string[] FaceNames =
         {
-            if (said == ScribeChoiceId.Rude) return mood == ScribeMood.Ally ? 2 : 4;
-            if (said == ScribeChoiceId.Thank) return mood == ScribeMood.Stranger ? 0 : 2;
-            if (said == ScribeChoiceId.WhoAreYou) return mood == ScribeMood.Ally ? 0 : 3;
-            return mood switch
+            "Neutral", "Interested", "Happy", "Amused", "Wary", "Angry", "Irritated", "Sad",
+            "Tired", "Surprised", "Confused", "Proud", "Concerned", "Determined", "Relieved",
+        };
+
+        private static int F(string name) => System.Array.IndexOf(FaceNames, name);
+
+        /// <summary>Her face: from what you said, then from what she said, then from her mood.</summary>
+        private static int FaceFor(ScribeMood mood, ScribeChoiceId? said, string line)
+        {
+            line ??= "";
+            bool ally = mood == ScribeMood.Ally, worried = mood == ScribeMood.Worried;
+
+            // What you said to her.
+            if (said == ScribeChoiceId.Rude)
+                return F(ally ? "Amused" : mood == ScribeMood.Stranger ? "Irritated" : mood == ScribeMood.Wary ? "Angry" : "Sad");
+            if (said == ScribeChoiceId.Thank)
+                return F(mood == ScribeMood.Stranger ? "Neutral" : mood == ScribeMood.Wary ? "Surprised" : worried ? "Relieved" : "Happy");
+
+            // What she is saying.
+            if (line.StartsWith("refuse")) return F(ally ? "Sad" : "Irritated");
+            if (line.StartsWith("exhausted")) return F("Tired");
+            if (line.StartsWith("smudged")) return F("Confused");
+            if (line == "story_08" || line == "lorec_10") return F("Determined");
+            if (line.StartsWith("story_")) return F(line == "story_01" || line == "story_02" ? "Neutral" : "Sad");
+            if (line.StartsWith("whyhelp")) return F(ally ? "Happy" : "Sad");
+            if (line.StartsWith("newrecord")) return F(worried ? "Relieved" : "Proud");
+            if (line.StartsWith("bosshint")) return F(worried ? "Concerned" : "Determined");
+            if (line.StartsWith("encouragement")) return F(ally ? "Proud" : "Determined");
+            if (line.StartsWith("worried")) return F("Concerned");
+            if (line.StartsWith("death")) return F(ally || worried ? "Concerned" : mood == ScribeMood.Wary ? "Irritated" : "Neutral");
+            if (line.StartsWith("callback_rude")) return F(ally ? "Amused" : "Irritated");
+            if (line.StartsWith("callback_thanked")) return F(mood == ScribeMood.Stranger ? "Neutral" : "Happy");
+            if (line.StartsWith("callback_left")) return F("Confused");
+            if (line.StartsWith("advice")) return F(worried ? "Concerned" : "Determined");
+            if (line.StartsWith("rude")) return F(ally ? "Amused" : "Irritated");
+
+            // Otherwise her mood.
+            return F(mood switch
             {
-                ScribeMood.Wary => 3,
-                ScribeMood.Interested => 1,
-                ScribeMood.Ally => 2,
-                ScribeMood.Worried => 5,
-                _ => 0,
-            };
+                ScribeMood.Wary => "Wary",
+                ScribeMood.Interested => "Interested",
+                ScribeMood.Ally => "Happy",
+                ScribeMood.Worried => "Concerned",
+                _ => "Neutral",
+            });
         }
 
         private static string ArtMood(ScribeMood m) => m switch
@@ -266,7 +309,7 @@ namespace HollowTower.Scribe
             if (answered) return;
             string reply = ScribeBrain.Choose(id, out bool ends);
             SetLine(reply);
-            if (art) { moodText.text = ArtMood(ScribeBrain.Mood); SetFace(FaceFor(ScribeBrain.Mood, id)); }
+            if (art) { moodText.text = ArtMood(ScribeBrain.Mood); SetFace(FaceFor(ScribeBrain.Mood, id, ScribeBrain.LastLineId)); }
             else { moodText.text = MoodLabel(ScribeBrain.Mood); moodText.color = MoodColor(ScribeBrain.Mood); }
             if (ends)
             {

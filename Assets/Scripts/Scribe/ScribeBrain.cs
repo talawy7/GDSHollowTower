@@ -375,8 +375,12 @@ namespace HollowTower.Scribe
         }
 
         /// <summary>Fills the blanks and remembers that the line was said. Null if it can't be used.</summary>
+        /// <summary>Id of the last line she said (the dialogue picks her face from it).</summary>
+        public static string LastLineId { get; private set; } = "";
+
         private static string Say(ScribeLine line)
         {
+            LastLineId = line.id ?? "";
             string text = Fill(line);
             if (text == null) return null;
             ScribeMemory.Set(M.lineLastSaid, line.id, Save.totalRuns);

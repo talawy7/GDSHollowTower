@@ -294,7 +294,7 @@ namespace HollowTower.EditorTools
         /// <summary>Runs all the art setup steps at once.</summary>
         private const string HealthArtDir = "Assets/Art/UI/Health";
         private const string ScribeArtDir = "Assets/Art/UI/Scribe";
-        private static readonly string[] ScribeFaceNames = { "Neutral", "Interested", "Happy", "Wary", "Angry", "Surprised" };
+        private static string[] ScribeFaceNames => HollowTower.Scribe.ScribeDialogue.FaceNames;
 
         /// <summary>Thorny heart health bar: Assets/Art/UI/Health/HealthFrame/HealthBack/HealthFill.png.</summary>
         [MenuItem("Hollow Tower/Use Health Bar Art")]
@@ -327,6 +327,21 @@ namespace HollowTower.EditorTools
             Debug.Log(theme.scribeFrame != null ? "[Hollow Tower] Scribe dialogue art set in UITheme." : "[Hollow Tower] Missing Scribe art in " + ScribeArtDir);
         }
 
+        /// <summary>Death and loading screens: Assets/Art/UI/Screens/DeathScreen, LoadingBack, LoadingBar.png.</summary>
+        [MenuItem("Hollow Tower/Use Death And Loading Art")]
+        public static void UseScreenArt()
+        {
+            const string dir = "Assets/Art/UI/Screens";
+            var theme = SpellTestSceneBuilder.LoadOrCreate<UITheme>("Assets/Resources/UITheme.asset", _ => { });
+            Sprite Load(string n) => MakeSprite($"{dir}/{n}.png", mipmaps: false) ? AssetDatabase.LoadAssetAtPath<Sprite>($"{dir}/{n}.png") : null;
+            theme.deathScreen = Load("DeathScreen");
+            theme.loadingBack = Load("LoadingBack");
+            theme.loadingBar = Load("LoadingBar");
+            EditorUtility.SetDirty(theme);
+            AssetDatabase.SaveAssets();
+            Debug.Log(theme.deathScreen != null ? "[Hollow Tower] Death and loading screen art set in UITheme." : "[Hollow Tower] Missing art in " + dir);
+        }
+
         [MenuItem("Hollow Tower/Use All UI Art", priority = 0)]
         public static void UseAllArt()
         {
@@ -337,6 +352,7 @@ namespace HollowTower.EditorTools
             UseSkillIcons();
             UseHealthArt();
             UseScribeArt();
+            UseScreenArt();
         }
 
         private static bool MakeSprite(string path, bool mipmaps) => MakeSprite(path, mipmaps, Vector4.zero);

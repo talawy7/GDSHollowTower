@@ -62,6 +62,11 @@ namespace HollowTower.UI
         public Color settingsTextOnDark = new Color(1f, 0.95f, 0.9f, 1f);
         public Color settingsHighlight = new Color(1f, 0.85f, 0.9f, 1f);
 
+        [Header("Death and loading screens")]
+        public Sprite deathScreen;
+        public Sprite loadingBack;
+        public Sprite loadingBar;
+
         [Header("Health bar art (empty = plain bar)")]
         public Sprite hpFrame;
         public Sprite hpBack;
