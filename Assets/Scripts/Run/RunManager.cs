@@ -388,7 +388,7 @@ namespace HollowTower.Run
 
         private void HandleEnemyKilled(EnemyBase enemy, GameObject killer)
         {
-            if (enemy.Data != null) SoulInkThisRun += Mathf.RoundToInt(enemy.Data.soulInk * RunBuffs.Current.soulInkGain);
+            if (InRun && enemy.Data != null) SoulInkThisRun += Mathf.RoundToInt(enemy.Data.soulInk * RunBuffs.Current.soulInkGain);
             if (RunBuffs.Current.healPerKill > 0f)
             {
                 var h = PlayerHealth();

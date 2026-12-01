@@ -7,6 +7,7 @@
 //     book is made (put a real model under ScribeSpot later and it's used instead).
 //   - She turns to look at you when you come close (GDD 6.5).
 //   - Press F (Interact) nearby to talk: opens ScribeDialogue.
+//   - 1 Dec: the first time you wake in the Cell she talks to you on her own (intro + lessons offer).
 
 using HollowTower.Core;
 using HollowTower.Player;
@@ -27,6 +28,7 @@ namespace HollowTower.Scribe
         private Text prompt;
         private Canvas promptCanvas;
         private Quaternion restRotation;
+        private bool introChecked;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -149,6 +151,14 @@ namespace HollowTower.Scribe
                 var p = FindAnyObjectByType<PlayerController>();
                 if (p == null) return;
                 player = p.transform;
+            }
+
+            // First time in the Cell: she speaks first and tells you where you are.
+            if (!introChecked && Time.timeSinceLevelLoad > 1.2f && !HollowTower.UI.LoadingScreen.Busy && !GameInput.MenuOpen)
+            {
+                introChecked = true;
+                bool inRun = HollowTower.Run.RunManager.Exists && HollowTower.Run.RunManager.Instance.InRun;
+                if (!SaveSystem.Data.introDone && !inRun) ScribeDialogue.OpenIntro();
             }
 
             Vector3 to = player.position - transform.position;

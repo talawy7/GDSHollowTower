@@ -49,6 +49,66 @@ namespace HollowTower.Scribe
             d.Build(ScribeBrain.Talk());
         }
 
+        // ---------- first time: where am I? ----------
+        public const string TutorialScene = "Tutorial";
+
+        private static readonly string[] IntroLines =
+        {
+            "Awake at last. You're in the Hollow Tower, child. A prison for those accused of forbidden magic.",
+            "Every floor above is full of things that were once prisoners. The Warden holds the only key out.",
+            "And die up there? The tower drags you back to this cell. It never lets go.",
+            "You don't even know what your own magic can do, do you? Let me show you what I remember.",
+        };
+        private static readonly string[] IntroFaces = { "Neutral", "Wary", "Concerned", "Interested" };
+        private int introIndex = -1;
+
+        /// <summary>The Scribe speaks first, the first time you wake in the Cell.</summary>
+        public static void OpenIntro()
+        {
+            if (IsOpen) return;
+            var canvas = UIFactory.CreateCanvas("ScribeDialogue", 56);
+            var d = canvas.gameObject.AddComponent<ScribeDialogue>();
+            IsOpen = true;
+            GameInput.PushMenu();
+            d.openTime = Time.unscaledTime;
+            d.introIndex = 0;
+            d.Build(new ScribeReply { text = IntroLines[0] });
+            d.SetIntroFace();
+        }
+
+        private void SetIntroFace()
+        {
+            if (art) SetFace(System.Array.IndexOf(FaceNames, IntroFaces[Mathf.Clamp(introIndex, 0, IntroFaces.Length - 1)]));
+        }
+
+        private void IntroNext()
+        {
+            introIndex++;
+            SetLine(IntroLines[introIndex]);
+            SetIntroFace();
+            ShowChoices();
+        }
+
+        private void IntroAnswer(bool teach)
+        {
+            SaveSystem.Data.introDone = true;
+            SaveSystem.Save();
+            introIndex = -1;
+            if (teach) { StartLessons(); return; }
+            SetLine("Suit yourself. If you change your mind, ask me. I'm not going anywhere.");
+            if (art) SetFace(System.Array.IndexOf(FaceNames, "Irritated"));
+            answered = true;
+            for (int i = answers.childCount - 1; i >= 0; i--) Destroy(answers.GetChild(i).gameObject);
+            Answer("(Leave)", Close, false);
+        }
+
+        private void StartLessons()
+        {
+            Close();
+            if (Application.CanStreamedLevelBeLoaded(TutorialScene)) LoadingScreen.Load(TutorialScene);
+            else Debug.LogWarning("[Scribe] The Tutorial scene is missing. Use Hollow Tower > Create Tutorial Scene.");
+        }
+
         private void Build(ScribeReply reply)
         {
             var theme = UIFactory.Theme;
@@ -297,6 +357,16 @@ namespace HollowTower.Scribe
         private void ShowChoices()
         {
             for (int i = answers.childCount - 1; i >= 0; i--) Destroy(answers.GetChild(i).gameObject);
+            if (introIndex >= 0)
+            {
+                if (introIndex < IntroLines.Length - 1) Answer("Continue.", IntroNext, false);
+                else
+                {
+                    Answer("Teach me.", () => IntroAnswer(true), false);
+                    Answer("I'll figure it out myself.", () => IntroAnswer(false), false);
+                }
+                return;
+            }
             foreach (var choice in ScribeBrain.GetChoices())
             {
                 var c = choice;
@@ -307,6 +377,7 @@ namespace HollowTower.Scribe
         private void Pick(ScribeChoiceId id)
         {
             if (answered) return;
+            if (id == ScribeChoiceId.Teach) { StartLessons(); return; }
             string reply = ScribeBrain.Choose(id, out bool ends);
             SetLine(reply);
             if (art) { moodText.text = ArtMood(ScribeBrain.Mood); SetFace(FaceFor(ScribeBrain.Mood, id, ScribeBrain.LastLineId)); }
@@ -357,7 +428,8 @@ namespace HollowTower.Scribe
             }
             if (GameInput.Pause.WasPressedThisFrame())
             {
-                if (!answered) ScribeBrain.LeaveSilently();
+                if (introIndex >= 0) { SaveSystem.Data.introDone = true; SaveSystem.Save(); }
+                else if (!answered) ScribeBrain.LeaveSilently();
                 Close();
             }
         }

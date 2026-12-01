@@ -68,6 +68,7 @@ namespace HollowTower.UI
         {
             if (FindAnyObjectByType<PlayerController>() == null) return false;
             if (FindAnyObjectByType<WaveSpawner>() != null) return false;
+            if (FindAnyObjectByType<HollowTower.Tutorial.TutorialManager>() != null) return false; // not in the lessons
             return !(RunManager.Exists && RunManager.Instance.InRun);
         }
 

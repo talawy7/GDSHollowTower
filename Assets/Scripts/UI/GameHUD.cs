@@ -437,7 +437,7 @@ namespace HollowTower.UI
 
             if (waves == null) waves = FindAnyObjectByType<WaveSpawner>();
             string where;
-            if (waves == null) where = "The Cell";
+            if (waves == null) where = FindAnyObjectByType<HollowTower.Tutorial.TutorialManager>() != null ? "The Scribe's Memory" : "The Cell";
             else if (run != null && run.InBoss) where = "Boss";
             else if (run != null && run.FloorCount > 0) where = $"Floor {run.CurrentFloorNumber}/{run.FloorCount}";
             else where = "Test floor";

@@ -29,7 +29,7 @@ namespace HollowTower.Scribe
         public string boonText; // null = no boon this time
     }
 
-    public enum ScribeChoiceId { Thank, Advice, Tower, WhoAreYou, WhyHelp, Rude, Goodbye }
+    public enum ScribeChoiceId { Thank, Advice, Tower, WhoAreYou, WhyHelp, Rude, Goodbye, Teach }
 
     public struct ScribeChoice
     {
@@ -169,6 +169,9 @@ namespace HollowTower.Scribe
                 list.Add(new ScribeChoice(ScribeChoiceId.Goodbye, "Goodbye."));
                 return list;
             }
+            // Her lessons (only in the Cell, not during a run). First in the list until you've done them once.
+            bool inCell = HollowTower.Run.RunManager.Exists && !HollowTower.Run.RunManager.Instance.InRun;
+            if (inCell && !Save.tutorialDone) list.Add(new ScribeChoice(ScribeChoiceId.Teach, "Teach me what you know."));
             if (!thankedThisVisit && !rudeThisVisit) list.Add(new ScribeChoice(ScribeChoiceId.Thank, "Thank you."));
             if (adviceThisVisit < 3) list.Add(new ScribeChoice(ScribeChoiceId.Advice, adviceThisVisit == 0 ? "Any advice?" : "Anything else I should know?"));
             if (!usedThisVisit.Contains(ScribeChoiceId.Tower))

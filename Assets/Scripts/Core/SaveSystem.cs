@@ -57,6 +57,10 @@ namespace HollowTower.Core
 
         public ActiveRunData activeRun = new ActiveRunData();
 
+        [Header("First time")]
+        public bool introDone;     // the Scribe told you where you are
+        public bool tutorialDone;  // finished (or skipped) the Scribe's lessons
+
         [Header("Soul Altar: permanent upgrade levels (id + level)")]
         public List<KillCount> upgrades = new List<KillCount>();
 
