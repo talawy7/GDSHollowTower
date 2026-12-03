@@ -1,0 +1,11 @@
+Model Information:
+* title:	gothic_rose_window
+* source:	https://sketchfab.com/3d-models/gothic-rose-window-1afcc1bf59fe48fa9fa76fe31b9a7f6a
+* author:	tahacraft12345 (https://sketchfab.com/taha5878758f)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "gothic_rose_window" (https://sketchfab.com/3d-models/gothic-rose-window-1afcc1bf59fe48fa9fa76fe31b9a7f6a) by tahacraft12345 (https://sketchfab.com/taha5878758f) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

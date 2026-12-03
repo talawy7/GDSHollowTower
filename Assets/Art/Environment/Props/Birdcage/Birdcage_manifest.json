@@ -1,0 +1,27 @@
+{
+ "name": "Birdcage",
+ "materials": [
+  {
+   "fbxName": "Birdcage_00",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "Birdcage_00_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "Birdcage_00_MetallicSmoothness.png",
+   "normal": "Birdcage_00_Normal.jpg"
+  }
+ ],
+ "collider": "box",
+ "license": "Sketchfab Standard, Birdcage by shuvalov.di",
+ "size": [
+  0.773,
+  0.773,
+  1.6
+ ]
+}

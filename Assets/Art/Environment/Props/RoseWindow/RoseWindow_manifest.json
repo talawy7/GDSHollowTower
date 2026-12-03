@@ -1,0 +1,37 @@
+{
+ "name": "RoseWindow",
+ "materials": [
+  {
+   "fbxName": "RoseWindow_00",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "RoseWindow_00_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.31818199157714844
+  },
+  {
+   "fbxName": "RoseWindow_01",
+   "alpha": false,
+   "color": [
+    0.5104777216911316,
+    0.5104777216911316,
+    0.5104777216911316,
+    1.0
+   ],
+   "metallic": 1.0,
+   "smoothness": 0.9249551966786385
+  }
+ ],
+ "collider": "none",
+ "license": "CC-BY-4.0, gothic_rose_window by tahacraft12345",
+ "size": [
+  4.014,
+  0.558,
+  4.0
+ ]
+}

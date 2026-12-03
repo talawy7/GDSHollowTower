@@ -1,0 +1,11 @@
+Model Information:
+* title:	Dungeon/Prison Bars + Door
+* source:	https://sketchfab.com/3d-models/dungeonprison-bars-door-410e6acfc4c448d3835929e1b6d6df3a
+* author:	Yukitsu-Senpai (https://sketchfab.com/yukitsu-senpai)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Dungeon/Prison Bars + Door" (https://sketchfab.com/3d-models/dungeonprison-bars-door-410e6acfc4c448d3835929e1b6d6df3a) by Yukitsu-Senpai (https://sketchfab.com/yukitsu-senpai) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

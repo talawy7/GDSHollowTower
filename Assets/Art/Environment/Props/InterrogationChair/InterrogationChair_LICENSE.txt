@@ -1,0 +1,11 @@
+Model Information:
+* title:	Dungeon Interrogation Chair Prop
+* source:	https://sketchfab.com/3d-models/dungeon-interrogation-chair-prop-54392a8fd17b4a82a368e994a3d5f045
+* author:	Pigcraft (https://sketchfab.com/s8819296)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Dungeon Interrogation Chair Prop" (https://sketchfab.com/3d-models/dungeon-interrogation-chair-prop-54392a8fd17b4a82a368e994a3d5f045) by Pigcraft (https://sketchfab.com/s8819296) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

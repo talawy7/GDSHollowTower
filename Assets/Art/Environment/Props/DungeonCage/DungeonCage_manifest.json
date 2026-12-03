@@ -1,0 +1,26 @@
+{
+ "name": "DungeonCage",
+ "materials": [
+  {
+   "fbxName": "DungeonCage_00",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "DungeonCage_00_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "DungeonCage_00_MetallicSmoothness.png"
+  }
+ ],
+ "collider": "box",
+ "license": "CC-BY-4.0, Dungeon Cage by Samuel Francis Johnson (Oneironauticus)",
+ "size": [
+  1.119,
+  1.119,
+  2.8
+ ]
+}

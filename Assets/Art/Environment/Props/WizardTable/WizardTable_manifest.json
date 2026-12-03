@@ -1,0 +1,357 @@
+{
+ "name": "WizardTable",
+ "materials": [
+  {
+   "fbxName": "WizardTable_00",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_00_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_00_MetallicSmoothness.png",
+   "normal": "WizardTable_00_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_01",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_01_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_01_MetallicSmoothness.png",
+   "normal": "WizardTable_01_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_02",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_02_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_02_MetallicSmoothness.png",
+   "normal": "WizardTable_02_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_03",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_03_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_03_MetallicSmoothness.png",
+   "normal": "WizardTable_03_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_04",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_04_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_04_MetallicSmoothness.png",
+   "normal": "WizardTable_04_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_05",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_05_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_05_MetallicSmoothness.png",
+   "normal": "WizardTable_05_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_06",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_06_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_06_MetallicSmoothness.png",
+   "normal": "WizardTable_06_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_07",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_07_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_07_MetallicSmoothness.png",
+   "normal": "WizardTable_07_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_08",
+   "alpha": true,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_08_Albedo.png",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_08_MetallicSmoothness.png",
+   "normal": "WizardTable_08_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_09",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_09_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_09_MetallicSmoothness.png",
+   "normal": "WizardTable_09_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_10",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_10_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_10_MetallicSmoothness.png",
+   "normal": "WizardTable_10_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_11",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_11_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_11_MetallicSmoothness.png",
+   "normal": "WizardTable_11_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_12",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_12_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_12_MetallicSmoothness.png",
+   "normal": "WizardTable_12_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_13",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_13_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_13_MetallicSmoothness.png",
+   "normal": "WizardTable_13_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_14",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_14_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_14_MetallicSmoothness.png",
+   "normal": "WizardTable_14_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_15",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_15_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_15_MetallicSmoothness.png",
+   "normal": "WizardTable_15_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_16",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_16_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_16_MetallicSmoothness.png",
+   "normal": "WizardTable_16_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_17",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_17_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_17_MetallicSmoothness.png",
+   "normal": "WizardTable_17_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_18",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_18_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_18_MetallicSmoothness.png",
+   "normal": "WizardTable_18_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_19",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_19_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_19_MetallicSmoothness.png",
+   "normal": "WizardTable_19_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_20",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_20_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_20_MetallicSmoothness.png",
+   "normal": "WizardTable_20_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_21",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_21_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_21_MetallicSmoothness.png",
+   "normal": "WizardTable_21_Normal.jpg"
+  },
+  {
+   "fbxName": "WizardTable_22",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "WizardTable_22_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "WizardTable_22_MetallicSmoothness.png",
+   "normal": "WizardTable_22_Normal.jpg"
+  }
+ ],
+ "collider": "box",
+ "license": "CC-BY-4.0, Wizard Table by Asylum Nox",
+ "size": [
+  1.655,
+  0.948,
+  1.6
+ ]
+}

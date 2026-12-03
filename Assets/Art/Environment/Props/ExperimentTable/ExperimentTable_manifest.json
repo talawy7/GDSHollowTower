@@ -1,0 +1,27 @@
+{
+ "name": "ExperimentTable",
+ "materials": [
+  {
+   "fbxName": "ExperimentTable_00",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "ExperimentTable_00_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "ExperimentTable_00_MetallicSmoothness.png",
+   "normal": "ExperimentTable_00_Normal.jpg"
+  }
+ ],
+ "collider": "box",
+ "license": "CC-BY-4.0, A gothic dark fantasy experiment table by Black Scar Studio",
+ "size": [
+  1.613,
+  1.09,
+  1.103
+ ]
+}

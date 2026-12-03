@@ -1,0 +1,28 @@
+{
+ "name": "AlchemistCarpet",
+ "materials": [
+  {
+   "fbxName": "AlchemistCarpet_00",
+   "alpha": true,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "AlchemistCarpet_00_Albedo.png",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "AlchemistCarpet_00_MetallicSmoothness.png",
+   "normal": "AlchemistCarpet_00_Normal.jpg",
+   "emission": "AlchemistCarpet_00_Emission.jpg"
+  }
+ ],
+ "collider": "none",
+ "license": "CC-BY-NC-ND-4.0, Alchemist carpet by Jopii",
+ "size": [
+  3.0,
+  1.787,
+  0.0
+ ]
+}

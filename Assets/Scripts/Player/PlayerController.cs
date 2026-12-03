@@ -50,6 +50,9 @@ namespace HollowTower.Player
         public Vector3 MoveWish { get; private set; }
         /// <summary>0..1 multiplier on walking speed. PlayerAnimator lowers it while the character turns in place.</summary>
         public float MoveScale { get; set; } = 1f;
+        private bool holdingMove;
+        private float heldYaw;
+        private Vector2 heldInput;
 
         public event Action OnDodge;
 
@@ -104,11 +107,18 @@ namespace HollowTower.Player
         /// <summary>Turns WASD into a world direction that matches the screen, whatever the camera's Y rotation.</summary>
         private Vector3 CameraRelative(Vector2 raw)
         {
-            if (raw.sqrMagnitude < 0.0001f) return Vector3.zero;
-            Vector3 fwd = cam != null ? cam.transform.forward : Vector3.forward;
-            Vector3 right = cam != null ? cam.transform.right : Vector3.right;
-            fwd.y = 0f; right.y = 0f;
-            fwd.Normalize(); right.Normalize();
+            if (raw.sqrMagnitude < 0.0001f) { holdingMove = false; return Vector3.zero; }
+            // 3 Dec: the camera can turn (room angles, turning around). While you hold exactly the same keys
+            // she keeps the direction they had when you pressed them (no swinging round mid-walk).
+            // Press or release any key and the keys follow the screen again straight away.
+            if (!holdingMove || (raw - heldInput).sqrMagnitude > 0.01f)
+            {
+                heldYaw = cam != null ? cam.transform.eulerAngles.y : 0f;
+                heldInput = raw;
+                holdingMove = true;
+            }
+            Vector3 fwd = Quaternion.Euler(0f, heldYaw, 0f) * Vector3.forward;
+            Vector3 right = Quaternion.Euler(0f, heldYaw, 0f) * Vector3.right;
             Vector3 dir = fwd * raw.y + right * raw.x;
             return dir.sqrMagnitude > 1f ? dir.normalized : dir; // diagonals aren't faster
         }

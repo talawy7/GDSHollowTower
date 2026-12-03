@@ -1,6 +1,11 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // Week 4: Claude made the start distance come from Settings > Gameplay.
+// 3 Dec: three-quarter view (pitch 50, yaw 45) for all scenes, see ProjectPitch / ProjectYaw.
+// 3 Dec: CameraZone boxes give a room its own angle; the camera turns smoothly between them.
+// 3 Dec: near clip at least 1 m and far clip at most 300 m, so close surfaces don't flicker (better depth precision).
+// 3 Dec: the walk-back turn-around was tried and removed (Tala: not needed).
+// 3 Dec: turns are eased (SmoothDampAngle) and orbit around her (the follow point is smoothed, not the camera).
 // Week 4: Claude made it find the player automatically if no target is set,
 //         and added zoom (Ctrl + mouse wheel / touchpad pinch, Page Up / Page Down).
 //
@@ -18,10 +23,17 @@ namespace HollowTower.CameraSystem
         [SerializeField] private Transform target;
 
         [Header("Angle")]
+        [Tooltip("On: every scene uses the project's camera angle below (ProjectPitch / ProjectYaw), so all levels match.\nOff: use this camera's own Pitch and Yaw.")]
+        [SerializeField] private bool useProjectAngle = true;
+        /// <summary>3 Dec (Tala): three-quarter view from the side instead of straight from behind.</summary>
+        public const float ProjectPitch = 50f, ProjectYaw = 45f;
         [Tooltip("How far the camera tilts down. 90 = straight down.")]
         [Range(30f, 90f)] [SerializeField] private float pitch = 60f;
         [Tooltip("Rotation around the vertical axis. 0 = 'up' on screen is world +Z.")]
         [SerializeField] private float yaw = 0f;
+
+        [Tooltip("About how many seconds a camera turn takes between room angles. Higher = slower, smoother.")]
+        [SerializeField] private float turnTime = 0.7f;
 
         [Header("Zoom (Ctrl + wheel / touchpad pinch, Page Up / Page Down)")]
         [Tooltip("Distance from the witch when a scene starts. Smaller = closer.")]
@@ -50,9 +62,19 @@ namespace HollowTower.CameraSystem
 
         private void Awake()
         {
+            if (useProjectAngle) { pitch = ProjectPitch; yaw = ProjectYaw; }
+            basePitch = pitch; baseYaw = yaw;
             startDistance = HollowTower.Core.GameSettings.Current.cameraDistance;
             targetDistance = distance = Mathf.Clamp(startDistance, minDistance, maxDistance);
             HollowTower.Core.GameSettings.OnChanged += HandleSettingsChanged;
+            // The camera is always 7+ m from her, so a 1 m near plane costs nothing and makes the depth
+            // buffer far more precise: surfaces a few millimetres apart stop flickering through each other.
+            var cam = GetComponent<Camera>();
+            if (cam != null)
+            {
+                cam.nearClipPlane = Mathf.Max(cam.nearClipPlane, 1f);
+                cam.farClipPlane = Mathf.Min(cam.farClipPlane, 300f);
+            }
         }
 
         private void OnDestroy() => HollowTower.Core.GameSettings.OnChanged -= HandleSettingsChanged;
@@ -99,6 +121,23 @@ namespace HollowTower.CameraSystem
 
         private Vector3 basePosition;
         private bool hasBase;
+        private float basePitch, baseYaw, zoneDistanceScale = 1f;
+        private float yawVelocity, pitchVelocity, distVelocity;
+
+        /// <summary>Turns toward the angle of the room (CameraZone) she is in; snaps on the first frame.</summary>
+        private void UpdateZoneAngle()
+        {
+            var zone = CameraZone.Find(target.position);
+            float wantPitch = zone != null ? zone.pitch : basePitch;
+            float wantYaw = (zone != null ? zone.yaw : baseYaw) ;
+            float wantScale = zone != null ? zone.distanceScale : 1f;
+            if (!hasBase) { pitch = wantPitch; yaw = wantYaw; zoneDistanceScale = wantScale; return; }
+            // Eased turn (slow start, smooth middle, slow stop) instead of a hard catch-up.
+            float dt = Mathf.Max(0.0001f, Time.unscaledDeltaTime);
+            yaw = Mathf.SmoothDampAngle(yaw, wantYaw, ref yawVelocity, turnTime, Mathf.Infinity, dt);
+            pitch = Mathf.SmoothDamp(pitch, wantPitch, ref pitchVelocity, turnTime, Mathf.Infinity, dt);
+            zoneDistanceScale = Mathf.SmoothDamp(zoneDistanceScale, wantScale, ref distVelocity, turnTime, Mathf.Infinity, dt);
+        }
 
         private void LateUpdate()
         {
@@ -110,11 +149,16 @@ namespace HollowTower.CameraSystem
                 target = player.transform;
                 transform.position = DesiredPosition();
             }
+            UpdateZoneAngle();
             ApplyRotation();
-            basePosition = smoothTime <= 0f || !hasBase
-                ? DesiredPosition()
-                : Vector3.SmoothDamp(basePosition, DesiredPosition(), ref currentVelocity, smoothTime);
+            // Smooth the point we look at (follow), then place the camera on its circle around that point.
+            // This way a turn orbits around her instead of the camera cutting across the room.
+            Vector3 wantFocus = target.position + lookOffset;
+            focus = smoothTime <= 0f || !hasBase
+                ? wantFocus
+                : Vector3.SmoothDamp(focus, wantFocus, ref currentVelocity, smoothTime);
             hasBase = true;
+            basePosition = OrbitPosition(focus);
             transform.position = basePosition + HollowTower.Spells.CameraShake.Offset; // spell shake (SpellFX)
         }
 
@@ -123,11 +167,14 @@ namespace HollowTower.CameraSystem
             transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
         }
 
-        private Vector3 DesiredPosition()
+        private Vector3 focus;
+
+        private Vector3 DesiredPosition() => OrbitPosition(target.position + lookOffset);
+
+        private Vector3 OrbitPosition(Vector3 at)
         {
-            Vector3 focus = target.position + lookOffset;
-            float d = distance > 0f ? distance : startDistance;
-            return focus - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * d;
+            float d = (distance > 0f ? distance : startDistance) * (zoneDistanceScale > 0f ? zoneDistanceScale : 1f);
+            return at - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * d;
         }
 
         private void OnValidate()

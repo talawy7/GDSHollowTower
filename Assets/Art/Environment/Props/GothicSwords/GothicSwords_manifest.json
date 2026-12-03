@@ -1,0 +1,39 @@
+{
+ "name": "GothicSwords",
+ "materials": [
+  {
+   "fbxName": "GothicSwords_00",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.3999999761581421
+  },
+  {
+   "fbxName": "GothicSwords_01",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "GothicSwords_01_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "GothicSwords_01_MetallicSmoothness.png",
+   "normal": "GothicSwords_01_Normal.jpg"
+  }
+ ],
+ "collider": "box",
+ "license": "CC-BY-4.0, Elegant Gothic Fantasy Swords by InteractiveZone",
+ "size": [
+  2.577,
+  1.1,
+  0.059
+ ]
+}

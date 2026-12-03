@@ -1,0 +1,27 @@
+{
+ "name": "InterrogationChair",
+ "materials": [
+  {
+   "fbxName": "InterrogationChair_00",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "InterrogationChair_00_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "InterrogationChair_00_MetallicSmoothness.png",
+   "normal": "InterrogationChair_00_Normal.jpg"
+  }
+ ],
+ "collider": "box",
+ "license": "CC-BY-4.0, Dungeon Interrogation Chair Prop by Pigcraft",
+ "size": [
+  1.093,
+  1.059,
+  1.402
+ ]
+}

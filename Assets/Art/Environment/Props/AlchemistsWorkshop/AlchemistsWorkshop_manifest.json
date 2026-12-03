@@ -1,0 +1,28 @@
+{
+ "name": "AlchemistsWorkshop",
+ "materials": [
+  {
+   "fbxName": "AlchemistsWorkshop_00",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "AlchemistsWorkshop_00_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "AlchemistsWorkshop_00_MetallicSmoothness.png",
+   "normal": "AlchemistsWorkshop_00_Normal.jpg",
+   "emission": "AlchemistsWorkshop_00_Emission.jpg"
+  }
+ ],
+ "collider": "box",
+ "license": "CC-BY-4.0, The Alchemist's Workshop by Azura_SQ",
+ "size": [
+  2.059,
+  1.192,
+  2.01
+ ]
+}

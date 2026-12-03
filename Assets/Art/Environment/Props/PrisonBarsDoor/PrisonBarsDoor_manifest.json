@@ -1,0 +1,42 @@
+{
+ "name": "PrisonBarsDoor",
+ "materials": [
+  {
+   "fbxName": "PrisonBarsDoor_00",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "PrisonBarsDoor_00_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "PrisonBarsDoor_00_MetallicSmoothness.png",
+   "normal": "PrisonBarsDoor_00_Normal.jpg"
+  },
+  {
+   "fbxName": "PrisonBarsDoor_01",
+   "alpha": false,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "albedo": "PrisonBarsDoor_01_Albedo.jpg",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "metallicSmoothness": "PrisonBarsDoor_01_MetallicSmoothness.png",
+   "normal": "PrisonBarsDoor_01_Normal.jpg"
+  }
+ ],
+ "collider": "box",
+ "license": "CC-BY-4.0, Dungeon/Prison Bars + Door by Yukitsu-Senpai",
+ "size": [
+  0.051,
+  2.504,
+  3.0
+ ]
+}

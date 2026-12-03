@@ -1,0 +1,64 @@
+{
+ "name": "AlchemistTable",
+ "materials": [
+  {
+   "fbxName": "AlchemistTable_00",
+   "alpha": false,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "albedo": "AlchemistTable_00_Albedo.jpg"
+  },
+  {
+   "fbxName": "AlchemistTable_01",
+   "alpha": false,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "albedo": "AlchemistTable_01_Albedo.jpg"
+  },
+  {
+   "fbxName": "AlchemistTable_02",
+   "alpha": false,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "albedo": "AlchemistTable_02_Albedo.jpg"
+  },
+  {
+   "fbxName": "AlchemistTable_03",
+   "alpha": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "albedo": "AlchemistTable_03_Albedo.png"
+  }
+ ],
+ "collider": "box",
+ "license": "CC-BY-4.0, Alchemist table by Frybrix",
+ "size": [
+  1.481,
+  1.467,
+  1.7
+ ]
+}
