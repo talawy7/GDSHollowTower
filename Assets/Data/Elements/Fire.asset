@@ -21,6 +21,7 @@ MonoBehaviour:
   orbIcon: {fileID: 21300000, guid: 07f107772ba9cdc44ac8d533751a014f, type: 3}
   novaIcon: {fileID: 21300000, guid: 41bc35f900956bb47a732ca614a3a45e, type: 3}
   chainReactionIcon: {fileID: 21300000, guid: cb5c4eb5ae98d6c4088c831d2f1fe2d1, type: 3}
+  fusionIcon: {fileID: 21300000, guid: 3779846d41c537345a4e631735049398, type: 3}
   playstyle: High damage and damage over time.
   normalAttack:
     displayName: Normal Attack

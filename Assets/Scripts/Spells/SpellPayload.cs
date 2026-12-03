@@ -22,6 +22,10 @@ namespace HollowTower.Spells
         /// <summary>Null for the Normal Attack, otherwise the E delivery style.</summary>
         public DeliveryType? delivery;
 
+        /// <summary>Fusion Strike (Q): a second element that hits right after the first, so their reaction triggers.</summary>
+        public ElementData fusionElement;
+        public HitEffect fusionHit;
+
         public Color Color => element != null ? element.color : Color.white;
 
         /// <summary>e.g. "Fire Normal Attack" or "Ice Orb".</summary>

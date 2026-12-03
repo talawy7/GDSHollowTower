@@ -97,6 +97,9 @@ namespace HollowTower.CameraSystem
             if (steps != 0f) targetDistance = Mathf.Clamp(targetDistance + steps * zoomStep, minDistance, maxDistance);
         }
 
+        private Vector3 basePosition;
+        private bool hasBase;
+
         private void LateUpdate()
         {
             if (target == null)
@@ -108,9 +111,11 @@ namespace HollowTower.CameraSystem
                 transform.position = DesiredPosition();
             }
             ApplyRotation();
-            transform.position = smoothTime <= 0f
+            basePosition = smoothTime <= 0f || !hasBase
                 ? DesiredPosition()
-                : Vector3.SmoothDamp(transform.position, DesiredPosition(), ref currentVelocity, smoothTime);
+                : Vector3.SmoothDamp(basePosition, DesiredPosition(), ref currentVelocity, smoothTime);
+            hasBase = true;
+            transform.position = basePosition + HollowTower.Spells.CameraShake.Offset; // spell shake (SpellFX)
         }
 
         private void ApplyRotation()

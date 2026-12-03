@@ -24,6 +24,9 @@ namespace HollowTower.Spells
         public static void Hit(SpellPayload p, Health target)
         {
             ApplyHit(target, p.hit, p.element, p.caster, p.casterTeam);
+            // Fusion Strike: the second element lands right after the first -> reaction.
+            if (p.fusionElement != null && target != null && !target.IsDead)
+                ApplyHit(target, p.fusionHit, p.fusionElement, p.caster, p.casterTeam);
         }
 
         /// <summary>Damage + status effects + elemental reaction on one target.</summary>

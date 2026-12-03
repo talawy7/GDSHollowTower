@@ -94,6 +94,16 @@ MonoBehaviour:
   settingsText: {r: 0.12, g: 0.03, b: 0.11, a: 1}
   settingsTextOnDark: {r: 1, g: 0.95, b: 0.9, a: 1}
   settingsHighlight: {r: 1, g: 0.85, b: 0.9, a: 1}
+  altarFrame: {fileID: 21300000, guid: f60e8022b3922f14e899825def514e95, type: 3}
+  altarTabLit: {fileID: 21300000, guid: ee304b20b8035574c83974a02be17fd0, type: 3}
+  altarTabIcons:
+  - {fileID: 21300000, guid: 6009c187823279f45ac04a18128642da, type: 3}
+  - {fileID: 21300000, guid: e0c72e4f18ce9f44c883e70c57ef6e9f, type: 3}
+  - {fileID: 21300000, guid: d060745e9fbac5d49a207dcf621d0d52, type: 3}
+  - {fileID: 21300000, guid: fc39ddc46d37b184da9239275591b73c, type: 3}
+  - {fileID: 21300000, guid: 7bfe61d0a8f330f40ad2f9de6f75dc0d, type: 3}
+  altarCard: {fileID: 21300000, guid: 8ffa6464c1ff78146a3ba322511ae318, type: 3}
+  altarPill: {fileID: 21300000, guid: 1ae5a67923a2c2c48ba683eb6a5b7cb3, type: 3}
   deathScreen: {fileID: 21300000, guid: c4b4eedf18814424c9e04b023b506704, type: 3}
   loadingBack: {fileID: 21300000, guid: b7f0645627f244547aed8d7f58f44cc0, type: 3}
   loadingBar: {fileID: 21300000, guid: bea236e162fd33047a540bc8e8d32a23, type: 3}

@@ -90,7 +90,7 @@ namespace HollowTower.Core
             RebindableList.Add(new Rebindable { label = "Cast (Normal Attack)", action = Cast, bindingIndex = 0 });
             RebindableList.Add(new Rebindable { label = "Dodge", action = Dodge, bindingIndex = 0 });
             RebindableList.Add(new Rebindable { label = "Delivery Style (Hold)", action = Delivery, bindingIndex = 0 });
-            RebindableList.Add(new Rebindable { label = "Chain Reaction", action = ChainReaction, bindingIndex = 0 });
+            RebindableList.Add(new Rebindable { label = "Q Skill (Hold To Choose)", action = ChainReaction, bindingIndex = 0 });
             RebindableList.Add(new Rebindable { label = "Talk / Interact", action = Interact, bindingIndex = 0 });
             RebindableList.Add(new Rebindable { label = "Workbench", action = Workbench, bindingIndex = 0 });
 

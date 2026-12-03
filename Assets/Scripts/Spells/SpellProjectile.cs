@@ -10,6 +10,7 @@
 
 using System.Collections.Generic;
 using HollowTower.Core;
+using HollowTower.Data;
 using UnityEngine;
 
 namespace HollowTower.Spells
@@ -20,7 +21,7 @@ namespace HollowTower.Spells
         private Vector3 direction;
         private float speed, radius, distanceLeft, explosionRadius;
         private bool pierces;
-        private GameObject visual;
+        private GameObject visual, extraVisual;
 
         private readonly HashSet<Health> alreadyHit = new HashSet<Health>();
         private readonly RaycastHit[] hitBuffer = new RaycastHit[32];
@@ -42,6 +43,13 @@ namespace HollowTower.Spells
             go.transform.rotation = Quaternion.LookRotation(proj.direction);
             if (p.attack.vfx != null) proj.visual = SpellVfx.Attach(go.transform, p.attack.vfx, p.attack.vfxScale);
             else SpellVisuals.AttachBall(go.transform, p.Color, p.attack.radius * 2f);
+            // Fusion Strike: the second element's effect flies inside the first one.
+            if (p.fusionElement != null)
+            {
+                var second = p.fusionElement.GetDelivery(DeliveryType.Orb);
+                if (second != null && second.vfx != null) proj.extraVisual = SpellVfx.Attach(go.transform, second.vfx, p.attack.vfxScale * 0.75f);
+                else SpellVisuals.AttachBall(go.transform, p.fusionElement.color, p.attack.radius * 1.6f);
+            }
             SpellVfx.Spawn(p.attack.castVfx, origin, go.transform.rotation, p.attack.vfxScale);
             return proj;
         }
@@ -95,6 +103,8 @@ namespace HollowTower.Spells
         private void Explode(Vector3 point)
         {
             SpellHit.Explode(payload, point, explosionRadius);
+            SpellFX.Hit(point, payload.Color, true);
+            if (payload.fusionElement != null) { SpellFX.Hit(point, payload.fusionElement.color, true); SpellFX.Shake(SpellFX.FusionShake); }
             if (payload.attack.hitVfx != null)
                 SpellVfx.Spawn(payload.attack.hitVfx, point, Quaternion.LookRotation(-direction), payload.attack.vfxScale * 1.5f);
             else SpellVisuals.Burst(point, payload.Color, explosionRadius * 0.8f);
@@ -103,6 +113,7 @@ namespace HollowTower.Spells
 
         private void Impact(Vector3 point)
         {
+            if (payload.casterTeam == HollowTower.Core.Team.Player) SpellFX.Hit(point, payload.Color, false);
             if (payload.attack.hitVfx != null)
                 SpellVfx.Spawn(payload.attack.hitVfx, point, Quaternion.LookRotation(-direction), payload.attack.vfxScale);
             else SpellVisuals.Burst(point, payload.Color, Mathf.Max(0.5f, radius * 3f));
@@ -112,6 +123,7 @@ namespace HollowTower.Spells
         private void End()
         {
             SpellVfx.DetachAndFade(visual); // trails and smoke fade out instead of vanishing
+            SpellVfx.DetachAndFade(extraVisual);
             Destroy(gameObject);
         }
 

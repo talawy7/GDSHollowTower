@@ -51,8 +51,8 @@ namespace HollowTower.Player
             int pressed = input.SlotPressed;
             if (pressed >= 0) Select(pressed);
 
-            // While E is held the wheel picks the delivery style instead.
-            if (!input.DeliveryHeld && input.Scroll != 0) Select((current + 1) % SlotCount);
+            // While E or Q is held the wheel picks the delivery style / Q skill instead.
+            if (!input.DeliveryHeld && !input.ChainReactionHeld && input.Scroll != 0) Select((current + 1) % SlotCount);
         }
 
         public void Select(int index)

@@ -21,6 +21,7 @@ MonoBehaviour:
   orbIcon: {fileID: 21300000, guid: 87167c84faf19784e8e5a621ee5798cc, type: 3}
   novaIcon: {fileID: 21300000, guid: 216d86933592dcb4485b9608c341a89e, type: 3}
   chainReactionIcon: {fileID: 21300000, guid: a5156de59bef0e44b9d4efa1a88291d0, type: 3}
+  fusionIcon: {fileID: 21300000, guid: d617ae304a3476449a559f93b4d5a54f, type: 3}
   playstyle: Crowd control, slowing, and weakening enemies.
   normalAttack:
     displayName: Normal Attack

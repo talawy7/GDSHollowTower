@@ -7,6 +7,8 @@
 //   Let go of E to cast that stronger version of the current element.
 //   Then E has a 10 second cooldown (CombatSettings.deliveryCooldown).
 // You can still change the selection while E is cooling down.
+// 1 Dec: if you scrolled while holding E, letting go only changes the choice (no cast).
+// A quick tap of E (no scrolling) casts the selected style.
 
 using System;
 using HollowTower.Data;
@@ -24,6 +26,7 @@ namespace HollowTower.Player
         private SpellCaster caster;
         private int selectedIndex;
         private float cooldownLeft;
+        private bool scrolledThisHold;
 
         public DeliveryType Selected => Order[selectedIndex];
         public bool IsChoosing => input != null && input.DeliveryHeld;
@@ -53,11 +56,17 @@ namespace HollowTower.Player
                 if (s != 0)
                 {
                     selectedIndex = (selectedIndex - s + Order.Length) % Order.Length;
+                    scrolledThisHold = true;
                     OnSelectionChanged?.Invoke(Selected);
                 }
             }
 
-            if (input.DeliveryReleased && Ready && caster.CanCast)
+            if (!input.DeliveryReleased) return;
+            bool justChose = scrolledThisHold;
+            scrolledThisHold = false;
+            if (justChose) return; // only changed the style
+
+            if (Ready && caster.CanCast)
             {
                 if (caster.CastDelivery(Selected))
                 {

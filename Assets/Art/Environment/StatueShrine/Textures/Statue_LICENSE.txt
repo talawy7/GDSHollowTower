@@ -1,0 +1,11 @@
+Model Information:
+* title:	Statue of a woman
+* source:	https://sketchfab.com/3d-models/statue-of-a-woman-0709c650dd7a40fdaa19559eff90c89e
+* author:	Catarinaz (https://sketchfab.com/Catarinaz)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Statue of a woman" (https://sketchfab.com/3d-models/statue-of-a-woman-0709c650dd7a40fdaa19559eff90c89e) by Catarinaz (https://sketchfab.com/Catarinaz) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

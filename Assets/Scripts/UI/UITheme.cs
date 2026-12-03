@@ -62,6 +62,13 @@ namespace HollowTower.UI
         public Color settingsTextOnDark = new Color(1f, 0.95f, 0.9f, 1f);
         public Color settingsHighlight = new Color(1f, 0.85f, 0.9f, 1f);
 
+        [Header("Soul Altar art (empty = plain window)")]
+        public Sprite altarFrame;
+        public Sprite altarTabLit;      // the glowing tab plate (open tab)
+        public Sprite[] altarTabIcons;  // Fire, Ice, Lightning, Reactions, Witch
+        public Sprite altarCard;        // one upgrade card
+        public Sprite altarPill;        // the little cost plate on a card
+
         [Header("Death and loading screens")]
         public Sprite deathScreen;
         public Sprite loadingBack;

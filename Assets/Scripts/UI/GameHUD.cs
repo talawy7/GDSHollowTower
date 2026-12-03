@@ -42,7 +42,8 @@ namespace HollowTower.UI
         private Text hpText, inkText, floorText;
         private readonly Slot[] elementSlots = new Slot[2];
         private Slot normalSlot, deliverySlot, chainSlot, dodgeSlot;
-        private RectTransform chooser;
+        private RectTransform chooser, qChooser;
+        private readonly Slot[] qChooserSlots = new Slot[2];
         private RectTransform skillBar;   // hidden in the Cell (no spells there)
         private RectTransform healthBox;  // hidden in the Cell too
         private readonly Slot[] chooserSlots = new Slot[3];
@@ -268,6 +269,18 @@ namespace HollowTower.UI
                 chooserSlots[i].rt.anchorMin = chooserSlots[i].rt.anchorMax = new Vector2(0.5f, 0.5f);
             }
             chooser.gameObject.SetActive(false);
+
+            // Q chooser (hold Q): Chain Reaction / Fusion Strike above the Q slot.
+            qChooser = UIFactory.Rect(bar, "QChooser");
+            qChooser.anchorMin = qChooser.anchorMax = new Vector2(0.5f, 0);
+            qChooser.anchoredPosition = new Vector2(170, 210);
+            qChooser.sizeDelta = new Vector2(300, 140);
+            for (int i = 0; i < 2; i++)
+            {
+                qChooserSlots[i] = MakeSlot(qChooser, "QOption" + i, new Vector2(i == 0 ? -64 : 64, 0), 104, i == 0 ? "Chain" : "Fusion");
+                qChooserSlots[i].rt.anchorMin = qChooserSlots[i].rt.anchorMax = new Vector2(0.5f, 0.5f);
+            }
+            qChooser.gameObject.SetActive(false);
         }
 
         private Slot MakeSlot(RectTransform parent, string name, Vector2 pos, float size, string key)
@@ -379,7 +392,7 @@ namespace HollowTower.UI
             // Chain Reaction (Q): fills up as you deal damage, pulses when ready.
             if (chain != null)
             {
-                chainSlot.icon.sprite = element != null ? element.chainReactionIcon : null;
+                chainSlot.icon.sprite = QIcon(element, chain.Selected);
                 chainSlot.icon.enabled = chainSlot.icon.sprite != null;
                 chainSlot.shade.fillAmount = 1f - chain.Charge01;
                 chainSlot.timer.text = chain.Ready ? "" : Mathf.RoundToInt(chain.Charge01 * 100f) + "%";
@@ -388,6 +401,7 @@ namespace HollowTower.UI
                 SetGlow(chainSlot, ec, pulse);
                 float sc = chain.Ready ? 1f + 0.05f * Mathf.Sin(t * 5f) : 1f;
                 chainSlot.rt.localScale = new Vector3(sc, sc, 1f);
+                UpdateQChooser(element, ec, t);
             }
 
             // Dodge.
@@ -396,6 +410,33 @@ namespace HollowTower.UI
                 float cd = player.DodgeCooldown01;
                 dodgeSlot.shade.fillAmount = cd;
                 SetAlpha(dodgeSlot.icon, cd > 0f ? 0.3f : 0.6f);
+            }
+        }
+
+        private static Sprite QIcon(ElementData element, ChainReactionAbility.QSkill skill)
+        {
+            if (element == null) return null;
+            if (skill == ChainReactionAbility.QSkill.FusionStrike && element.fusionIcon != null) return element.fusionIcon;
+            return element.chainReactionIcon;
+        }
+
+        private void UpdateQChooser(ElementData element, Color ec, float t)
+        {
+            bool open = chain.IsChoosing;
+            if (qChooser.gameObject.activeSelf != open) qChooser.gameObject.SetActive(open);
+            if (!open) return;
+            for (int i = 0; i < 2; i++)
+            {
+                var skill = i == 0 ? ChainReactionAbility.QSkill.ChainReaction : ChainReactionAbility.QSkill.FusionStrike;
+                var s = qChooserSlots[i];
+                s.icon.sprite = QIcon(element, skill);
+                s.icon.enabled = s.icon.sprite != null;
+                bool sel = chain.Selected == skill;
+                float sc = sel ? 1.25f : 0.8f;
+                s.rt.localScale = Vector3.Lerp(s.rt.localScale, new Vector3(sc, sc, 1f), 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime));
+                s.icon.color = sel ? Color.white : new Color(0.6f, 0.55f, 0.65f, 0.7f);
+                SetGlow(s, ec, sel ? 0.55f + 0.15f * Mathf.Sin(t * 4f) : 0f);
+                s.shade.fillAmount = 1f - chain.Charge01;
             }
         }
 

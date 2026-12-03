@@ -21,6 +21,7 @@ MonoBehaviour:
   orbIcon: {fileID: 21300000, guid: bd461d58d1d9e4c4698746bec7e268a0, type: 3}
   novaIcon: {fileID: 21300000, guid: ecd388411bedf044f9a2696a94374daa, type: 3}
   chainReactionIcon: {fileID: 21300000, guid: cf5156c3e29c55743883b0331d030c45, type: 3}
+  fusionIcon: {fileID: 21300000, guid: 60ba9c923050c3a4fb132229c219d181, type: 3}
   playstyle: Fast attacks, high mobility, and multi-target damage.
   normalAttack:
     displayName: Normal Attack

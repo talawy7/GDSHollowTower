@@ -1,4 +1,5 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
+// 1 Dec: art version (UITheme.altarFrame): tabs, title, Soul Ink, details and the Upgrade button sit on the drawn plates.
 // Team changes: (none yet)
 //
 // Soul Altar: spend Soul Ink on permanent upgrades (replaces the GDD's workbench).
@@ -104,8 +105,183 @@ namespace HollowTower.UI
 
         // ---------- layout ----------
 
+        // ---------- art version (UITheme.altarFrame + altarTabLit/altarTabIcons/altarCard/altarPill) ----------
+        // Everything is placed in the picture's own pixels (1672 x 941, 0,0 = top-left).
+        // Title, subtitle, "Soul Ink", "Tab or Esc to close" and "Upgrade" are drawn in the picture.
+        private const float AW = 1672f, AH = 941f;
+        private const float WindowSize = 0.8f; // 1 = fills the screen
+        private static readonly float[] TabTops = { 265, 359, 452, 546, 640 };
+        private bool art;
+        private readonly Dictionary<UpgradeCategory, Text> tabLabels = new Dictionary<UpgradeCategory, Text>();
+        private static readonly Color Cream = new Color(0.98f, 0.9f, 0.76f);
+        private static readonly Color Gold = new Color(1f, 0.82f, 0.45f);
+        private static readonly Color Ink = new Color(0.25f, 0.1f, 0.1f);
+
+        private void BuildArt()
+        {
+            art = true;
+            var t = canvas.transform;
+            UIFactory.Dim(t);
+            var pop = UIFactory.Rect(t, "Pop"); // PopIn resets the scale, so it animates a parent
+            UIFactory.Stretch(pop);
+            pop.gameObject.AddComponent<PopIn>();
+            var root = UIFactory.Rect(pop, "Altar");
+            root.anchorMin = root.anchorMax = root.pivot = new Vector2(0.5f, 0.5f);
+            root.sizeDelta = new Vector2(AW, AH);
+            root.localScale = Vector3.one * Mathf.Min(1920f / AW, 1080f / AH) * WindowSize;
+
+            var bg = UIFactory.Image(root, "Frame", Color.white, Theme.altarFrame);
+            UIFactory.Stretch(bg.rectTransform);
+
+            inkText = UIFactory.Label(root, "", 30, Cream, TextAnchor.MiddleLeft);
+            AP(inkText.rectTransform, 1452, 116, 80, 46);
+
+            // Category tabs (left).
+            int i = 0;
+            foreach (UpgradeCategory c in System.Enum.GetValues(typeof(UpgradeCategory)))
+            {
+                var cat = c;
+                float y = TabTops[Mathf.Min(i, TabTops.Length - 1)];
+                var hot = UIFactory.Image(root, "Tab_" + c, Color.white, Theme.altarTabLit);
+                AP(hot.rectTransform, 77, y - 2, 307, 86);
+                var b = hot.gameObject.AddComponent<Button>();
+                b.targetGraphic = hot;
+                b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() => ShowTab(cat));
+                tabGlows[c] = hot;
+
+                var icons = Theme.altarTabIcons;
+                var icon = UIFactory.Image(root, "Icon_" + c, Color.white, icons != null && i < icons.Length ? icons[i] : CategoryIcon(c));
+                icon.preserveAspect = true; icon.raycastTarget = false; icon.enabled = icon.sprite != null;
+                AP(icon.rectTransform, 97, y + 2, 76, 76);
+                var label = UIFactory.Label(root, c.ToString(), 34, Cream, TextAnchor.MiddleLeft);
+                label.raycastTarget = false;
+                AP(label.rectTransform, 192, y + 10, 185, 62);
+                tabLabels[c] = label;
+                i++;
+            }
+
+            // Upgrades (middle).
+            grid = UIFactory.Rect(root, "Upgrades");
+            AP(grid, 425, 262, 650, 540);
+            var gl = grid.gameObject.AddComponent<GridLayoutGroup>();
+            gl.cellSize = new Vector2(196, 236);
+            gl.spacing = new Vector2(18, 16);
+            gl.childAlignment = TextAnchor.UpperCenter;
+            gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            gl.constraintCount = 3;
+
+            // Details (right panel).
+            info = UIFactory.Rect(root, "Info");
+            AP(info, 0, 0, AW, AH);
+
+            ShowTab(tab);
+        }
+
+        /// <summary>Place by picture pixels (x, y = top-left corner).</summary>
+        private static void AP(RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
+            rt.pivot = new Vector2(0, 1);
+            rt.anchoredPosition = new Vector2(x, -y);
+            rt.sizeDelta = new Vector2(w, h);
+        }
+
+        private void BuildNodeArt(UpgradeData u)
+        {
+            int level = PermanentUpgrades.Level(u);
+            bool isSel = u == selected;
+            bool maxed = PermanentUpgrades.IsMaxed(u);
+
+            var card = UIFactory.Image(grid, "Node_" + u.id, isSel ? new Color(0.9f, 0.74f, 0.7f) : Color.white, Theme.altarCard);
+            var b = card.gameObject.AddComponent<Button>();
+            b.targetGraphic = card;
+            var cols = b.colors; cols.highlightedColor = new Color(0.95f, 0.88f, 0.85f); b.colors = cols;
+            b.onClick.AddListener(() => { selected = u; ShowTab(tab); });
+            var ct = card.rectTransform;
+
+            var glow = UIFactory.Image(ct, "Glow", CategoryColor(u.category), MainMenuAnimator.Soft);
+            glow.raycastTarget = false; SetA(glow, level > 0 ? 0.45f : 0f);
+            AP(glow.rectTransform, 38, 6, 120, 120);
+            var icon = UIFactory.Image(ct, "Icon", level > 0 ? Color.white : new Color(0.8f, 0.76f, 0.76f), UpgradeIcon(u));
+            icon.preserveAspect = true; icon.raycastTarget = false; icon.enabled = icon.sprite != null;
+            AP(icon.rectTransform, 50, 18, 96, 96);
+            if (icon.sprite == null)
+            {
+                var glyph = UIFactory.Label(ct, Glyph(u.stat), 60, Plum);
+                AP(glyph.rectTransform, 50, 18, 96, 96);
+            }
+
+            var name = UIFactory.Label(ct, u.displayName, 23, Ink);
+            name.resizeTextForBestFit = true; name.resizeTextMinSize = 16; name.resizeTextMaxSize = 23;
+            AP(name.rectTransform, 10, 124, 176, 32);
+            var pips = UIFactory.Label(ct, Pips(level, u.maxLevel), 18, CategoryColor(u.category));
+            pips.gameObject.AddComponent<Shadow>().effectColor = WithA(Plum, 0.6f);
+            AP(pips.rectTransform, 10, 154, 176, 26);
+
+            var pill = UIFactory.Image(ct, "Cost", Color.white, Theme.altarPill);
+            pill.raycastTarget = false;
+            AP(pill.rectTransform, 50, 186, 96, 34);
+            string costText = maxed ? "MAX" : $"{PermanentUpgrades.NextCost(u)} Ink";
+            var cost = UIFactory.Label(pill.transform, costText, 19, maxed || PermanentUpgrades.CanBuy(u) ? Cream : new Color(1f, 0.55f, 0.5f));
+            cost.raycastTarget = false;
+            UIFactory.Stretch(cost.rectTransform);
+        }
+
+        private void ShowInfoArt(UpgradeData u)
+        {
+            int level = PermanentUpgrades.Level(u);
+            bool maxed = PermanentUpgrades.IsMaxed(u);
+
+            var glow = UIFactory.Image(info, "Glow", CategoryColor(u.category), MainMenuAnimator.Soft);
+            glow.raycastTarget = false; SetA(glow, 0.5f);
+            AP(glow.rectTransform, 1215, 240, 230, 220);
+            var icon = UIFactory.Image(info, "Icon", Color.white, UpgradeIcon(u));
+            icon.preserveAspect = true; icon.enabled = icon.sprite != null;
+            AP(icon.rectTransform, 1250, 266, 160, 160);
+            if (icon.sprite == null)
+            {
+                var glyph = UIFactory.Label(info, Glyph(u.stat), 90, Plum);
+                AP(glyph.rectTransform, 1250, 266, 160, 160);
+            }
+
+            var name = UIFactory.Label(info, u.displayName, 40, Ink);
+            AP(name.rectTransform, 1110, 432, 450, 52);
+            var lvl = UIFactory.Label(info, $"Level {level} / {u.maxLevel}   {Pips(level, u.maxLevel)}", 26, Ink);
+            AP(lvl.rectTransform, 1110, 480, 450, 36);
+            var desc = UIFactory.Label(info, u.DescriptionAt(maxed ? level : level + 1), 26, Ink);
+            AP(desc.rectTransform, 1122, 520, 426, 66);
+
+            string now = level > 0 ? u.FormatBonus(level) : "—";
+            string change = maxed ? $"Now: +{now}  (max)" : $"Now: {(level > 0 ? "+" + now : now)}        Next: +{u.FormatBonus(level + 1)}";
+            var ch = UIFactory.Label(info, change, 26, Ink);
+            AP(ch.rectTransform, 1110, 620, 460, 38);
+            if (!maxed)
+            {
+                var price = UIFactory.Label(info, $"Cost: {PermanentUpgrades.NextCost(u)} Soul Ink", 26,
+                    PermanentUpgrades.CanBuy(u) ? Ink : new Color(0.6f, 0.15f, 0.2f));
+                AP(price.rectTransform, 1110, 662, 460, 38);
+            }
+
+            // The Upgrade button is drawn in the picture: an invisible button over it (dimmed when you can't buy).
+            bool can = PermanentUpgrades.CanBuy(u);
+            var hot = UIFactory.Image(info, "Buy", new Color(0.1f, 0.03f, 0.05f, can ? 0f : 0.45f), null);
+            AP(hot.rectTransform, 1150, 722, 370, 64);
+            var b = hot.gameObject.AddComponent<Button>();
+            b.targetGraphic = hot;
+            b.transition = Selectable.Transition.None;
+            b.interactable = can;
+            b.onClick.AddListener(() => Buy(u));
+            if (maxed)
+            {
+                var m = UIFactory.Label(hot.transform, "Maxed", 30, Gold);
+                UIFactory.Stretch(m.rectTransform);
+            }
+        }
+
         private void Build()
         {
+            if (Theme.altarFrame != null) { BuildArt(); return; }
             var t = canvas.transform;
             UIFactory.Dim(t);
 
@@ -196,7 +372,12 @@ namespace HollowTower.UI
         private void ShowTab(UpgradeCategory c)
         {
             tab = c;
-            foreach (var kv in tabGlows) kv.Value.color = WithA(Theme.settingsHighlight, kv.Key == c ? 0.55f : 0f);
+            if (art)
+            {
+                foreach (var kv in tabGlows) kv.Value.color = new Color(1f, 1f, 1f, kv.Key == c ? 1f : 0.003f); // lit plate only on the open tab
+                foreach (var kv in tabLabels) kv.Value.color = kv.Key == c ? Color.white : Cream;
+            }
+            else foreach (var kv in tabGlows) kv.Value.color = WithA(Theme.settingsHighlight, kv.Key == c ? 0.55f : 0f);
 
             var list = new List<UpgradeData>();
             foreach (var u in PermanentUpgrades.All) if (u.category == c) list.Add(u);
@@ -210,15 +391,18 @@ namespace HollowTower.UI
                 UIFactory.Size(none, 400, 60);
             }
             ShowInfo();
-            inkText.text = $"Soul Ink  {SaveSystem.Data.soulInk}";
+            inkText.text = art ? $"{SaveSystem.Data.soulInk}" : $"Soul Ink  {SaveSystem.Data.soulInk}";
         }
 
         private void BuildNode(UpgradeData u)
         {
+            if (art) { BuildNodeArt(u); return; }
             int level = PermanentUpgrades.Level(u);
             bool isSel = u == selected;
 
-            var card = UIFactory.Image(grid, "Node_" + u.id, isSel ? WithA(Plum, 0.35f) : WithA(Plum, 0.12f), null);
+            Color cardColor = art ? (isSel ? new Color(0.86f, 0.6f, 0.5f, 0.97f) : new Color(0.97f, 0.8f, 0.66f, 0.97f))
+                                  : (isSel ? WithA(Plum, 0.35f) : WithA(Plum, 0.12f));
+            var card = UIFactory.Image(grid, "Node_" + u.id, cardColor, null); // solid in art mode so the moon drawing doesn't show through
             var b = card.gameObject.AddComponent<Button>();
             b.targetGraphic = card;
             var cols = b.colors;
@@ -230,31 +414,32 @@ namespace HollowTower.UI
             glow.sprite = MainMenuAnimator.Soft;
             glow.raycastTarget = false;
             SetA(glow, level > 0 ? 0.45f : 0f);
-            Place(glow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -78), new Vector2(170, 170));
+            float iy = art ? -56 : -78, isz = art ? 88 : 118;
+            Place(glow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, iy), new Vector2(isz * 1.4f, isz * 1.4f));
 
             var icon = UIFactory.Image(card.transform, "Icon", level > 0 ? Color.white : new Color(0.75f, 0.7f, 0.75f, 1f), null);
             icon.sprite = UpgradeIcon(u);
             icon.preserveAspect = true;
             icon.raycastTarget = false;
-            Place(icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -78), new Vector2(118, 118));
+            Place(icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, iy), new Vector2(isz, isz));
             if (icon.sprite == null)
             {
                 icon.enabled = false;
                 var glyph = UIFactory.Label(card.transform, Glyph(u.stat), 64, Plum);
-                Place(glyph.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -78), new Vector2(118, 118));
+                Place(glyph.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, iy), new Vector2(isz, isz));
             }
 
-            var name = UIFactory.Label(card.transform, u.displayName, 26, TextDark);
-            Place(name.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 82), new Vector2(205, 34));
+            var name = UIFactory.Label(card.transform, u.displayName, art ? 24 : 26, TextDark);
+            Place(name.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, art ? 66 : 82), new Vector2(205, 34));
 
             var pips = UIFactory.Label(card.transform, Pips(level, u.maxLevel), 22, CategoryColor(u.category));
             pips.gameObject.AddComponent<Shadow>().effectColor = WithA(Plum, 0.6f);
-            Place(pips.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(205, 28));
+            Place(pips.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, art ? 40 : 50), new Vector2(205, 28));
 
             string costText = PermanentUpgrades.IsMaxed(u) ? "MAX" : $"{PermanentUpgrades.NextCost(u)} ink";
             var cost = UIFactory.Label(card.transform, costText, 22,
                 PermanentUpgrades.IsMaxed(u) || PermanentUpgrades.CanBuy(u) ? TextDark : new Color(0.6f, 0.15f, 0.2f));
-            Place(cost.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 20), new Vector2(205, 28));
+            Place(cost.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, art ? 16 : 20), new Vector2(205, 28));
         }
 
         private void ShowInfo()
@@ -262,6 +447,7 @@ namespace HollowTower.UI
             for (int i = info.childCount - 1; i >= 0; i--) Destroy(info.GetChild(i).gameObject);
             var u = selected;
             if (u == null) return;
+            if (art) { ShowInfoArt(u); return; }
             int level = PermanentUpgrades.Level(u);
             bool maxed = PermanentUpgrades.IsMaxed(u);
 

@@ -59,7 +59,7 @@ namespace HollowTower.Spells
                 case ReactionType.Shatter:
                     status.BreakFreeze();
                     SpellHit.DealDamage(target, s.shatterDamage * HollowTower.Core.RunBuffs.Current.shatterDamage, caster);
-                    SpellVisuals.Burst(center, new Color(0.8f, 0.95f, 1f), 2.2f);
+                    SpellFX.Reaction(ReactionType.Shatter, center, 2.2f);
                     break;
 
                 case ReactionType.Overload:
@@ -73,14 +73,13 @@ namespace HollowTower.Spells
                         hs.Stun(s.overloadStun);
                         hs.Push(away.normalized * s.overloadKnockback, 0.25f);
                     }
-                    SpellVisuals.Ring(SpellVisuals.GroundBelow(center), new Color(1f, 0.55f, 0.9f), s.overloadRadius);
-                    SpellVisuals.Burst(center, new Color(1f, 0.6f, 0.3f), 1.8f);
+                    SpellFX.Reaction(ReactionType.Overload, center, s.overloadRadius);
                     break;
 
                 case ReactionType.ChargedFreeze:
                     status.Freeze(s.chargedFreezeFreeze);
                     status.AddCharges(s.chargedFreezeCharges, s.chargedFreezeDamagePerCharge * HollowTower.Core.RunBuffs.Current.chargedFreezeDamage, s.chargedFreezeInterval, caster);
-                    SpellVisuals.Burst(center, new Color(0.7f, 0.8f, 1f), 1.6f);
+                    SpellFX.Reaction(ReactionType.ChargedFreeze, center, 1.6f);
                     break;
             }
 

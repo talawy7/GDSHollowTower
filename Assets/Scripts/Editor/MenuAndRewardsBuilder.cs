@@ -229,6 +229,7 @@ namespace HollowTower.EditorTools
                 e.orbIcon = S($"{el}_Orb");
                 e.novaIcon = S($"{el}_Nova");
                 e.chainReactionIcon = S($"{el}_ChainReaction");
+                e.fusionIcon = S($"{el}_Fusion") ?? S($"{el}_Arc"); // Fusion Strike (Q)
                 EditorUtility.SetDirty(e);
                 count++;
                 if (e.icon == null || e.projectileIcon == null) Debug.LogWarning($"[Hollow Tower] Some icons missing for {el}.");
@@ -328,7 +329,7 @@ namespace HollowTower.EditorTools
         }
 
         /// <summary>Death and loading screens: Assets/Art/UI/Screens/DeathScreen, LoadingBack, LoadingBar.png.</summary>
-        [MenuItem("Hollow Tower/Use Death And Loading Art")]
+        [MenuItem("Hollow Tower/Use Death, Loading And Altar Art")]
         public static void UseScreenArt()
         {
             const string dir = "Assets/Art/UI/Screens";
@@ -337,6 +338,13 @@ namespace HollowTower.EditorTools
             theme.deathScreen = Load("DeathScreen");
             theme.loadingBack = Load("LoadingBack");
             theme.loadingBar = Load("LoadingBar");
+            theme.altarFrame = Load("AltarFrame");
+            theme.altarTabLit = Load("Altar/TabLit");
+            theme.altarCard = Load("Altar/UpgradeCard");
+            theme.altarPill = Load("Altar/InkPill");
+            string[] cats = { "Fire", "Ice", "Lightning", "Reactions", "Witch" };
+            theme.altarTabIcons = new Sprite[cats.Length];
+            for (int i = 0; i < cats.Length; i++) theme.altarTabIcons[i] = Load("Altar/TabIcon_" + cats[i]);
             EditorUtility.SetDirty(theme);
             AssetDatabase.SaveAssets();
             Debug.Log(theme.deathScreen != null ? "[Hollow Tower] Death and loading screen art set in UITheme." : "[Hollow Tower] Missing art in " + dir);

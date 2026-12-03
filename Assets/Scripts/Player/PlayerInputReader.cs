@@ -6,7 +6,7 @@
 //
 // Simple values other player scripts read every frame:
 //   WASD move, mouse aim, left click Normal Attack,
-//   scroll = switch skill 1/2, hold E + scroll = pick delivery style, release E = use it,
+//   scroll = switch skill 1/2, hold E + scroll = pick delivery style, tap E = use it,
 //   Q = Chain Reaction, Space = dodge, F = talk, Tab = workbench.
 // While a menu is open, GameInput switches gameplay input off, so all of these read "nothing".
 
@@ -33,6 +33,9 @@ namespace HollowTower.Player
         /// <summary>The delivery key was let go this frame (use the delivery style).</summary>
         public bool DeliveryReleased => GameInput.Delivery.WasReleasedThisFrame();
         public bool ChainReactionPressed => GameInput.ChainReaction.WasPressedThisFrame();
+        /// <summary>Q is held (picking Chain Reaction or Fusion Strike with the wheel).</summary>
+        public bool ChainReactionHeld => GameInput.ChainReaction.IsPressed();
+        public bool ChainReactionReleased => GameInput.ChainReaction.WasReleasedThisFrame();
 
         /// <summary>+1 / -1 when the wheel scrolls this frame, otherwise 0. Ctrl + wheel is camera zoom, so it reads 0 then.</summary>
         public int Scroll

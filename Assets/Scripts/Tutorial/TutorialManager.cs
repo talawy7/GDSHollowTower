@@ -6,6 +6,7 @@
 // A list of small tasks, one at a time, with a line from the Scribe for each:
 //   move -> dodge -> hit with Fire, Ice, Lightning -> Shatter, Overload, Charged Freeze -> E -> Q -> beat the goblins.
 // The tutorial sets your two element slots for each task, so you can't get stuck.
+//   (1 Dec: + Fusion Strike after the Chain Reaction step.)
 // You can't die here: at low health she heals you and warns you.
 // When the goblins come, the dummies vanish.
 // Hold Backspace to skip. At the end you go back to the Cell (save: tutorialDone).
@@ -37,7 +38,7 @@ namespace HollowTower.Tutorial
         [SerializeField] private int goblinCount = 3;
         [SerializeField] private string returnScene = "Cell";
 
-        private enum Step { Move, Dodge, Fire, Ice, Lightning, Shatter, Overload, ChargedFreeze, BigSpell, Chain, Fight, Done }
+        private enum Step { Move, Dodge, Fire, Ice, Lightning, Shatter, Overload, ChargedFreeze, BigSpell, Chain, Fusion, Fight, Done }
 
         private Step step = Step.Move;
         private PlayerController player;
@@ -74,6 +75,7 @@ namespace HollowTower.Tutorial
             var delivery = player.GetComponent<DeliveryAbility>();
             if (delivery != null) delivery.OnUsed += _ => { if (step == Step.BigSpell) Next(); };
             if (chain != null) chain.OnFired += _ => { if (step == Step.Chain) Next(); };
+            if (chain != null) chain.OnFusion += (_, __) => { if (step == Step.Fusion) Next(); };
             if (playerHealth != null) playerHealth.OnHealthChanged += OnPlayerHealth;
 
             Health.OnAnyDamaged += OnAnyDamaged;
@@ -138,13 +140,19 @@ namespace HollowTower.Tutorial
                     break;
                 case Step.BigSpell:
                     SetSlots(fire, ice, 0);
-                    Show("Big spell", $"Hold {Key(GameInput.Delivery)}, pick a form with the mouse wheel, release to cast.", "Proud",
-                         "Your greater spell. Hold it, choose its shape, let it go. It needs time to return, so choose the moment.");
+                    Show("Big spell", $"Tap {Key(GameInput.Delivery)} to cast your big spell. (Hold {Key(GameInput.Delivery)} and scroll to change its form.)", "Proud",
+                         "Your greater spell. Hold it and scroll to choose its shape; tap it to let it go. It needs time to return, so choose the moment.");
                     break;
                 case Step.Chain:
                     if (chain != null && !chain.Ready) chain.FillCharge();
-                    Show("Chain Reaction", $"Your reactions filled the chain. Press {Key(GameInput.ChainReaction)}.", "Proud",
+                    Show("Chain Reaction", $"Your reactions filled the chain. Tap {Key(GameInput.ChainReaction)}.", "Proud",
                          "Every reaction feeds your chain. When it is full, release it all at once.");
+                    break;
+                case Step.Fusion:
+                    SetSlots(fire, ice, 0);
+                    if (chain != null && !chain.Ready) chain.FillCharge();
+                    Show("Fusion Strike", $"Hold {Key(GameInput.ChainReaction)}, scroll to Fusion Strike and let go. Then tap {Key(GameInput.ChainReaction)} at the dummies.", "Determined",
+                         "Your chain has a second form. Fusion Strike carries both of your elements in one blast, so the reaction happens at once.");
                     break;
                 case Step.Fight:
                     HideDummies();

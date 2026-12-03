@@ -25,6 +25,8 @@ namespace HollowTower.Data
         [Header("Icons (HUD) — set by Hollow Tower > Use Skill Icons")]
         public Sprite icon;
         public Sprite normalAttackIcon, projectileIcon, orbIcon, novaIcon, chainReactionIcon;
+        [Tooltip("Q: Fusion Strike icon.")]
+        public Sprite fusionIcon;
 
         public Sprite GetDeliveryIcon(DeliveryType d) => d switch
         {

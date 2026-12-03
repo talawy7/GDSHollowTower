@@ -230,7 +230,7 @@ namespace HollowTower.Testing
             Line($"Last cast: {lastCast}", small);
             string ai = EnemyBase.AIEnabled ? "<color=#7CFC00>on</color>" : "<color=#FF6060>off</color>";
             Line($"<color=#AAAAAA>Z = element   C = fill Q   K = kill all   T = enemy AI ({ai}<color=#AAAAAA>)</color></color>", small);
-            Line("<color=#AAAAAA>Hold E + scroll = pick delivery, release E = cast   F1 = hide</color>", small);
+            Line("<color=#AAAAAA>Hold E + scroll = pick delivery, tap E = cast   F1 = hide</color>", small);
             GUILayout.EndArea();
             }
 
