@@ -3,9 +3,29 @@ guid: 23cf2a931e0f1154f999d0971aeef79e
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Yennefer_Body
+    second: {fileID: 2100000, guid: bfa008e6e74c7b443b5847060ca580c3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Yennefer_Eyes
+    second: {fileID: 2100000, guid: 984ff71b551259c4681e5c34c4b4d694, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Yennefer_Hair
+    second: {fileID: 2100000, guid: 141ece4ccc500414f83de900c9d53008, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Yennefer_Head
+    second: {fileID: 2100000, guid: cc97a5d70b86ba54490e01334b14f12b, type: 2}
   materials:
-    materialImportMode: 0
+    materialImportMode: 2
     materialName: 0
     materialSearch: 1
     materialLocation: 1

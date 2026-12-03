@@ -408,10 +408,10 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: bfa008e6e74c7b443b5847060ca580c3, type: 2}
+  - {fileID: 2100000, guid: cc97a5d70b86ba54490e01334b14f12b, type: 2}
+  - {fileID: 2100000, guid: 984ff71b551259c4681e5c34c4b4d694, type: 2}
+  - {fileID: 2100000, guid: 141ece4ccc500414f83de900c9d53008, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1051,7 +1051,7 @@ Animator:
   m_GameObject: {fileID: 774071123337431932}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 23cf2a931e0f1154f999d0971aeef79e, type: 3}
-  m_Controller: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 03a988ee86b31d94cb786331aec62dbe, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0

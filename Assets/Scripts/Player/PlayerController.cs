@@ -11,6 +11,7 @@ using HollowTower.Core;
 using HollowTower.Data;
 using UnityEngine;
 
+// 3 Dec: MoveWish/MoveScale added so the character can turn in place before walking (PlayerAnimator).
 namespace HollowTower.Player
 {
     [RequireComponent(typeof(CharacterController))]
@@ -45,6 +46,10 @@ namespace HollowTower.Player
         public float DodgeCooldown01 => stats == null || stats.dodgeCooldown <= 0f ? 0f : Mathf.Clamp01(dodgeCooldownTimer / (stats.dodgeCooldown * RunBuffs.Current.dodgeCooldown));
         /// <summary>Set false to freeze the player (dialogue, workbench, pause, death).</summary>
         public bool ControlEnabled { get; set; } = true;
+        /// <summary>The direction the player is asking to walk (WASD, camera-relative). Zero when not pressing.</summary>
+        public Vector3 MoveWish { get; private set; }
+        /// <summary>0..1 multiplier on walking speed. PlayerAnimator lowers it while the character turns in place.</summary>
+        public float MoveScale { get; set; } = 1f;
 
         public event Action OnDodge;
 
@@ -90,7 +95,8 @@ namespace HollowTower.Player
         private void UpdateMovement()
         {
             Vector3 wish = CameraRelative(input.Move);
-            Vector3 target = wish * stats.moveSpeed * RunBuffs.Current.moveSpeed;
+            MoveWish = wish;
+            Vector3 target = wish * stats.moveSpeed * RunBuffs.Current.moveSpeed * Mathf.Clamp01(MoveScale);
             velocity = Vector3.MoveTowards(velocity, target, stats.acceleration * Time.deltaTime);
             Move(velocity);
         }
