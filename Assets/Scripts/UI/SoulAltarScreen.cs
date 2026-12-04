@@ -1,6 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // 1 Dec: art version (UITheme.altarFrame): tabs, title, Soul Ink, details and the Upgrade button sit on the drawn plates.
 // Team changes: (none yet)
+// 5 Dec: Claude added sound calls (see Scripts/Audio).
 //
 // Soul Altar: spend Soul Ink on permanent upgrades (replaces the GDD's workbench).
 // Opens with Tab (the "Workbench" key) in the Cell, or with F at the altar statue (SoulAltarShrine, 4 Dec);
@@ -96,6 +97,7 @@ namespace HollowTower.UI
 
         private void Open()
         {
+            HollowTower.Audio.Sound.Play("SFX_Menu_Open");
             canvas = UIFactory.CreateCanvas("SoulAltarCanvas", 55);
             DontDestroyOnLoad(canvas.gameObject); // removed on scene change
             IsOpen = true;
@@ -503,7 +505,8 @@ namespace HollowTower.UI
 
         private void Buy(UpgradeData u)
         {
-            if (!PermanentUpgrades.Buy(u)) return;
+            if (!PermanentUpgrades.Buy(u)) { HollowTower.Audio.Sound.Play("SFX_Upgrade_Denied"); return; }
+            HollowTower.Audio.Sound.Play("SFX_Upgrade_Buy");
             if (RunManager.Exists) RunManager.Instance.ApplyPermanentUpgradesNow();
             ShowTab(tab);
             HollowTower.Spells.SpellVisuals.Burst(PlayerCenter(), CategoryColor(u.category), 1.8f);

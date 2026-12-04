@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 5 Dec: Claude added sound calls (see Scripts/Audio).
 // 27 Nov: Claude added Tala's card art (RewardData.cardArt) with animations:
 //         cards rise in one by one, float, glow in their rarity color, lift and sparkle
 //         on hover; the picked card flashes, bursts and flies into the witch.
@@ -66,6 +67,7 @@ namespace HollowTower.UI
             var canvas = UIFactory.CreateCanvas("RewardScreen", 50);
             var screen = canvas.gameObject.AddComponent<RewardScreen>();
             screen.choices = choices;
+            HollowTower.Audio.Sound.Play("SFX_Reward_Appear");
             screen.onDone = onDone;
             screen.art = choices.TrueForAll(r => r != null && r.cardArt != null);
             if (screen.art) screen.BuildArt();
@@ -446,6 +448,7 @@ namespace HollowTower.UI
             if (picked || index < 0 || index >= choices.Count) return;
             if (art && Time.unscaledTime - openTime < 0.5f) return;
             picked = true;
+            HollowTower.Audio.Sound.Play("SFX_Reward_Pick");
             RunManager.Instance.AddReward(choices[index]);
 
             if (art)

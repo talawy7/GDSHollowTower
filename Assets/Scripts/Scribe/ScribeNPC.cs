@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 5 Dec: Claude added sound calls (see Scripts/Audio).
 //
 // The Scribe in the Cell. Creates itself at the "ScribeSpot" object of the scene.
 //   - If ScribeSpot has no model under it, Resources/ScribeModel is used (29 Nov: Maya model),
@@ -74,6 +75,7 @@ namespace HollowTower.Scribe
                 if (t.name.StartsWith("ScribeSpot")) { spot = t; break; }
             if (spot == null) return;
             spot.gameObject.AddComponent<ScribeNPC>();
+            HollowTower.Audio.Sound.Play("SFX_Scribe_Appear", 0.7f);
         }
 
         private void Start()

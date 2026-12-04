@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 5 Dec: Claude added sound calls (see Scripts/Audio).
 // 27 Nov: Claude added Tala's pause menu art (5 drawn buttons, glow on hover, pop-in)
 //         and Restart Run (ends this run and starts a new one).
 //
@@ -62,6 +63,7 @@ namespace HollowTower.UI
 
         private void Open()
         {
+            HollowTower.Audio.Sound.Play("SFX_Menu_Open");
             var theme = UIFactory.Theme;
             canvas = UIFactory.CreateCanvas("PauseMenuCanvas", 60);
             DontDestroyOnLoad(canvas.gameObject); // destroyed manually on scene change

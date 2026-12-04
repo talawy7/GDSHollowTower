@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 5 Dec: Claude added sound calls (see Scripts/Audio).
 //
 // "The Scribe's Memory": the combat tutorial (scene: Tutorial).
 // The Scribe offers it the first time you wake in the Cell (or when you ask "Teach me").
@@ -171,6 +172,7 @@ namespace HollowTower.Tutorial
         private void Next()
         {
             if (step >= Step.Done) return;
+            HollowTower.Audio.Sound.Play("SFX_Tutorial_TaskDone");
             Enter(step + 1);
         }
 
@@ -377,6 +379,7 @@ namespace HollowTower.Tutorial
             if (scribeText == null || typed >= fullLine.Length) return;
             typed += Time.unscaledDeltaTime * 50f;
             scribeText.text = fullLine.Substring(0, Mathf.Min(fullLine.Length, Mathf.FloorToInt(typed)));
+            HollowTower.Audio.Sound.Play("SFX_Scribe_TextBlip", 0.25f, 0.1f, 0.07f);
         }
     }
 }

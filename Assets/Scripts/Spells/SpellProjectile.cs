@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 5 Dec: Claude added sound calls (see Scripts/Audio).
 // Week 4: Claude added particle visuals (cast flash, flying effect, hit effect).
 //
 // A moving spell ball. Used by every attack (GDD 5.3):
@@ -51,6 +52,7 @@ namespace HollowTower.Spells
                 else SpellVisuals.AttachBall(go.transform, p.fusionElement.color, p.attack.radius * 1.6f);
             }
             SpellVfx.Spawn(p.attack.castVfx, origin, go.transform.rotation, p.attack.vfxScale);
+            HollowTower.Audio.GameAudio.SpellFlying(p, go.transform);
             return proj;
         }
 
@@ -103,6 +105,7 @@ namespace HollowTower.Spells
         private void Explode(Vector3 point)
         {
             SpellHit.Explode(payload, point, explosionRadius);
+            HollowTower.Audio.GameAudio.SpellImpact(payload, true);
             SpellFX.Hit(point, payload.Color, true);
             if (payload.fusionElement != null) { SpellFX.Hit(point, payload.fusionElement.color, true); SpellFX.Shake(SpellFX.FusionShake); }
             if (payload.attack.hitVfx != null)
@@ -113,6 +116,7 @@ namespace HollowTower.Spells
 
         private void Impact(Vector3 point)
         {
+            HollowTower.Audio.GameAudio.SpellImpact(payload, false);
             if (payload.casterTeam == HollowTower.Core.Team.Player) SpellFX.Hit(point, payload.Color, false);
             if (payload.attack.hitVfx != null)
                 SpellVfx.Spawn(payload.attack.hitVfx, point, Quaternion.LookRotation(-direction), payload.attack.vfxScale);

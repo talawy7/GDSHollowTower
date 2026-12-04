@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 5 Dec: Claude added sound calls (see Scripts/Audio).
 //
 // "YOU DIED" screen (art: UITheme.deathScreen — the words are drawn in the picture).
 // RunManager calls DeathScreen.Show when the witch dies in a run.
@@ -27,6 +28,8 @@ namespace HollowTower.UI
         public static void Show(string killer, int floor, int soulInk)
         {
             if (Showing) return;
+            HollowTower.Audio.Sound.Play("SFX_DeathScreen");
+            HollowTower.Audio.Sound.DuckMusic(0.35f);
             var canvas = UIFactory.CreateCanvas("DeathScreen", 800);
             var ds = canvas.gameObject.AddComponent<DeathScreen>();
             ds.Build(killer, floor, soulInk);

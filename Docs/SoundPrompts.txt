@@ -1,0 +1,119 @@
+THE HOLLOW TOWER - SOUND PROMPT LOG
+===================================
+Every sound in the game, the tool that made it and the exact prompt used.
+[x] = made and in the project   [ ] = still to make
+TODO = the prompt was changed while generating; paste the exact prompt used.
+Original prompts are in "Kerem - Tasks for The Hollow Tower" (Tala, Dec 3, 2026).
+From SFX_Ice_Cast on, the prompts were rewritten to avoid echo and noise
+(no negations like "no reverb", fewer room words, "dry, close-miked, clean" added).
+
+Tool terms (fill in for the credits):
+- ElevenLabs Sound Effects - plan: ______  attribution: ______  commercial use: ______
+- Stable Audio             - plan: ______  attribution: ______  commercial use: ______
+
+Format: [status] File | Length | Tool | Prompt
+All sound effects: ElevenLabs Sound Effects (sound-effects-v3), MP3, Assets/Audio/SFX/
+
+
+PLAYER
+------
+[x] SFX_Footstep_Stone_01/02/03 | 0.5 s | ElevenLabs | Single soft footstep of a light leather boot on damp stone floor in a dungeon, close, dry, no reverb tail
+[x] SFX_Dodge | 0.6 s | ElevenLabs | Quick magical dash, fast cloth swoosh with a faint shimmer, dark fantasy
+[x] SFX_Player_Hurt_01/02/03 | 0.7 s | ElevenLabs | Short pained grunt of a young woman hit in combat, breathy, no words
+[x] SFX_Player_BigHit | 1.5 s | ElevenLabs | Heavy body blow, a woman gasps and staggers back, cloth and leather movement
+[x] SFX_Player_Death | 2.5 s | ElevenLabs | TODO: "Realistic, dark ..."
+[x] SFX_Player_GetUp | 2 s | ElevenLabs | Someone slowly getting up from a cold stone floor, cloth rustle, tired breath, a chain clinks
+
+SPELLS
+------
+[x] SFX_Fire_Cast | 0.6 s | ElevenLabs | Short burst of fire igniting from a hand, quick flame whoosh, fantasy spell
+[x] SFX_Fire_Projectile_Loop | 2 s LOOP | ElevenLabs | Small fireball flying through the air, steady crackling flame roar, seamless loop
+[x] SFX_Fire_Impact | 1 s | ElevenLabs | Fireball bursting against stone, fiery explosion and crackle, short
+[x] SFX_Ice_Cast | 0.6 s | ElevenLabs | TODO: "Realistic freez..."
+[x] SFX_Ice_Projectile_Loop | 2 s LOOP | ElevenLabs | Ice shard flying, cold whistling wind with tiny crystal tinkles, steady and even, clean isolated game sound effect, seamless loop
+[x] SFX_Ice_Impact | 1 s | ElevenLabs | Ice shard shattering on impact, sharp glassy crack and short frost hiss, dry close-miked, clean game sound effect
+[x] SFX_Lightning_Cast | 0.6 s | ElevenLabs | Electric spell charging and releasing, sharp crackling zap, short and punchy, dry, clean isolated game sound effect
+[x] SFX_Lightning_Projectile_Loop | 2 s LOOP | ElevenLabs | Ball of lightning flying, steady buzzing electric hum with small crackles, clean isolated game sound effect, seamless loop
+[x] SFX_Lightning_Impact | 1 s | ElevenLabs | Lightning bolt hitting a target, loud electric snap and short sizzle, punchy, dry, clean game sound effect
+[x] SFX_Orb_Cast | 1 s | ElevenLabs | Large glowing magic orb forming in the hands, deep humming swell, smooth, clean isolated game sound effect
+[x] SFX_Nova_Explosion | 1.5 s | ElevenLabs | Magic explosion, deep punchy boom with a ringing magical shimmer and light debris, clean close game sound effect
+[x] SFX_ElementSwitch | 0.3 s | ElevenLabs | Tiny soft magical click, glowing rune switching, very short, dry, clean UI game sound effect
+[x] SFX_Skill_Ready | 0.8 s | ElevenLabs | Soft rising magical chime, ability ready, short and bright, clean UI game sound effect
+
+REACTIONS AND Q SKILLS
+----------------------
+[x] SFX_Reaction_Shatter | 1.5 s | ElevenLabs | Big block of ice exploding into many pieces, glassy shatter with a short fiery hiss, punchy, clean close game sound effect
+[x] SFX_Reaction_Overload | 2 s | ElevenLabs | Fire and electricity colliding, thunderous punchy boom with crackling sparks and a shockwave whoosh, clean game sound effect
+[x] SFX_Reaction_ChargedFreeze | 1.5 s | ElevenLabs | Electric current freezing into ice, crackling zaps over crunching frost, dry close-miked, clean game sound effect
+[x] SFX_Q_Charged | 1 s | ElevenLabs | Rising magical power-up shimmer, energy fully charged, bright and clean, game sound effect
+[x] SFX_Q_ChainReaction | 2.5 s | ElevenLabs | Powerful magic vortex sucking inward, then quick arcs of electric energy jumping between targets, epic, clean game sound effect
+[x] SFX_Q_FusionStrike | 2 s | ElevenLabs | Fire, ice and lightning merging into one huge magic bolt, roaring powerful launch, epic, clean close game sound effect
+
+ENEMIES
+-------
+[x] SFX_Goblin_Attack_01/02 | 0.8 s | ElevenLabs | Small goblin snarling while swinging a crude blade, quick whoosh, dry close-miked, clean creature game sound effect
+[x] SFX_Goblin_Hurt_01/02 | 0.5 s | ElevenLabs | Small goblin squealing in pain, short high-pitched yelp, dry close-miked, clean creature game sound effect
+[x] SFX_Goblin_Death | 1.5 s | ElevenLabs | Goblin dying screech, then a small body thud, dry close-miked, clean creature game sound effect
+[x] SFX_Goblin_Alert | 1 s | ElevenLabs | Goblin cackling, it has spotted someone, mischievous, dry close-miked, clean creature game sound effect
+[x] SFX_Knight_Attack_01/02 | 1 s | ElevenLabs | Heavy armoured knight swinging a large sword, metal whoosh and male grunt, dry close-miked, clean game sound effect
+[x] SFX_Knight_ArmorHit_01/02 | 0.6 s | ElevenLabs | Magic hitting steel plate armour, sharp metallic clang, short, dry, clean game sound effect
+[x] SFX_Knight_Step_01/02/03 | 0.5 s | ElevenLabs | Single heavy armoured footstep, metal plates clanking, dry close-miked foley, clean studio recording, game sound effect
+[x] SFX_Knight_Death | 2 s | ElevenLabs | Armoured knight collapsing, metal armour crashing to the ground, dry close-miked foley, clean game sound effect
+[x] SFX_Ghost_Attack | 1 s | ElevenLabs | Ghostly shriek lunging forward, eerie whoosh, short, clean isolated game sound effect
+[x] SFX_Ghost_Hurt | 0.7 s | ElevenLabs | Ghost wailing in pain, short eerie cry, clean isolated game sound effect
+[x] SFX_Ghost_Death | 2 s | ElevenLabs | Ghost dissolving into the air, fading whisper and soft wind, clean isolated game sound effect
+[x] SFX_Ghost_Idle_Loop | 5 s LOOP | ElevenLabs | Faint ghostly moaning, quiet and eerie, steady, clean isolated game sound effect, seamless loop
+[x] SFX_Elite_Spawn | 2.5 s | ElevenLabs | Deep ominous horn blast and a low monster growl, a powerful enemy appears, clean game sound effect
+[x] SFX_Enemy_Frozen | 1 s | ElevenLabs | Creature frozen solid, crunching ice forming quickly, dry close-miked, clean game sound effect
+[x] SFX_Enemy_Stunned | 1 s | ElevenLabs | TODO: "Intense electri..."
+
+ROOMS AND WAVES
+---------------
+[x] SFX_Wave_Start | 2 s | ElevenLabs | War drum hit and a low horn, a new wave of enemies is coming, clean game sound effect
+[x] SFX_Wave_Clear | 2 s | ElevenLabs | TODO: "Light, airy mag..."
+[x] SFX_Exit_Open | 2.5 s | ElevenLabs | Heavy stone door grinding open with a humming magical glow, close, clean game sound effect
+[x] SFX_RunStart_Light | 3 s | ElevenLabs | Pillar of magical light humming, then swelling bright as someone steps in, teleport, clean game sound effect
+[x] SFX_Torch_Loop | 5 s LOOP | ElevenLabs | Wall torch burning, steady crackling fire, close and even, clean isolated game sound effect, seamless loop
+[x] SFX_Water_Drip_01/02/03 | 1 s | ElevenLabs | Single water drop falling into a small puddle, short and close, light natural echo, game sound effect
+[x] SFX_Chains | 2 s | ElevenLabs | TODO: "Heavy hanging i..."
+[x] SFX_Door_Slam | 2 s | ElevenLabs | Heavy iron cell door slamming shut, loud metallic bang, short tail, close, clean game sound effect
+[x] SFX_Lock_Turn | 1 s | ElevenLabs | Old iron key turning in a heavy lock, mechanical click, dry close-miked foley, clean game sound effect
+
+THE SCRIBE
+----------
+[x] SFX_Scribe_Quill_Loop | 3 s LOOP | ElevenLabs | Quill pen scratching on parchment, steady writing, dry close-miked foley, clean studio recording, seamless loop
+[x] SFX_Scribe_PageTurn_01/02 | 0.8 s | ElevenLabs | Old book page turning, dry parchment rustle, close-miked foley, clean studio recording
+[x] SFX_Scribe_Appear | 1.5 s | ElevenLabs | Soft ghostly shimmer and paper rustle, a spirit appears, gentle, clean game sound effect
+[x] SFX_Scribe_TextBlip | 0.1 s | ElevenLabs | Very soft quiet paper tick, one tiny short click, dry, clean UI sound
+
+MENUS AND REWARDS
+-----------------
+[x] SFX_UI_Hover | 0.2 s | ElevenLabs | Very soft subtle parchment tick, tiny and short, dry, clean UI sound
+[x] SFX_UI_Click | 0.3 s | ElevenLabs | Soft wooden button press with a faint magical chime, short, dry, clean UI sound
+[x] SFX_UI_Back | 0.3 s | ElevenLabs | Soft low wooden click, closing a menu, short, dry, clean UI sound
+[x] SFX_Menu_Open | 0.6 s | ElevenLabs | Old book opening, quick parchment page flip, dry close-miked foley, clean UI sound
+[x] SFX_Reward_Appear | 1.5 s | ElevenLabs | Three magic cards appearing with sparkles and a soft whoosh, bright, clean game sound effect
+[x] SFX_Reward_Pick | 1 s | ElevenLabs | Card chosen, bright magical confirm chime, short, clean UI sound
+[x] SFX_SoulInk_Gain | 0.8 s | ElevenLabs | Liquid ink drop with a soft ethereal chime, short, clean game sound effect
+[x] SFX_Upgrade_Buy | 1.2 s | ElevenLabs | Magical upgrade bought, rising chime and swirling ink whoosh, clean UI sound
+[x] SFX_Upgrade_Denied | 0.4 s | ElevenLabs | Soft dull thud, action not allowed, short, dry, clean UI sound
+[x] SFX_Tutorial_TaskDone | 1 s | ElevenLabs | Soft bright chime, a task is completed, clean UI sound
+[x] SFX_DeathScreen | 3 s | ElevenLabs | TODO: "Soft somber low..."
+
+
+MUSIC AND AMBIENCE (Assets/Audio/Music) - Stable Audio, no vocals with words
+------------------------------------------------------------------------------
+Made so far: 1:00 each (shorter than planned, to save credits), WAV stereo 44.1 kHz.
+The rest waits for Stable Audio credits to renew.
+
+[x] Music_MainMenu | 1:00 LOOP | Stable Audio | Dark fantasy main menu theme, slow haunting piano and solo cello, distant wordless female choir, soft strings, mysterious and melancholic, 70 BPM
+[x] Music_Cell_Ambience | 1:00 LOOP | Stable Audio | Dark dungeon ambience, low droning pad, distant dripping water, faint wind through stone corridors, very quiet, no melody, no drums
+[x] Music_Tutorial | 1:00 LOOP | Stable Audio | Calm mystical underscore, harp arpeggios, soft airy pads, gentle bells, like a faded memory, peaceful but strange, 80 BPM
+[x] Music_Floor1_GoblinWarrens | 1:00 LOOP | Stable Audio | Dark fantasy combat music, tribal hand drums, low brass stabs, gritty plucked strings, mischievous and frantic, 120 BPM
+[ ] Music_Floor2_HauntedCells | 2:00 LOOP | Stable Audio | Eerie dark fantasy combat music, wordless ghostly choir, detuned music box, tense tremolo strings, heavy reverb, 100 BPM
+[ ] Music_Floor3_KnightsHall | 2:00 LOOP | Stable Audio | Epic dark medieval battle music, heavy war drums, marching snare, low brass, deep male choir chanting without words, 110 BPM
+[ ] Music_Floor4_TortureChambers | 2:00 LOOP | Stable Audio | Grim dark fantasy combat music, metallic industrial percussion, rattling chains, distorted cello, dissonant strings, oppressive, 105 BPM
+[ ] Music_Boss_Warden | 2:30 LOOP | Stable Audio | Epic dark fantasy boss battle, full orchestra, pounding taiko drums, aggressive wordless choir, cathedral organ, relentless, 130 BPM
+[ ] Music_Victory | 0:45 | Stable Audio | Triumphant but bittersweet ending theme, rising strings and wordless choir, warm horns, hopeful, slow, ends softly
+[ ] Music_Intro_Cutscene | 0:55 | Stable Audio | Dark fantasy storybook intro music, slow and quiet, music box melody over soft cello and low strings, wordless female choir rising in the middle, sad and mysterious, builds slightly and fades to silence at the end, leaves space for a narrator, 65 BPM
+[ ] Ambience_Storm_Loop | 0:40 LOOP | Stable Audio | Thunderstorm outside a stone tower at night, heavy rain, howling wind, distant thunder rolls, no music

@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 5 Dec: Claude added sound calls (see Scripts/Audio).
 //
 // Drives the player character's Animator (Yennefer, 3 Dec) from what the player is doing.
 // Parameters it sets (only if the Animator controller has them):
@@ -106,6 +107,7 @@ namespace HollowTower.Player
             if (inCell && has.Contains(GetUpId))
             {
                 animator.SetTrigger(GetUpId);
+                HollowTower.Audio.Sound.Play("SFX_Player_GetUp");
                 if (player != null && player.ControlEnabled)
                 {
                     player.ControlEnabled = false;

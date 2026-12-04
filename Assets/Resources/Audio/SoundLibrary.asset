@@ -1,0 +1,300 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f9fc17021389234e9956e59fbc7dfa3, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::HollowTower.Audio.SoundLibrary
+  entries:
+  - id: Music_Cell_Ambience
+    clips:
+    - {fileID: 8300000, guid: d107bfa7b1a0aae46ae590469c16cced, type: 3}
+    volume: 1
+  - id: Music_Floor1_GoblinWarrens
+    clips:
+    - {fileID: 8300000, guid: 6921d3f347b0ec442bd510fff979b510, type: 3}
+    volume: 1
+  - id: Music_MainMenu
+    clips:
+    - {fileID: 8300000, guid: b8890602940ea9348a0bd435094a49e6, type: 3}
+    volume: 1
+  - id: Music_Tutorial
+    clips:
+    - {fileID: 8300000, guid: 10a1ed27ef06c884ea9c37838e43d6ba, type: 3}
+    volume: 1
+  - id: SFX_Chains
+    clips:
+    - {fileID: 8300000, guid: 0e22d769455f73f42ad38bf1d8116430, type: 3}
+    volume: 1
+  - id: SFX_DeathScreen
+    clips:
+    - {fileID: 8300000, guid: 53d831504cb9f8f439df4306b833f7e3, type: 3}
+    volume: 1
+  - id: SFX_Dodge
+    clips:
+    - {fileID: 8300000, guid: f0346f438b710d94699f61a5a626eece, type: 3}
+    volume: 1
+  - id: SFX_Door_Slam
+    clips:
+    - {fileID: 8300000, guid: 46139939634a4e5458ffaf19bf502510, type: 3}
+    volume: 1
+  - id: SFX_ElementSwitch
+    clips:
+    - {fileID: 8300000, guid: a56e5cdb05c2da54eb769bf4a63c0a1c, type: 3}
+    volume: 1
+  - id: SFX_Elite_Spawn
+    clips:
+    - {fileID: 8300000, guid: b4ec72fdc20ab0c49845fbbcef5a5ebd, type: 3}
+    volume: 1
+  - id: SFX_Enemy_Frozen
+    clips:
+    - {fileID: 8300000, guid: 31b17b9783a60eb438607d1a12b7db6c, type: 3}
+    volume: 1
+  - id: SFX_Enemy_Stunned
+    clips:
+    - {fileID: 8300000, guid: f871afb187cbed94d9e9dffe8ffd8da1, type: 3}
+    volume: 1
+  - id: SFX_Exit_Open
+    clips:
+    - {fileID: 8300000, guid: ca9c080abf980d34285c22ac529c2194, type: 3}
+    volume: 1
+  - id: SFX_Fire_Cast
+    clips:
+    - {fileID: 8300000, guid: 2c182d93c349a5a4698fbe1d4f1e7d2f, type: 3}
+    volume: 1
+  - id: SFX_Fire_Impact
+    clips:
+    - {fileID: 8300000, guid: 9a475d796c67e00418dfae325dd996c8, type: 3}
+    volume: 1
+  - id: SFX_Fire_Projectile_Loop
+    clips:
+    - {fileID: 8300000, guid: 2a8aa01b323686f48a54fa668b59f7af, type: 3}
+    volume: 1
+  - id: SFX_Footstep_Stone
+    clips:
+    - {fileID: 8300000, guid: 610b1e9ec598ffb4280e9f1147afc7e4, type: 3}
+    - {fileID: 8300000, guid: a767ac038af00dd468fc0d46858461d6, type: 3}
+    - {fileID: 8300000, guid: c4470d417dfa8c3459d9fa5de61af154, type: 3}
+    volume: 1
+  - id: SFX_Ghost_Attack
+    clips:
+    - {fileID: 8300000, guid: 87a30bbb393058d49a863ed576e0b02a, type: 3}
+    volume: 1
+  - id: SFX_Ghost_Death
+    clips:
+    - {fileID: 8300000, guid: 7ae5d1c9987464b4a8214a404dba4a34, type: 3}
+    volume: 1
+  - id: SFX_Ghost_Hurt
+    clips:
+    - {fileID: 8300000, guid: cf95273076c155145b01da2187111318, type: 3}
+    volume: 1
+  - id: SFX_Ghost_Idle_Loop
+    clips:
+    - {fileID: 8300000, guid: 4682028d669ff494cbfe3e7698f5337d, type: 3}
+    volume: 1
+  - id: SFX_Goblin_Alert
+    clips:
+    - {fileID: 8300000, guid: 52b1531f58b85ea4c9cf8d6f4ca1bceb, type: 3}
+    volume: 1
+  - id: SFX_Goblin_Attack
+    clips:
+    - {fileID: 8300000, guid: f9dffd77627c7d641ba504bdf1a036d1, type: 3}
+    - {fileID: 8300000, guid: b9a180e3363f6114fb2deb932970e49b, type: 3}
+    volume: 1
+  - id: SFX_Goblin_Death
+    clips:
+    - {fileID: 8300000, guid: c0f87c4d59ae1ad4eb2caeca7775adfb, type: 3}
+    volume: 1
+  - id: SFX_Goblin_Hurt
+    clips:
+    - {fileID: 8300000, guid: de47c2f940559f94280687f4fe1a8e86, type: 3}
+    - {fileID: 8300000, guid: 123741ca726f46d44b5ca22f541be0db, type: 3}
+    volume: 1
+  - id: SFX_Ice_Cast
+    clips:
+    - {fileID: 8300000, guid: da424ff8097a33b4b8db1b87cb411e76, type: 3}
+    volume: 1
+  - id: SFX_Ice_Impact
+    clips:
+    - {fileID: 8300000, guid: c91eaa268b38bc441abb4b12837f25ae, type: 3}
+    volume: 1
+  - id: SFX_Ice_Projectile_Loop
+    clips:
+    - {fileID: 8300000, guid: 02851c76c2e78e147800b62406786807, type: 3}
+    volume: 1
+  - id: SFX_Knight_ArmorHit
+    clips:
+    - {fileID: 8300000, guid: e38cfd4780af4f94d9a38c115c176506, type: 3}
+    - {fileID: 8300000, guid: 81c79590eb0118a4485f513b4a51d65c, type: 3}
+    volume: 1
+  - id: SFX_Knight_Attack
+    clips:
+    - {fileID: 8300000, guid: 40d22a122d9177946a7e7da76f33ae28, type: 3}
+    - {fileID: 8300000, guid: 3fe3d61381168a5459962a1049aaac8e, type: 3}
+    volume: 1
+  - id: SFX_Knight_Death
+    clips:
+    - {fileID: 8300000, guid: d047d091095f24f4c9ee9189abc66efa, type: 3}
+    volume: 1
+  - id: SFX_Knight_Step
+    clips:
+    - {fileID: 8300000, guid: ab6909e342d943142b3fb99226212cbc, type: 3}
+    - {fileID: 8300000, guid: f7f4d3b60c985b64eb48a00b115cf97b, type: 3}
+    - {fileID: 8300000, guid: bdc37bc63c7c790449477f4077293caa, type: 3}
+    volume: 1
+  - id: SFX_Lightning_Cast
+    clips:
+    - {fileID: 8300000, guid: 9a21100f5c04cb648acd0652b37c1da8, type: 3}
+    volume: 1
+  - id: SFX_Lightning_Impact
+    clips:
+    - {fileID: 8300000, guid: b67f579946ddd2d47b4a1740626ddcfd, type: 3}
+    volume: 1
+  - id: SFX_Lightning_Projectile_Loop
+    clips:
+    - {fileID: 8300000, guid: 54e8963b694b55045873710b3ab72caf, type: 3}
+    volume: 1
+  - id: SFX_Lock_Turn
+    clips:
+    - {fileID: 8300000, guid: 48576eb529efcfc4ab7afca8803d3741, type: 3}
+    volume: 1
+  - id: SFX_Menu_Open
+    clips:
+    - {fileID: 8300000, guid: 8ad72e88c8dee934686ea4c7a95d3244, type: 3}
+    volume: 1
+  - id: SFX_Nova_Explosion
+    clips:
+    - {fileID: 8300000, guid: d63fc81dc11ffa14f96fde607ccf2260, type: 3}
+    volume: 1
+  - id: SFX_Orb_Cast
+    clips:
+    - {fileID: 8300000, guid: 1225a9350a4d46e4a95e8ce33ca6d469, type: 3}
+    volume: 1
+  - id: SFX_Player_BigHit
+    clips:
+    - {fileID: 8300000, guid: 4e540f5f847022149a9cac5f08cc5032, type: 3}
+    volume: 1
+  - id: SFX_Player_Death
+    clips:
+    - {fileID: 8300000, guid: fbd7a1c18782fef49b32be78f125f53f, type: 3}
+    volume: 1
+  - id: SFX_Player_GetUp
+    clips:
+    - {fileID: 8300000, guid: 41027122144e6224f803f6724898c2b9, type: 3}
+    volume: 1
+  - id: SFX_Player_Hurt
+    clips:
+    - {fileID: 8300000, guid: 51b5f3b6adbb4d44a9c1c2e7d9e3ca7c, type: 3}
+    - {fileID: 8300000, guid: a118fb3ee4338f949af791bc4b43b65e, type: 3}
+    - {fileID: 8300000, guid: 0e800c5f9b15f714981e1f9ef4656c5a, type: 3}
+    volume: 1
+  - id: SFX_Q_ChainReaction
+    clips:
+    - {fileID: 8300000, guid: 1d77224442fb7e34a8cebb9e98f0e490, type: 3}
+    volume: 1
+  - id: SFX_Q_Charged
+    clips:
+    - {fileID: 8300000, guid: d7cb93f30ba96e744ababbf2fb3b1560, type: 3}
+    volume: 1
+  - id: SFX_Q_FusionStrike
+    clips:
+    - {fileID: 8300000, guid: 53f8da2d9d102174c92532cfa68d133f, type: 3}
+    volume: 1
+  - id: SFX_Reaction_ChargedFreeze
+    clips:
+    - {fileID: 8300000, guid: dfa1e44301fe2ae4a8cb9af3dee4f807, type: 3}
+    volume: 1
+  - id: SFX_Reaction_Overload
+    clips:
+    - {fileID: 8300000, guid: b2ad743c86ec037469e1c9c6756b16ce, type: 3}
+    volume: 1
+  - id: SFX_Reaction_Shatter
+    clips:
+    - {fileID: 8300000, guid: ab8a18fe2f5bf60448fcf87f0cf108d6, type: 3}
+    volume: 1
+  - id: SFX_Reward_Appear
+    clips:
+    - {fileID: 8300000, guid: 65954912e51aa91458862c4fb60e3650, type: 3}
+    volume: 1
+  - id: SFX_Reward_Pick
+    clips:
+    - {fileID: 8300000, guid: af3e97b87ab846f499049a2bd901de1b, type: 3}
+    volume: 1
+  - id: SFX_RunStart_Light
+    clips:
+    - {fileID: 8300000, guid: f7674d009dec98345a4be27c360ce8b4, type: 3}
+    volume: 1
+  - id: SFX_Scribe_Appear
+    clips:
+    - {fileID: 8300000, guid: 8f003d09b82921e4eb10d5f223f5b503, type: 3}
+    volume: 1
+  - id: SFX_Scribe_PageTurn
+    clips:
+    - {fileID: 8300000, guid: 3d1a4ebbdd7f52847a5f5cc316969b58, type: 3}
+    - {fileID: 8300000, guid: 0734b1e157041df4eb9eedf6da32dda1, type: 3}
+    volume: 1
+  - id: SFX_Scribe_Quill_Loop
+    clips:
+    - {fileID: 8300000, guid: e6ff072d882cb22428b2db19a140c7ff, type: 3}
+    volume: 1
+  - id: SFX_Scribe_TextBlip
+    clips:
+    - {fileID: 8300000, guid: 5483ef0e2bdc9cb4b92203c13340f252, type: 3}
+    volume: 1
+  - id: SFX_Skill_Ready
+    clips:
+    - {fileID: 8300000, guid: 48f8af8011e96d047a351eb117ae2779, type: 3}
+    volume: 1
+  - id: SFX_SoulInk_Gain
+    clips:
+    - {fileID: 8300000, guid: 2327badb57081f14eb716549c03e4860, type: 3}
+    volume: 1
+  - id: SFX_Torch_Loop
+    clips:
+    - {fileID: 8300000, guid: 66d805493f1843e4cb2755738cdb75a7, type: 3}
+    volume: 1
+  - id: SFX_Tutorial_TaskDone
+    clips:
+    - {fileID: 8300000, guid: a7762720638a3d249b2ff43ec7f49603, type: 3}
+    volume: 1
+  - id: SFX_UI_Back
+    clips:
+    - {fileID: 8300000, guid: d392bf782af56ea45bd24d637feeee6c, type: 3}
+    volume: 1
+  - id: SFX_UI_Click
+    clips:
+    - {fileID: 8300000, guid: 757f62d18dbca8142872a7bcf33eac4d, type: 3}
+    volume: 1
+  - id: SFX_UI_Hover
+    clips:
+    - {fileID: 8300000, guid: 2dccf6b08dabc134bad1ee296b3f26be, type: 3}
+    volume: 1
+  - id: SFX_Upgrade_Buy
+    clips:
+    - {fileID: 8300000, guid: 128eb9f1776d5754aad6b8b1c147d40b, type: 3}
+    volume: 1
+  - id: SFX_Upgrade_Denied
+    clips:
+    - {fileID: 8300000, guid: 2fde461bd2f29bc428d62c84d75b1c0f, type: 3}
+    volume: 1
+  - id: SFX_Water_Drip
+    clips:
+    - {fileID: 8300000, guid: 031245bb5676fb74c804a1249ccbd3e1, type: 3}
+    - {fileID: 8300000, guid: 3f847573e4cb06b459199c6cb248d6e5, type: 3}
+    - {fileID: 8300000, guid: 7ec4304f158c8f34f8970bf7b190773f, type: 3}
+    volume: 1
+  - id: SFX_Wave_Clear
+    clips:
+    - {fileID: 8300000, guid: fe8fb2bd316996f4f91f38b2834141c8, type: 3}
+    volume: 1
+  - id: SFX_Wave_Start
+    clips:
+    - {fileID: 8300000, guid: 88797ac0dfe847546998b11dc89e9306, type: 3}
+    volume: 1

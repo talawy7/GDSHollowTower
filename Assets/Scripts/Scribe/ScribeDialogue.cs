@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 5 Dec: Claude added sound calls (see Scripts/Audio).
 // 29 Nov: Claude added conversations: a list of answers that changes as you talk.
 //
 // Dialogue box for the Scribe (GDD 5.x): her picture, her name and mood, her line
@@ -413,6 +414,7 @@ namespace HollowTower.Scribe
             fullLine = text ?? "";
             typed = 0f;
             lineText.text = "";
+            HollowTower.Audio.Sound.Play("SFX_Scribe_PageTurn", 0.6f, 0.05f, 0.2f);
         }
 
         private void Update()
@@ -425,6 +427,7 @@ namespace HollowTower.Scribe
                             || UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.fKey.wasPressedThisFrame;
                 if (skip && Time.unscaledTime - openTime > 0.15f) typed = fullLine.Length;
                 lineText.text = fullLine.Substring(0, Mathf.Min(fullLine.Length, Mathf.FloorToInt(typed)));
+                HollowTower.Audio.Sound.Play("SFX_Scribe_TextBlip", 0.25f, 0.1f, 0.07f);
             }
             if (GameInput.Pause.WasPressedThisFrame())
             {
