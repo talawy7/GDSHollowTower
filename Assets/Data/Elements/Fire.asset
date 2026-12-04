@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HollowTower.Data.ElementData
   type: 0
   displayName: Fire
-  color: {r: 1, g: 0.45, b: 0.08, a: 1}
+  color: {r: 1, g: 0.3, b: 0.05, a: 1}
   icon: {fileID: 21300000, guid: ff07cd205fec18046aaeba4b70e085ff, type: 3}
   normalAttackIcon: {fileID: 21300000, guid: 2b58c0d091d430943bab98dac4e04d4a, type: 3}
   projectileIcon: {fileID: 21300000, guid: 361ee859545f39e4597507d960e71c29, type: 3}

@@ -1,6 +1,5 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
-// 5 Dec: Claude added sound calls (see Scripts/Audio).
 //
 // The Scribe in the Cell. Creates itself at the "ScribeSpot" object of the scene.
 //   - If ScribeSpot has no model under it, Resources/ScribeModel is used (29 Nov: Maya model),
@@ -11,7 +10,8 @@
 //   - 1 Dec: the first time you wake in the Cell she talks to you on her own (intro + lessons offer).
 //   - 4 Dec: she walks around her room and the hall (walkAreas), pausing now and then. She stops and
 //     turns to you when you come close. Uses the scene's NavMesh, or builds one around her walk areas.
-//     Her model has no walk animation yet, so she sways a little while walking.
+//     5 Dec: her model is rigged now (Make Scribe (Animated)); the Animator's "Speed" plays the player's
+//     walk/idle. The little sway is only used if her model has no Animator.
 //     She walks through the middle of the room/hall (not along the walls) and sometimes stops to look at
 //     the window or the bookshelves (objects named Window, Shelf, Cupboard or Book in her walk areas).
 
@@ -43,6 +43,7 @@ namespace HollowTower.Scribe
         private Transform visual;
         private float nextMoveTime;
         private float walkPhase;
+        private Animator anim;
         private Vector3 visualPos;
         private readonly System.Collections.Generic.List<(Vector3 stand, Vector3 look)> spots = new System.Collections.Generic.List<(Vector3, Vector3)>();
         private Vector3? finalTarget;
@@ -75,7 +76,6 @@ namespace HollowTower.Scribe
                 if (t.name.StartsWith("ScribeSpot")) { spot = t; break; }
             if (spot == null) return;
             spot.gameObject.AddComponent<ScribeNPC>();
-            HollowTower.Audio.Sound.Play("SFX_Scribe_Appear", 0.7f);
         }
 
         private void Start()
@@ -109,6 +109,8 @@ namespace HollowTower.Scribe
             BuildPrompt();
             visual = transform.childCount > 0 ? transform.GetChild(0) : null;
             if (visual != null) { visualPos = visual.localPosition; visualRot = visual.localRotation; }
+            anim = GetComponentInChildren<Animator>();
+            if (anim != null && anim.runtimeAnimatorController == null) anim = null;
             SetUpWalking();
         }
 
@@ -277,8 +279,10 @@ namespace HollowTower.Scribe
             }
             if (hold && nextMoveTime >= 0f) nextMoveTime = Mathf.Max(nextMoveTime, Time.time + 1.5f); // linger after a chat
 
-            // No walk animation yet: a small bob and sway so she doesn't glide.
-            if (visual != null)
+            if (anim != null)
+                anim.SetFloat("Speed", moving ? agent.velocity.magnitude : 0f, 0.15f, Time.deltaTime);
+            // No Animator: a small bob and sway so she doesn't glide.
+            else if (visual != null)
             {
                 walkPhase = moving ? walkPhase + Time.deltaTime * walkSpeed * 5.5f : Mathf.MoveTowards(walkPhase, Mathf.Round(walkPhase / Mathf.PI) * Mathf.PI, Time.deltaTime * 4f);
                 visual.localPosition = visualPos + new Vector3(0f, Mathf.Abs(Mathf.Sin(walkPhase)) * 0.04f, 0f);

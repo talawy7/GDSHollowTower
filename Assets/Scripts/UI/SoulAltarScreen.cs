@@ -1,7 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // 1 Dec: art version (UITheme.altarFrame): tabs, title, Soul Ink, details and the Upgrade button sit on the drawn plates.
 // Team changes: (none yet)
-// 5 Dec: Claude added sound calls (see Scripts/Audio).
 //
 // Soul Altar: spend Soul Ink on permanent upgrades (replaces the GDD's workbench).
 // Opens with Tab (the "Workbench" key) in the Cell, or with F at the altar statue (SoulAltarShrine, 4 Dec);
@@ -97,7 +96,6 @@ namespace HollowTower.UI
 
         private void Open()
         {
-            HollowTower.Audio.Sound.Play("SFX_Menu_Open");
             canvas = UIFactory.CreateCanvas("SoulAltarCanvas", 55);
             DontDestroyOnLoad(canvas.gameObject); // removed on scene change
             IsOpen = true;
@@ -202,10 +200,15 @@ namespace HollowTower.UI
             bool isSel = u == selected;
             bool maxed = PermanentUpgrades.IsMaxed(u);
 
-            var card = UIFactory.Image(grid, "Node_" + u.id, isSel ? new Color(0.9f, 0.74f, 0.7f) : Color.white, Theme.altarCard);
+            // 5 Dec: every card has the same colour; only hovering changes it (the chosen one shows on the right).
+            var card = UIFactory.Image(grid, "Node_" + u.id, Color.white, Theme.altarCard);
             var b = card.gameObject.AddComponent<Button>();
             b.targetGraphic = card;
-            var cols = b.colors; cols.highlightedColor = new Color(0.95f, 0.88f, 0.85f); b.colors = cols;
+            b.navigation = new Navigation { mode = Navigation.Mode.None };
+            var cols = b.colors;
+            cols.highlightedColor = new Color(0.95f, 0.88f, 0.85f);
+            cols.selectedColor = Color.white; // clicking must not leave a "hover" colour behind
+            b.colors = cols;
             b.onClick.AddListener(() => { selected = u; ShowTab(tab); });
             var ct = card.rectTransform;
 
@@ -416,6 +419,7 @@ namespace HollowTower.UI
             b.targetGraphic = card;
             var cols = b.colors;
             cols.highlightedColor = new Color(1.3f, 1.2f, 1.3f);
+            cols.selectedColor = cols.normalColor;
             b.colors = cols;
             b.onClick.AddListener(() => { selected = u; ShowTab(tab); });
 
@@ -505,8 +509,7 @@ namespace HollowTower.UI
 
         private void Buy(UpgradeData u)
         {
-            if (!PermanentUpgrades.Buy(u)) { HollowTower.Audio.Sound.Play("SFX_Upgrade_Denied"); return; }
-            HollowTower.Audio.Sound.Play("SFX_Upgrade_Buy");
+            if (!PermanentUpgrades.Buy(u)) return;
             if (RunManager.Exists) RunManager.Instance.ApplyPermanentUpgradesNow();
             ShowTab(tab);
             HollowTower.Spells.SpellVisuals.Burst(PlayerCenter(), CategoryColor(u.category), 1.8f);
@@ -596,7 +599,9 @@ namespace HollowTower.UI
             c.highlightedColor = new Color(1f, 0.85f, 0.95f);
             c.pressedColor = new Color(0.8f, 0.72f, 0.8f);
             c.disabledColor = new Color(0.6f, 0.55f, 0.6f, 0.7f);
+            c.selectedColor = c.normalColor; // 5 Dec: no leftover hover colour after a click
             b.colors = c;
+            b.navigation = new Navigation { mode = Navigation.Mode.None };
             b.onClick.AddListener(() => onClick());
             var t = UIFactory.Label(img.transform, label, fontSize, TextLight);
             UIFactory.Stretch(t.rectTransform, 4f);

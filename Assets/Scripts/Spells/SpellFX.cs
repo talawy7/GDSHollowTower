@@ -213,7 +213,7 @@ namespace HollowTower.Spells
             vol.sharedProfile = profile;
         }
 
-        private static Material Additive()
+        internal static Material Additive()
         {
             if (additive != null) return additive;
             var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");

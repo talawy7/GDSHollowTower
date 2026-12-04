@@ -1,7 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
-// 5 Dec: Claude added sound calls (see Scripts/Audio).
 // Week 4: Claude added particle visuals (cast flash, flying effect, hit effect).
+// 5 Dec: SpellFeel adds element trails/glow, cast kick, impact debris and hit-stop; the Orb is bigger.
 //
 // A moving spell ball. Used by every attack (GDD 5.3):
 //   Normal / Projectile: stops at the first enemy
@@ -36,23 +36,29 @@ namespace HollowTower.Spells
             proj.payload = p;
             proj.direction = Flat(dir);
             proj.speed = p.attack.speed;
-            proj.radius = p.attack.radius;
+            bool orb = p.delivery == DeliveryType.Orb;
+            bool mine = p.casterTeam == Team.Player;
+            proj.radius = p.attack.radius * (orb ? SpellFeel.OrbHitSize : 1f);
             proj.distanceLeft = p.attack.maxDistance;
             proj.pierces = p.attack.piercesEnemies;
             proj.explosionRadius = p.attack.explosionRadius;
 
             go.transform.rotation = Quaternion.LookRotation(proj.direction);
-            if (p.attack.vfx != null) proj.visual = SpellVfx.Attach(go.transform, p.attack.vfx, p.attack.vfxScale);
-            else SpellVisuals.AttachBall(go.transform, p.Color, p.attack.radius * 2f);
+            float size = orb ? SpellFeel.OrbSize : 1f;
+            bool iceNormal = mine && !p.delivery.HasValue && p.fusionElement == null && SpellFeel.KindOf(p.element) == SpellFeel.Kind.Ice;
+            if (iceNormal) IceShardVisual.Attach(go.transform, p.Color, 1.2f); // 5 Dec: custom ice crystal
+            else if (p.attack.vfx != null) proj.visual = SpellVfx.Attach(go.transform, p.attack.vfx, p.attack.vfxScale * size, p.Color);
+            else SpellVisuals.AttachBall(go.transform, p.Color, p.attack.radius * 2f * size);
+            SpellFeel.AddAura(go, p.element, orb, mine);
             // Fusion Strike: the second element's effect flies inside the first one.
             if (p.fusionElement != null)
             {
                 var second = p.fusionElement.GetDelivery(DeliveryType.Orb);
-                if (second != null && second.vfx != null) proj.extraVisual = SpellVfx.Attach(go.transform, second.vfx, p.attack.vfxScale * 0.75f);
+                if (second != null && second.vfx != null) proj.extraVisual = SpellVfx.Attach(go.transform, second.vfx, p.attack.vfxScale * 0.75f, p.fusionElement.color);
                 else SpellVisuals.AttachBall(go.transform, p.fusionElement.color, p.attack.radius * 1.6f);
             }
-            SpellVfx.Spawn(p.attack.castVfx, origin, go.transform.rotation, p.attack.vfxScale);
-            HollowTower.Audio.GameAudio.SpellFlying(p, go.transform);
+            SpellVfx.Spawn(p.attack.castVfx, origin, go.transform.rotation, p.attack.vfxScale * (orb ? 1.4f : 1f), p.Color);
+            if (mine) SpellFeel.Cast(origin, proj.direction, p.element, p.delivery.HasValue, orb);
             return proj;
         }
 
@@ -78,12 +84,16 @@ namespace HollowTower.Spells
 
                     if (pierces)
                     {
-                        if (alreadyHit.Add(h)) SpellHit.Hit(payload, h);
+                        if (alreadyHit.Add(h))
+                        {
+                            SpellHit.Hit(payload, h);
+                            SpellFeel.Impact(point, payload.element, false, payload.casterTeam == Team.Player);
+                        }
                         continue;
                     }
 
                     SpellHit.Hit(payload, h);
-                    Impact(point);
+                    Impact(point, true);
                     return;
                 }
 
@@ -105,21 +115,21 @@ namespace HollowTower.Spells
         private void Explode(Vector3 point)
         {
             SpellHit.Explode(payload, point, explosionRadius);
-            HollowTower.Audio.GameAudio.SpellImpact(payload, true);
+            SpellFeel.Impact(point, payload.element, true, payload.casterTeam == Team.Player);
             SpellFX.Hit(point, payload.Color, true);
             if (payload.fusionElement != null) { SpellFX.Hit(point, payload.fusionElement.color, true); SpellFX.Shake(SpellFX.FusionShake); }
             if (payload.attack.hitVfx != null)
-                SpellVfx.Spawn(payload.attack.hitVfx, point, Quaternion.LookRotation(-direction), payload.attack.vfxScale * 1.5f);
+                SpellVfx.Spawn(payload.attack.hitVfx, point, Quaternion.LookRotation(-direction), payload.attack.vfxScale * 1.5f, payload.Color);
             else SpellVisuals.Burst(point, payload.Color, explosionRadius * 0.8f);
             End();
         }
 
-        private void Impact(Vector3 point)
+        private void Impact(Vector3 point, bool hitEnemy = false)
         {
-            HollowTower.Audio.GameAudio.SpellImpact(payload, false);
             if (payload.casterTeam == HollowTower.Core.Team.Player) SpellFX.Hit(point, payload.Color, false);
+            SpellFeel.Impact(point, payload.element, payload.delivery.HasValue || payload.fusionElement != null, payload.casterTeam == HollowTower.Core.Team.Player, hitEnemy && (payload.delivery.HasValue || payload.fusionElement != null));
             if (payload.attack.hitVfx != null)
-                SpellVfx.Spawn(payload.attack.hitVfx, point, Quaternion.LookRotation(-direction), payload.attack.vfxScale);
+                SpellVfx.Spawn(payload.attack.hitVfx, point, Quaternion.LookRotation(-direction), payload.attack.vfxScale, payload.Color);
             else SpellVisuals.Burst(point, payload.Color, Mathf.Max(0.5f, radius * 3f));
             End();
         }
