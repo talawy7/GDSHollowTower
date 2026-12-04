@@ -7,6 +7,8 @@
 //   - windup (raise arm, lean back), strike (swing + lunge), flinch when hit
 //   - fall over and sink when dead
 //   - color tint: red flash on hit, blue when frozen
+// 4 Dec: if the model is missing (e.g. the Synty pack is not in the project), a simple stand-in body is
+// built so the enemy is still visible.
 // If you later add an Animator Controller (e.g. Mixamo clips), this script
 // stops posing bones and sends parameters instead:
 //   float "Speed", triggers "Attack", "Hit", "Die".
@@ -34,6 +36,7 @@ namespace HollowTower.Enemies
         private bool useAnimator;
         private Renderer[] renderers;
         private MaterialPropertyBlock block;
+        private Color[] baseColors;
 
         // Humanoid bones and their rest rotation (procedural mode).
         private Transform lUpperArm, rUpperArm, lUpperLeg, rUpperLeg, spine;
@@ -58,7 +61,18 @@ namespace HollowTower.Enemies
             modelRestPos = model.localPosition;
             modelRestRot = model.localRotation;
             renderers = model.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0)
+            {
+                BuildStandIn();
+                renderers = model.GetComponentsInChildren<Renderer>();
+            }
             block = new MaterialPropertyBlock();
+            baseColors = new Color[renderers.Length];
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var m = renderers[i].sharedMaterial;
+                baseColors[i] = m != null && m.HasProperty(BaseColorId) ? m.GetColor(BaseColorId) : Color.white;
+            }
 
             animator = model.GetComponentInChildren<Animator>();
             if (animator != null)
@@ -80,6 +94,39 @@ namespace HollowTower.Enemies
             Store(lUpperArm, ref lArmRest); Store(rUpperArm, ref rArmRest);
             Store(lUpperLeg, ref lLegRest); Store(rUpperLeg, ref rLegRest);
             Store(spine, ref spineRest);
+        }
+
+        /// <summary>Missing model: a hooded body with glowing eyes, coloured by enemy type.</summary>
+        private void BuildStandIn()
+        {
+            string n = name.ToLowerInvariant();
+            bool ghost = n.Contains("ghost"), goblin = n.Contains("goblin");
+            Color body = ghost ? new Color(0.65f, 0.85f, 1f) : goblin ? new Color(0.3f, 0.5f, 0.2f) : new Color(0.45f, 0.45f, 0.5f);
+            Color eyes = ghost ? new Color(0.6f, 1f, 1f) : new Color(1f, 0.25f, 0.1f);
+            float size = goblin ? 0.75f : 1f;
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            var bodyMat = new Material(shader) { color = body };
+            bodyMat.SetColor(BaseColorId, body);
+            var eyeMat = new Material(shader);
+            eyeMat.SetColor(BaseColorId, eyes);
+            eyeMat.EnableKeyword("_EMISSION");
+            eyeMat.SetColor("_EmissionColor", eyes * 3f);
+            Part(PrimitiveType.Capsule, new Vector3(0, 0.9f, 0) * size, new Vector3(0.7f, 0.9f, 0.6f) * size, bodyMat);
+            Part(PrimitiveType.Sphere, new Vector3(0, 1.85f, 0) * size, new Vector3(0.5f, 0.5f, 0.5f) * size, bodyMat);
+            Part(PrimitiveType.Sphere, new Vector3(-0.1f, 1.9f, 0.22f) * size, Vector3.one * 0.09f * size, eyeMat);
+            Part(PrimitiveType.Sphere, new Vector3(0.1f, 1.9f, 0.22f) * size, Vector3.one * 0.09f * size, eyeMat);
+            if (!ghost) Part(PrimitiveType.Cube, new Vector3(0.45f, 1.0f, 0.35f) * size, new Vector3(0.08f, 0.08f, 0.9f) * size, bodyMat); // weapon
+        }
+
+        private void Part(PrimitiveType type, Vector3 pos, Vector3 scale, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            Destroy(go.GetComponent<Collider>());
+            go.name = "StandIn";
+            go.transform.SetParent(model, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = scale;
+            go.GetComponent<Renderer>().sharedMaterial = mat;
         }
 
         private static void Store(Transform t, ref Quaternion rest) { if (t != null) rest = t.localRotation; }
@@ -200,11 +247,12 @@ namespace HollowTower.Enemies
             Color c = Color.white;
             if (frozen) c = FrozenTint;
             if (hitT < 1f) c = Color.Lerp(HitTint, c, hitT);
-            foreach (var r in renderers)
+            for (int i = 0; i < renderers.Length; i++)
             {
+                var r = renderers[i];
                 if (r == null) continue;
                 r.GetPropertyBlock(block);
-                block.SetColor(BaseColorId, c);
+                block.SetColor(BaseColorId, c * baseColors[i]);
                 r.SetPropertyBlock(block);
             }
         }

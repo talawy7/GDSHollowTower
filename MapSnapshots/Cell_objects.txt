@@ -1,41 +1,57 @@
 scene Cell
-picture 2048x2048, world centre x=-9,00 z=-80,73, half size 91,08 m (left edge x=-100,08, top edge z=10,35)
-geometry bounds min (-65.66, -1.00, -169.81) max (47.66, 10.75, 8.35)
-CellLevel | pos -11,80 0,00 -39,52 | rotY 0
-Platform_03 | pos -0,20 0,55 -99,00 | rotY 227
-Platform_10 (4) | pos -2,53 0,55 -128,52 | rotY 227
-Platform_03 (7) | pos -18,67 0,55 -106,66 | rotY 44
-Main Camera | pos 0,00 1,00 -10,00 | rotY 0
-TestHUD | pos 0,00 0,00 0,00 | rotY 0
-Platform_10 (7) | pos -17,52 0,55 -93,97 | rotY 44
+picture 2048x2048, world centre x=-9,00 z=-77,55, half size 87,90 m (left edge x=-96,91, top edge z=10,35)
+geometry bounds min (-65.66, -1.00, -163.46) max (47.66, 11.01, 8.35)
+Shelf_Preset_01 (1) | pos -40,86 3,02 -91,42 | rotY 274
+Cupboard_Preset_02 | pos -36,49 0,55 -68,43 | rotY 90
+Table_Preset_04 | pos -42,11 0,54 -86,32 | rotY 1
+Bucket_01 | pos 1,37 0,55 -72,04 | rotY 180
+stairs | pos -9,65 0,55 -129,68 | rotY 270
+Lamp_01 | pos 2,95 1,43 -70,97 | rotY 180
 cllounm | pos -0,09 0,55 -132,13 | rotY 0
 right1 | pos -18,38 0,55 -109,41 | rotY 44
-Platform_03 (5) | pos -18,49 0,55 -115,11 | rotY 44
-Walls | pos -55,42 0,55 -46,33 | rotY 0
-Directional Light | pos 0,00 3,00 0,00 | rotY 325
-Platform_03 (1) | pos -0,45 0,55 -107,46 | rotY 227
-stairs | pos -9,65 0,55 -129,68 | rotY 270
-Platform_10 (8) | pos -17,36 0,55 -102,40 | rotY 44
-Platform_10 (1) | pos -1,31 0,55 -94,73 | rotY 230
-Level (design here) | pos 0,00 0,00 -0,65 | rotY 0
+Bench_01 | pos -42,27 0,54 -70,78 | rotY 23
+Chair_01 | pos -41,01 0,53 -86,40 | rotY 206
+Chair_Wooden_01 | pos -38,64 0,55 -90,70 | rotY 335
+Treasure_Chest_Base_02 | pos -20,97 0,55 -56,42 | rotY 0
 FloorBase | pos 50,32 0,00 -121,60 | rotY 0
-Platform_03 (4) | pos -18,30 0,55 -123,56 | rotY 44
+Drawer_Preset_02 | pos -42,18 0,73 -88,92 | rotY 342
+Shelf_Preset_04 | pos -38,78 2,39 -91,45 | rotY 270
+AngelShrineHi | pos -9,04 0,55 -48,36 | rotY 1
+Player | pos -33,00 1,60 -74,00 | rotY 270
+Level (design here) | pos 0,00 0,00 -0,65 | rotY 0
+Barrel_02 | pos 3,77 0,55 -70,68 | rotY 200
+Shelf_01 | pos -19,54 3,74 -69,92 | rotY 180
 RunStart_Exit | pos -9,80 0,55 -24,00 | rotY 0
-Platform_03 (2) | pos -0,72 0,55 -115,91 | rotY 227
-AngelShrineHi | pos -9,45 0,55 -48,17 | rotY 1
-Platform_10 (9) | pos -16,96 0,55 -127,77 | rotY 47
-CarvedPanel | pos -9,42 0,59 -95,47 | rotY 0
-Player | pos -37,00 1,60 -76,00 | rotY 270
-Platform_10 (5) | pos -16,99 0,55 -119,31 | rotY 44
-Platform_10 (6) | pos -17,18 0,55 -110,86 | rotY 44
-Walls (1) | pos 36,53 0,55 -102,53 | rotY 180
+CellLevel | pos -11,80 0,00 -39,52 | rotY 0
+Bench_01 (1) | pos -21,33 0,54 -89,14 | rotY 231
+Rostrum_Preset_01 | pos -9,32 3,80 -149,68 | rotY 270
+Ladder_01 | pos -41,42 0,38 -68,95 | rotY 0
+Barrel_01 | pos 1,50 0,57 -71,39 | rotY 180
 Camera Zones | pos 0,00 0,00 0,00 | rotY 0
-Platform_10 | pos -1,73 0,55 -103,18 | rotY 227
-Platform_03 (3) | pos -1,00 0,55 -124,34 | rotY 227
-Platform_10 (2) | pos -1,98 0,55 -111,63 | rotY 227
-CarvedPanel (1) | pos -9,42 0,59 -75,65 | rotY 0
-ScribeSpot (Scribe goes here, week 5) | pos -45,00 0,55 -76,00 | rotY 90
-CarvedPanel (2) | pos -9,42 3,77 -131,26 | rotY 0
+Walls (1) | pos 36,53 0,55 -102,53 | rotY 180
+Drawer_01 | pos -36,51 0,55 -91,15 | rotY 273
+Main Camera | pos 0,00 1,00 -10,00 | rotY 0
+Drawer_Preset_01 | pos -31,14 0,55 -68,63 | rotY 90
+ScribeSpot (Scribe goes here, week 5) | pos -40,00 0,55 -74,00 | rotY 90
+Cupboard_Big_Preset_03 | pos -20,00 0,60 -72,81 | rotY 180
+Drawer_Preset_02 (1) | pos -20,04 0,55 -69,79 | rotY 152
+TestHUD | pos 0,00 0,00 0,00 | rotY 0
+Chair_Wooden_01 (1) | pos -30,90 0,55 -90,85 | rotY 0
+Shelf_Preset_03 | pos -32,88 3,85 -68,08 | rotY 86
+Cupboard_Big_Preset_02 | pos -38,68 0,55 -68,51 | rotY 90
+Bucket_01 (1) | pos 2,05 0,55 -71,71 | rotY 180
+Barrel_01 (4) | pos 2,94 0,57 -70,92 | rotY 180
+Barrel_01 (2) | pos 2,23 0,57 -71,15 | rotY 180
+Directional Light | pos 0,00 3,00 0,00 | rotY 325
+Walls | pos -55,42 0,55 -46,33 | rotY 0
+Bench_Wooden_01 | pos -28,96 0,56 -68,38 | rotY 0
+Shelf_Preset_01 | pos -34,57 3,15 -67,99 | rotY 90
+Treasure_Chest_01 | pos -19,81 0,55 -57,60 | rotY 270
+Table_Preset_06 | pos -40,72 0,55 -90,56 | rotY 287
+Torch_01 | pos -43,21 3,31 -88,00 | rotY 270
 GameObject | pos -11,48 0,55 -128,51 | rotY 0
-Platform_10 (3) | pos -2,25 0,55 -120,08 | rotY 227
-Platform_03 (6) | pos -18,84 0,55 -98,22 | rotY 44
+Decore | pos -13,75 0,55 -64,89 | rotY 0
+AngelShrineHi (1) | pos -9,44 0,40 -50,78 | rotY 0
+Platform_10 (2) | pos -1,98 0,55 -111,63 | rotY 227
+Barrel_01 (1) | pos -20,90 0,57 -90,95 | rotY 0
+Barrel_01 (3) | pos 3,06 0,57 -70,28 | rotY 180

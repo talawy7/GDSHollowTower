@@ -8,10 +8,17 @@
 //   - She turns to look at you when you come close (GDD 6.5).
 //   - Press F (Interact) nearby to talk: opens ScribeDialogue.
 //   - 1 Dec: the first time you wake in the Cell she talks to you on her own (intro + lessons offer).
+//   - 4 Dec: she walks around her room and the hall (walkAreas), pausing now and then. She stops and
+//     turns to you when you come close. Uses the scene's NavMesh, or builds one around her walk areas.
+//     Her model has no walk animation yet, so she sways a little while walking.
+//     She walks through the middle of the room/hall (not along the walls) and sometimes stops to look at
+//     the window or the bookshelves (objects named Window, Shelf, Cupboard or Book in her walk areas).
 
 using HollowTower.Core;
 using HollowTower.Player;
+using Unity.AI.Navigation;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -21,6 +28,25 @@ namespace HollowTower.Scribe
     {
         public float talkDistance = 3f;
         public float lookDistance = 6f;
+
+        [Header("Walking around (4 Dec)")]
+        public bool wander = true;
+        public float walkSpeed = 1.2f;
+        [Tooltip("Seconds she stands still at each spot (min, max).")]
+        public Vector2 pauseTime = new Vector2(3f, 8f);
+        [Tooltip("Where she picks spots to walk to (x = left edge, y = bottom edge in world Z, width, depth). " +
+                 "Default: her room and the long hall of Tala's Cell (4 Dec layout).")]
+        public Rect[] walkAreas = { new Rect(-42.5f, -90.5f, 21.5f, 21.5f), new Rect(-18f, -118f, 17f, 82f) };
+
+        private NavMeshAgent agent;
+        private Transform visual;
+        private float nextMoveTime;
+        private float walkPhase;
+        private Vector3 visualPos;
+        private readonly System.Collections.Generic.List<(Vector3 stand, Vector3 look)> spots = new System.Collections.Generic.List<(Vector3, Vector3)>();
+        private Vector3? finalTarget;
+        private Vector3? lookAtWhenThere;
+        private Quaternion visualRot;
 
         private Transform player;
         private Transform body;
@@ -79,6 +105,185 @@ namespace HollowTower.Scribe
                 col.radius = 0.5f;
             }
             BuildPrompt();
+            visual = transform.childCount > 0 ? transform.GetChild(0) : null;
+            if (visual != null) { visualPos = visual.localPosition; visualRot = visual.localRotation; }
+            SetUpWalking();
+        }
+
+        // ---------- walking around ----------
+
+        private void SetUpWalking()
+        {
+            if (!wander || walkAreas == null || walkAreas.Length == 0) return;
+            if (!NavMesh.SamplePosition(transform.position, out var hit, 2f, NavMesh.AllAreas))
+            {
+                BuildWalkNavMesh();
+                if (!NavMesh.SamplePosition(transform.position, out hit, 2f, NavMesh.AllAreas))
+                {
+                    Debug.LogWarning("[Hollow Tower] The Scribe can't walk here (no floor found for a NavMesh); she stays put.");
+                    wander = false;
+                    return;
+                }
+            }
+            agent = gameObject.AddComponent<NavMeshAgent>();
+            agent.radius = 0.4f;
+            agent.height = 1.9f;
+            agent.speed = walkSpeed;
+            agent.acceleration = 3f;
+            agent.angularSpeed = 200f;
+            agent.stoppingDistance = 0.3f;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+            agent.Warp(hit.position);
+            nextMoveTime = Time.time + Random.Range(pauseTime.x, pauseTime.y);
+            FindSpots();
+        }
+
+        /// <summary>No NavMesh in the scene: build one from the floor colliders around her walk areas.</summary>
+        private void BuildWalkNavMesh()
+        {
+            var area = walkAreas[0];
+            foreach (var r in walkAreas)
+            {
+                area.xMin = Mathf.Min(area.xMin, r.xMin); area.yMin = Mathf.Min(area.yMin, r.yMin);
+                area.xMax = Mathf.Max(area.xMax, r.xMax); area.yMax = Mathf.Max(area.yMax, r.yMax);
+            }
+            var go = new GameObject("Scribe Walk NavMesh");
+            go.transform.position = new Vector3(area.center.x, transform.position.y + 2f, area.center.y);
+            var surface = go.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Volume;
+            surface.center = Vector3.zero;
+            surface.size = new Vector3(area.width + 6f, 10f, area.height + 6f);
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.layerMask = ~(1 << 2); // not the player (Ignore Raycast)
+            var own = GetComponent<Collider>();
+            if (own != null) own.enabled = false; // don't cut a hole where she stands
+            surface.BuildNavMesh();
+            if (own != null) own.enabled = true;
+        }
+
+        /// <summary>Places she likes to stop at: in front of windows and bookshelves inside her walk areas.</summary>
+        private void FindSpots()
+        {
+            spots.Clear();
+            foreach (var t in FindObjectsByType<Transform>())
+            {
+                string n = t.name;
+                if (!(n.Contains("Window") || n.Contains("Shelf") || n.Contains("Cupboard") || n.StartsWith("Book"))) continue;
+                if (t.parent != null && (t.parent.name.Contains("Window") || t.parent.name.Contains("Shelf") || t.parent.name.Contains("Cupboard"))) continue;
+                Vector3 p = t.position;
+                int area = AreaOf(p, 1.5f);
+                if (area < 0) continue;
+                Vector3 centre = AreaCentre(area, p);
+                Vector3 dir = centre - p; dir.y = 0f;
+                if (dir.sqrMagnitude < 0.01f) continue;
+                Vector3 stand = new Vector3(p.x, transform.position.y, p.z) + dir.normalized * 1.6f;
+                if (!NavMesh.SamplePosition(stand, out var hit, 1.2f, NavMesh.AllAreas)) continue;
+                spots.Add((hit.position, new Vector3(p.x, hit.position.y, p.z)));
+            }
+        }
+
+        private int AreaOf(Vector3 p, float margin)
+        {
+            for (int i = 0; i < walkAreas.Length; i++)
+            {
+                var r = walkAreas[i];
+                if (p.x > r.xMin - margin && p.x < r.xMax + margin && p.z > r.yMin - margin && p.z < r.yMax + margin) return i;
+            }
+            return -1;
+        }
+
+        /// <summary>The middle of an area; for long areas (the hall) the middle line at the given point.</summary>
+        private Vector3 AreaCentre(int i, Vector3 near)
+        {
+            var r = walkAreas[i];
+            float y = transform.position.y;
+            if (r.height > r.width * 2f) return new Vector3(r.center.x, y, Mathf.Clamp(near.z, r.yMin + 2f, r.yMax - 2f));
+            if (r.width > r.height * 2f) return new Vector3(Mathf.Clamp(near.x, r.xMin + 2f, r.xMax - 2f), y, r.center.y);
+            return new Vector3(r.center.x, y, r.center.y);
+        }
+
+        private bool GoTo(Vector3 p)
+        {
+            if (!NavMesh.SamplePosition(p, out var hit, 1.5f, NavMesh.AllAreas)) return false;
+            var path = new NavMeshPath();
+            if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) return false;
+            agent.SetPath(path);
+            return true;
+        }
+
+        private void PickNextSpot()
+        {
+            lookAtWhenThere = null;
+            for (int tries = 0; tries < 12; tries++)
+            {
+                Vector3 target;
+                Vector3? look = null;
+                if (spots.Count > 0 && Random.value < 0.5f)
+                {
+                    var s = spots[Random.Range(0, spots.Count)];
+                    target = s.stand; look = s.look;
+                }
+                else
+                {
+                    // somewhere in the middle part of an area, not by the walls
+                    var r = walkAreas[Random.Range(0, walkAreas.Length)];
+                    float mx = r.width * 0.25f, mz = r.height * 0.25f;
+                    if (r.height > r.width * 2f) mz = 2f;
+                    target = new Vector3(Random.Range(r.xMin + mx, r.xMax - mx), transform.position.y, Random.Range(r.yMin + mz, r.yMax - mz));
+                }
+                // walk through the middle: first to the centre line of the area she is going to
+                int ta = AreaOf(target, 1.5f);
+                Vector3 mid = ta >= 0 ? AreaCentre(ta, (transform.position + target) * 0.5f) : target;
+                bool viaMiddle = (mid - transform.position).sqrMagnitude > 4f && (mid - target).sqrMagnitude > 4f;
+                if (viaMiddle ? GoTo(mid) : GoTo(target))
+                {
+                    finalTarget = viaMiddle ? target : (Vector3?)null;
+                    lookAtWhenThere = look;
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Returns true while she is walking (then she faces where she goes).</summary>
+        private bool UpdateWalking(bool playerClose)
+        {
+            if (agent == null || !agent.isOnNavMesh) return false;
+            bool hold = playerClose || GameInput.MenuOpen;
+            agent.isStopped = hold;
+            agent.updateRotation = !hold;
+            bool moving = !hold && agent.velocity.sqrMagnitude > 0.04f;
+            if (!hold && !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.05f)
+            {
+                if (finalTarget.HasValue)
+                {
+                    // reached the middle point: carry on to the real spot without stopping
+                    var t = finalTarget.Value; finalTarget = null;
+                    if (GoTo(t)) return moving;
+                }
+                if (nextMoveTime < 0f)
+                {
+                    bool looking = lookAtWhenThere.HasValue;
+                    nextMoveTime = Time.time + Random.Range(pauseTime.x, pauseTime.y) * (looking ? 1.6f : 1f);
+                    if (looking)
+                    {
+                        Vector3 d = lookAtWhenThere.Value - transform.position; d.y = 0f;
+                        if (d.sqrMagnitude > 0.01f) restRotation = Quaternion.LookRotation(d);
+                        lookAtWhenThere = null;
+                    }
+                }
+                else if (Time.time >= nextMoveTime) { nextMoveTime = -1f; PickNextSpot(); }
+            }
+            if (hold && nextMoveTime >= 0f) nextMoveTime = Mathf.Max(nextMoveTime, Time.time + 1.5f); // linger after a chat
+
+            // No walk animation yet: a small bob and sway so she doesn't glide.
+            if (visual != null)
+            {
+                walkPhase = moving ? walkPhase + Time.deltaTime * walkSpeed * 5.5f : Mathf.MoveTowards(walkPhase, Mathf.Round(walkPhase / Mathf.PI) * Mathf.PI, Time.deltaTime * 4f);
+                visual.localPosition = visualPos + new Vector3(0f, Mathf.Abs(Mathf.Sin(walkPhase)) * 0.04f, 0f);
+                visual.localRotation = visualRot * Quaternion.Euler(0f, 0f, Mathf.Sin(walkPhase) * 2f);
+            }
+            if (moving) restRotation = transform.rotation;
+            return moving;
         }
 
         /// <summary>Hooded figure + floating glowing book, until there's a real model.</summary>
@@ -165,9 +370,14 @@ namespace HollowTower.Scribe
             to.y = 0f;
             float dist = to.magnitude;
 
+            bool walking = UpdateWalking(dist < lookDistance * 0.6f);
+
             // She looks up from her book and turns to you when you come close.
+            if (!walking)
+            {
             Quaternion target = dist < lookDistance && to.sqrMagnitude > 0.01f ? Quaternion.LookRotation(to) : restRotation;
             body.rotation = Quaternion.Slerp(body.rotation, target, 1f - Mathf.Exp(-4f * Time.deltaTime));
+            }
             if (bookLight != null) bookLight.intensity = Mathf.Lerp(bookLight.intensity, dist < lookDistance ? 3f : 1.5f, Time.deltaTime * 3f);
 
             bool near = dist < talkDistance;

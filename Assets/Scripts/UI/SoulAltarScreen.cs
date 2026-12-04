@@ -3,7 +3,8 @@
 // Team changes: (none yet)
 //
 // Soul Altar: spend Soul Ink on permanent upgrades (replaces the GDD's workbench).
-// Opens with Tab (the "Workbench" key) in the Cell; Tab or Esc closes it.
+// Opens with Tab (the "Workbench" key) in the Cell, or with F at the altar statue (SoulAltarShrine, 4 Dec);
+// Tab or Esc closes it.
 // Tabs: Fire, Ice, Lightning (damage, effect strength), Reactions, Witch.
 // Center: the upgrades of the tab. Right: details + Upgrade button.
 // Uses the settings art (parchment, key buttons, ornate button) until the altar art exists.
@@ -85,6 +86,12 @@ namespace HollowTower.UI
             }
             if (GameInput.MenuOpen) return;
             if (GameInput.Workbench.WasPressedThisFrame() && InCell()) Open();
+        }
+
+        /// <summary>4 Dec: the altar statue in the Cell (SoulAltarShrine) opens it with F.</summary>
+        public static void OpenFromShrine()
+        {
+            if (controller != null && !IsOpen && !GameInput.MenuOpen && InCell()) controller.Open();
         }
 
         private void Open()

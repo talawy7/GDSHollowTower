@@ -221,7 +221,6 @@ Material:
     - _BackgroundSaturation: 1
     - _Blend: 0
     - _BlendMode: 0
-    - _BlendModePreserveSpecular: 0
     - _CastShadows: 1
     - _ChangeNormalUVSet: 1
     - _ChangeRGBUVSet: 0
@@ -250,7 +249,6 @@ Material:
     - _DoubleSidedGIMode: 0
     - _DoubleSidedNormalMode: 1
     - _DstBlend: 0
-    - _DstBlendAlpha: 0
     - _EdgeWearContrast: 1
     - _EdgeWearMaskChannelSelect: 1
     - _EdgeWearMaskContrast: 1
@@ -314,7 +312,6 @@ Material:
     - _SpecularAAThreshold: 0.2
     - _SpecularOcclusionMode: 1
     - _SrcBlend: 1
-    - _SrcBlendAlpha: 1
     - _StencilRef: 0
     - _StencilRefDepth: 8
     - _StencilRefDistortionVec: 4
