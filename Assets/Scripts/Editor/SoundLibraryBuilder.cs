@@ -60,6 +60,7 @@ namespace HollowTower.EditorTools
             }).ToList();
 
             if (isNew) AssetDatabase.CreateAsset(lib, LibraryPath);
+            lib.ClearCache();
             EditorUtility.SetDirty(lib);
             AssetDatabase.SaveAssets();
             Debug.Log($"[Sound] Sound library: {lib.entries.Count} sounds ({groups.Values.Sum(l => l.Count)} files).");

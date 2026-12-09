@@ -93,7 +93,7 @@ MonoBehaviour:
     volume: 1
   - id: SFX_Ghost_Hurt
     clips:
-    - {fileID: 8300000, guid: cf95273076c155145b01da2187111318, type: 3}
+    - {fileID: 8300000, guid: 3fc1ae0f7531ea448b8ab27ca4b23f16, type: 3}
     volume: 1
   - id: SFX_Ghost_Idle_Loop
     clips:
@@ -119,15 +119,15 @@ MonoBehaviour:
     volume: 1
   - id: SFX_Ice_Cast
     clips:
-    - {fileID: 8300000, guid: da424ff8097a33b4b8db1b87cb411e76, type: 3}
+    - {fileID: 8300000, guid: cdeafaf97d8a591489646b66fd732838, type: 3}
     volume: 1
   - id: SFX_Ice_Impact
     clips:
-    - {fileID: 8300000, guid: c91eaa268b38bc441abb4b12837f25ae, type: 3}
+    - {fileID: 8300000, guid: 07e7a5dcf84c6bc4580f9d4c43e47bd6, type: 3}
     volume: 1
   - id: SFX_Ice_Projectile_Loop
     clips:
-    - {fileID: 8300000, guid: 02851c76c2e78e147800b62406786807, type: 3}
+    - {fileID: 8300000, guid: 449c86192bba5724a9dfa6b13320863b, type: 3}
     volume: 1
   - id: SFX_Knight_ArmorHit
     clips:
@@ -155,7 +155,7 @@ MonoBehaviour:
     volume: 1
   - id: SFX_Lightning_Impact
     clips:
-    - {fileID: 8300000, guid: b67f579946ddd2d47b4a1740626ddcfd, type: 3}
+    - {fileID: 8300000, guid: ab9f8c7a902c3e746af10da6b8c9edf1, type: 3}
     volume: 1
   - id: SFX_Lightning_Projectile_Loop
     clips:
@@ -197,7 +197,7 @@ MonoBehaviour:
     volume: 1
   - id: SFX_Q_ChainReaction
     clips:
-    - {fileID: 8300000, guid: 1d77224442fb7e34a8cebb9e98f0e490, type: 3}
+    - {fileID: 8300000, guid: 914278feff53f584795e995837e0540b, type: 3}
     volume: 1
   - id: SFX_Q_Charged
     clips:

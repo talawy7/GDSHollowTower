@@ -29,12 +29,12 @@ SPELLS
 [x] SFX_Fire_Cast | 0.6 s | ElevenLabs | Short burst of fire igniting from a hand, quick flame whoosh, fantasy spell
 [x] SFX_Fire_Projectile_Loop | 2 s LOOP | ElevenLabs | Small fireball flying through the air, steady crackling flame roar, seamless loop
 [x] SFX_Fire_Impact | 1 s | ElevenLabs | Fireball bursting against stone, fiery explosion and crackle, short
-[x] SFX_Ice_Cast | 0.6 s | ElevenLabs | TODO: "Realistic freez..."
-[x] SFX_Ice_Projectile_Loop | 2 s LOOP | ElevenLabs | Ice shard flying, cold whistling wind with tiny crystal tinkles, steady and even, clean isolated game sound effect, seamless loop
-[x] SFX_Ice_Impact | 1 s | ElevenLabs | Ice shard shattering on impact, sharp glassy crack and short frost hiss, dry close-miked, clean game sound effect
+[x] SFX_Ice_Cast | 0.8 s | Freesound (CC0) mix | ice sword: "Sword Swing 1" by Nomagician, https://freesound.org/people/Nomagician/sounds/840716/ + "Iceball" by NearTheAtmoshphere, https://freesound.org/people/NearTheAtmoshphere/sounds/683180/ - mixed by us (replaced the ElevenLabs version 9 Dec)
+[x] SFX_Ice_Projectile_Loop | 1.05 s LOOP | Freesound (CC0) | "Ice Magic Arrow_type 01" by lotteria001, https://freesound.org/people/lotteria001/sounds/709888/ - cut and looped by us (replaced the ElevenLabs version 9 Dec)
+[x] SFX_Ice_Impact | 0.75 s | Freesound (CC0) | "ICEBrk_Break04_InMotionAudio_FREESampleSunday" by InMotionAudio, https://freesound.org/people/InMotionAudio/sounds/719973/ - trimmed (replaced the ElevenLabs version 9 Dec)
 [x] SFX_Lightning_Cast | 0.6 s | ElevenLabs | Electric spell charging and releasing, sharp crackling zap, short and punchy, dry, clean isolated game sound effect
 [x] SFX_Lightning_Projectile_Loop | 2 s LOOP | ElevenLabs | Ball of lightning flying, steady buzzing electric hum with small crackles, clean isolated game sound effect, seamless loop
-[x] SFX_Lightning_Impact | 1 s | ElevenLabs | Lightning bolt hitting a target, loud electric snap and short sizzle, punchy, dry, clean game sound effect
+[x] SFX_Lightning_Impact | 0.23 s | Freesound (CC0) | "Electric zap.wav" by michael_grinnell, https://freesound.org/people/michael_grinnell/sounds/512471/ (replaced the ElevenLabs version 9 Dec)
 [x] SFX_Orb_Cast | 1 s | ElevenLabs | Large glowing magic orb forming in the hands, deep humming swell, smooth, clean isolated game sound effect
 [x] SFX_Nova_Explosion | 1.5 s | ElevenLabs | Magic explosion, deep punchy boom with a ringing magical shimmer and light debris, clean close game sound effect
 [x] SFX_ElementSwitch | 0.3 s | ElevenLabs | Tiny soft magical click, glowing rune switching, very short, dry, clean UI game sound effect
@@ -46,7 +46,7 @@ REACTIONS AND Q SKILLS
 [x] SFX_Reaction_Overload | 2 s | ElevenLabs | Fire and electricity colliding, thunderous punchy boom with crackling sparks and a shockwave whoosh, clean game sound effect
 [x] SFX_Reaction_ChargedFreeze | 1.5 s | ElevenLabs | Electric current freezing into ice, crackling zaps over crunching frost, dry close-miked, clean game sound effect
 [x] SFX_Q_Charged | 1 s | ElevenLabs | Rising magical power-up shimmer, energy fully charged, bright and clean, game sound effect
-[x] SFX_Q_ChainReaction | 2.5 s | ElevenLabs | Powerful magic vortex sucking inward, then quick arcs of electric energy jumping between targets, epic, clean game sound effect
+[x] SFX_Q_ChainReaction | 2 s | Freesound (CC0) mix | fire chain (fire ult): "Fire.ogg" by egomassive, https://freesound.org/people/egomassive/sounds/536783/ + "metal_chain_dragloop" by funkysandwich, https://freesound.org/people/funkysandwich/sounds/871033/ - mixed by us, chain at 0.7 (replaced the ElevenLabs version 9 Dec)
 [x] SFX_Q_FusionStrike | 2 s | ElevenLabs | Fire, ice and lightning merging into one huge magic bolt, roaring powerful launch, epic, clean close game sound effect
 
 ENEMIES
@@ -60,7 +60,7 @@ ENEMIES
 [x] SFX_Knight_Step_01/02/03 | 0.5 s | ElevenLabs | Single heavy armoured footstep, metal plates clanking, dry close-miked foley, clean studio recording, game sound effect
 [x] SFX_Knight_Death | 2 s | ElevenLabs | Armoured knight collapsing, metal armour crashing to the ground, dry close-miked foley, clean game sound effect
 [x] SFX_Ghost_Attack | 1 s | ElevenLabs | Ghostly shriek lunging forward, eerie whoosh, short, clean isolated game sound effect
-[x] SFX_Ghost_Hurt | 0.7 s | ElevenLabs | Ghost wailing in pain, short eerie cry, clean isolated game sound effect
+[x] SFX_Ghost_Hurt | 0.9 s | Freesound (CC0) | "Scream.wav" by Merrick079, https://freesound.org/people/Merrick079/sounds/567892/ - trimmed (replaced the ElevenLabs version 9 Dec)
 [x] SFX_Ghost_Death | 2 s | ElevenLabs | Ghost dissolving into the air, fading whisper and soft wind, clean isolated game sound effect
 [x] SFX_Ghost_Idle_Loop | 5 s LOOP | ElevenLabs | Faint ghostly moaning, quiet and eerie, steady, clean isolated game sound effect, seamless loop
 [x] SFX_Elite_Spawn | 2.5 s | ElevenLabs | Deep ominous horn blast and a low monster growl, a powerful enemy appears, clean game sound effect

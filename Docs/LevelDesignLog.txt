@@ -1,0 +1,71 @@
+The Hollow Tower - level design log
+====================================
+
+Floor 2 - Haunted Cells (Kerem)                                   9 Dec 2026
+------------------------------------------------------------------------------
+Design: Kerem. The layout comes from Kerem's own paper sketch:
+  - start room on the left, a corridor to a big centre hall with a low altar,
+    the exit opens on top of the altar when the floor is cleared
+  - five small rooms on a lower ring (2 m down), joined by bridges and short stairs
+    (left stairs go down from the corridor, the stairs into the hall go back up,
+    the stairs next to the far right room go down from it)
+  - enemies come from the top-left, bottom-left and far-right rooms;
+    top-right and bottom-right are decor rooms
+  - rooms have walls, bridges have railings, everything stands on pillars over a
+    green misty abyss with ruins far below (look: Kerem's Hades reference picture,
+    close to Tala's Floor 3 but green)
+  - size about 2x Floor 3, waves left as they were (Floor2 asset)
+
+AI use: Claude (Anthropic, Claude Code) placed the level in Unity from Kerem's sketch and
+answers: it wrote Assets/Scripts/Editor/Floor2LayoutBuilder.cs
+(menu: Hollow Tower > Floor 2: Build Kerem's Layout) and ran it on the Floor2 scene.
+Kerem chose every layout decision (shape, heights, stairs, spawn rooms, exit, size,
+edges, colours, altar). Pieces: Multistory Dungeons 2 asset pack. Own materials in
+Assets/Art/Environment/Floor2.
+Tested in Play Mode: all 156 floor squares reachable on the NavMesh, the witch walked
+a route through all 6 stairs and over the altar, enemies came from the 3 spawn rooms,
+all 3 waves ran, the reward screen showed, the exit opened on the altar.
+
+9 Dec - Kerem's look feedback on Floor 2:
+- Underside: more fog layers (haze sheets at -6.5/-12/-20/-32, thicker mist), scene fog 0.027.
+  The small ruins near the walkways are gone; now 22 big arches/columns deep down (-58..-38), half hidden.
+- Hall: the four corner squares cut off (a bit smaller). Green carpet cross to the altar.
+- Green carpets: our own green copy of the carved panel (Art/Environment/Floor2/F2Carpet). Tala's files untouched.
+- Gold doors (Door_02) removed. Added green wall panels, barrels/jugs in spawn rooms, lamp posts on bridge bends.
+- Tested in play mode: NavMesh 143/144 squares (the one left is under the start room's broken column),
+  player walked to every room, every stair and the altar. No errors.
+- 9 Dec (later), from Kerem's reference picture: the abyss is now a forest of 75 tall stone spires rising out of
+  the depths (tops -30..-9, some outer ones higher) plus 26 floating rocks; no shadows from them. Fog layers moved
+  further down (from -13), fog colour lighter teal so the spires read as dark shapes. Walk test 9/9, no errors.
+
+9 Dec - Floor 2 look polish (v4), Kerem asked for all of these (Floor2LayoutBuilder, rebuilt and saved):
+- Altar: a glowing green rune ring on top (drawn by the builder: rings, six-pointed star, 16 glyphs) that pulses,
+  green spirits rising from its edge, a green light above it.
+- Green wall torches (Torch_01, recoloured) spread along every room wall, away from the green panels and candlesticks.
+- Chains hanging from the south/east/west edges of the walkways into the abyss; some end in a hanging cage
+  (DungeonCage / Birdcage). Only south/east/west: under a north edge the walkway hides them from the camera.
+- Spirits drifting over the floor and green/light-blue embers rising.
+- Clutter: skulls (Temple of Cthulhu skull, only used), papers, a scroll, books, candles; in the start room
+  a cage with a skull inside and a birdcage.
+- A ghost portal (turning swirl, rising mist, light) in each room enemies come from. Spawn points did not move.
+- Bloom (Volume "Floor2 Look (bloom)", profile Art/Environment/Floor2/F2Look.asset), post-processing turned on
+  for this scene's camera only.
+- A little light blue in the fog (Kerem): fog colour slightly bluer, a thin pale-blue mist layer, every third
+  glow light in the abyss light blue. Green stays the main colour.
+- Tested in play mode: NavMesh paths from the start to the altar, every room and the portals are complete;
+  no errors in the console.
+- Later 9 Dec: the three ghost portals moved to the middle of their rooms (Kerem), lifted just above the carpet.
+
+9 Dec - Floor 2 v5 (Kerem: everything except sounds/music; portals not on the carpet):
+- The three spawn rooms lost their carpets; the ghost portal sits in the middle of each room instead.
+- Enemies now come out of the portals: the six spawn points sit on the portals (radius 1.1 m).
+  PortalFlare (Scripts/Environment): when a wave starts and an enemy is on a portal, its light jumps,
+  the swirl spins fast and sparks burst out. Tested: all three portals flared in wave 2.
+- AltarAwakening: when the floor is cleared the rune ring flashes, 140 spirits shoot up, the pulse gets faster
+  and the light stays stronger. Tested: fires on "floor cleared".
+- Wall torches flicker (the existing CandleFlicker script on their lights).
+- Two pale ghost prisoners (FloatingGhost: floats, drifts, fades, faces the camera) behind the bars of the
+  top-right cell room; those bars moved 1.1 m away from the wall to make room, the jugs went into the cell.
+- Cobwebs in the back corners of every room and the hall; moss patches in the floor corners.
+- Noticed while testing (not changed): the Ghost enemy prefab's model is missing in this checkout
+  (Missing Prefab), so ghosts show as a blue "StandIn" capsule.

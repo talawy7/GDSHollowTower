@@ -33,6 +33,11 @@ namespace HollowTower.Audio
 
         private Dictionary<string, Entry> lookup;
 
+        // The lookup is only a cache: forget it whenever the list is rebuilt or edited,
+        // otherwise a replaced sound file (same number of sounds) keeps pointing at the old one.
+        public void ClearCache() => lookup = null;
+        private void OnEnable() => lookup = null;
+
         public Entry Find(string id)
         {
             if (lookup == null || lookup.Count != entries.Count)

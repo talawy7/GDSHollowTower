@@ -111,3 +111,8 @@ InitTestScene*.unity*
 # Files over GitHub's 100 MB limit (unused leftovers from asset packs)
 /Assets/Multistory Dungeons/OBSOLETE/OBSOLETE.zip
 /Assets/Multistory Dungeons/OBSOLETE/OBSOLETE.zip.meta
+
+# ElevenLabs takes to listen to before choosing (not part of the game)
+SoundTakes/
+Assets/_SoundWork/
+Assets/_SoundWork.meta
