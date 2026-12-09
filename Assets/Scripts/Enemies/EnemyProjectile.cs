@@ -62,6 +62,7 @@ namespace HollowTower.Enemies
             {
                 var col = hits[i].collider;
                 if (owner != null && col.transform.IsChildOf(owner.transform)) continue;
+                if (col.GetComponent<HollowTower.Run.PlayerOnlyWall>() != null) continue; // 9 Dec: invisible pit walls
                 var h = col.GetComponentInParent<Health>();
                 if (h != null && (h.Team == Team.Enemy || h.IsDead || h.Invulnerable)) continue; // fly through allies / dodging player
                 if (hits[i].distance < nearest) { nearest = hits[i].distance; nearestIndex = i; }

@@ -1,0 +1,39 @@
+scene Floor3
+picture 2048x2048, world centre x=0,38 z=-56,25, half size 79,25 m (left edge x=-78,87, top edge z=23,00)
+geometry bounds min (-21.00, -1.00, -133.50) max (21.77, 9.48, 21.00)
+Walls | pos 6,27 1,13 -119,80 | rotY 0
+TestHUD | pos 0,00 0,00 0,00 | rotY 0
+Treasure_Chest_01 | pos 4,76 1,15 -66,43 | rotY 270
+Barrels_Preset_02 | pos -3,52 1,14 -118,16 | rotY 13
+Candlestick_Floor_02_Lit | pos 8,49 1,13 -119,58 | rotY 0
+CarvedPanel (8) | pos 21,53 1,14 -73,04 | rotY 270
+EnemySpawnPoints (move these around)/SpawnPoint_4 | pos 15,00 0,00 -2,00 | rotY 0
+EnemySpawnPoints (move these around)/SpawnPoint_6 | pos 7,00 0,00 15,00 | rotY 0
+CarvedPanel (6) | pos 21,68 1,12 -95,64 | rotY 270
+NextFloor_Exit | pos 0,00 0,00 17,00 | rotY 0
+Treasure_Chest_01 (1) | pos 4,35 1,15 -64,60 | rotY 270
+CarvedPanel (7) | pos -9,57 1,16 -74,12 | rotY 90
+Flying_Buttress_01 (1) | pos 4,30 7,97 -119,39 | rotY 269
+Level (design here) | pos 0,00 0,00 0,00 | rotY 0
+CarvedPanel | pos -1,09 1,52 -116,73 | rotY 273
+EnemySpawnPoints (move these around)/SpawnPoint_1 | pos -12,00 0,00 8,00 | rotY 0
+Directional Light | pos 0,00 3,00 0,00 | rotY 325
+CarvedPanel (2) | pos 5,25 1,19 -114,77 | rotY 189
+Damaged_Arch_Alley_04 | pos 12,93 1,13 -62,82 | rotY 0
+CarvedPanel (5) | pos -9,42 1,14 -96,72 | rotY 90
+Railing | pos 5,05 1,13 -118,96 | rotY 0
+EnemySpawnPoints (move these around)/SpawnPoint_2 | pos 12,00 0,00 8,00 | rotY 0
+WaveSpawner | pos 0,00 0,00 6,00 | rotY 0
+Damaged_Arch_Alley_Corner_03 | pos 3,56 1,13 -69,07 | rotY 92
+Candlestick_Floor_01_Lit | pos 2,84 1,13 -119,86 | rotY 0
+Flying_Buttress_01 | pos 7,44 7,97 -119,40 | rotY 269
+EnemySpawnPoints (move these around)/SpawnPoint_3 | pos -15,00 0,00 -2,00 | rotY 0
+EnemySpawnPoints (move these around)/SpawnPoint_5 | pos -7,00 0,00 15,00 | rotY 0
+CarvedPanel (3) | pos -9,56 1,23 -117,30 | rotY 189
+EnemySpawnPoints (move these around) | pos 0,00 0,00 0,00 | rotY 0
+Damaged_Arch_Alley_Corner_03 (1) | pos -3,92 1,13 -69,56 | rotY 273
+Main Camera | pos 0,00 1,00 -10,00 | rotY 0
+CarvedPanel (4) | pos 21,54 1,20 -116,22 | rotY 189
+mapbase | pos -18,80 -66,34 -69,36 | rotY 0
+Jugs_Preset_03 | pos -2,34 1,13 -70,13 | rotY 0
+Player | pos 0,00 1,00 -16,00 | rotY 0

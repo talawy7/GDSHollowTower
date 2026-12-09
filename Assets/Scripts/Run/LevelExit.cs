@@ -5,7 +5,7 @@
 //   StartRun:  in the Cell, always open, starts a new run
 //   NextFloor: on a floor, opens when all waves are cleared
 //   Victory:   in the Boss scene, opens when the boss is dead -> win
-// Shows a dim red disc when closed and a bright pillar of light when open.
+// Shows nothing while closed (9 Dec, Tala: the red disc looked like a bug) and a bright pillar of light when open.
 // Replace the look with your own model later; keep this component on it.
 
 using HollowTower.Player;
@@ -74,6 +74,7 @@ namespace HollowTower.Run
         {
             IsOpen = open;
             disc.sharedMaterial = SpellVisuals.UnlitMaterial(open ? openColor : ClosedColor);
+            disc.enabled = open; // 9 Dec: no red spot while closed; it appears when the floor is cleared
             beam.SetActive(open);
             glow.enabled = open;
         }

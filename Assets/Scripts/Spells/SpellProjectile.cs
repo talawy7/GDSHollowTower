@@ -73,6 +73,7 @@ namespace HollowTower.Spells
             for (int i = 0; i < count; i++)
             {
                 RaycastHit hit = hitBuffer[i];
+                if (hit.collider.GetComponent<HollowTower.Run.PlayerOnlyWall>() != null) continue; // invisible pit walls: spells fly over
                 Vector3 point = hit.distance <= 0f ? pos : hit.point; // overlapping at start: Unity gives zero
 
                 var h = hit.collider.GetComponentInParent<Health>();
