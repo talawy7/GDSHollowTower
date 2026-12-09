@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 9 Dec: Claude made the element slots skip a missing slot instead of throwing every frame.
 //
 // The in-game HUD (GDD 5.x), built with Unity UI and Tala's icons. It creates itself
 // in any scene that has a player — nothing to place.
@@ -364,7 +365,8 @@ namespace HollowTower.UI
             for (int i = 0; i < 2; i++)
             {
                 var s = elementSlots[i];
-                var e = loadout != null && i < loadout.Slots.Count ? loadout.Slots[i] : null;
+                if (s == null || s.icon == null || s.rt == null) continue; // 9 Dec: never spam errors if a slot is missing
+                var e = loadout != null && loadout.Slots != null && i < loadout.Slots.Count ? loadout.Slots[i] : null;
                 s.icon.sprite = e != null ? e.icon : null;
                 s.icon.enabled = s.icon.sprite != null;
                 bool active = loadout != null && loadout.CurrentIndex == i;

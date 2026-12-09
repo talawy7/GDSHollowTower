@@ -1,0 +1,4 @@
+The Warden model:
+This work is based on "Wizard - DOOM : The Dark Ages - Rigged" (https://sketchfab.com/3d-models/wizard-doom-the-dark-ages-rigged-26653f6c99b144088f46cd2e622d8b8c) by wrimpr (https://sketchfab.com/wrimpr) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: textures resized to 1024, meshes joined, re-exported as FBX (Claude, 9 Dec).
+Put this credit in the game's credits screen.

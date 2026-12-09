@@ -17,6 +17,8 @@
 //      and below the level, hanging chains, a red glow rising from below (and under the pits), drifting embers.
 //      None of it has colliders, and it is excluded from the NavMesh, so it never blocks anything.
 //      AbyssFallCatcher puts the player back on the floor if she walks off an open edge.
+// 10 Dec: Hollow Tower > Boss: Fog And Abyss: the same fog, purple light and abyss around Tala's star plaza in
+// the Boss scene (the abyss is built around the plaza's size and moved up to its floor height; no pits).
 // Running it again rebuilds the Abyss (same layout) and puts the spawn points back. Ctrl+Z undoes it all.
 
 using System.Collections.Generic;
@@ -33,7 +35,7 @@ namespace HollowTower.EditorTools
         private const string Pack = "Assets/Multistory Dungeons 2/Prefabs/";
         private const string BackdropPath = "Assets/Art/Environment/Abyss/AbyssBackdrop.png";
         // Tala's Floor 3 (9 Dec)
-        private static readonly Rect Level = new Rect(-6f, -134f, 28f, 73f); // x, z, width, depth
+        private static Rect Level = new Rect(-6f, -134f, 28f, 73f); // x, z, width, depth
         private static readonly Vector2[] Spawns =
         {
             new Vector2(-1f, -70f), new Vector2(17f, -70f), new Vector2(8f, -75f), new Vector2(-1f, -87f),
@@ -41,9 +43,9 @@ namespace HollowTower.EditorTools
         };
         private static readonly Vector2 PlayerStart = new Vector2(6f, -128f);
         private static readonly Vector2 ExitSpot = new Vector2(15f, -66f);
-        private static readonly Vector2[] Pits = { new Vector2(8.3f, -87f), new Vector2(6.1f, -106f) };
-        private static readonly Vector2[] PitSizes = { new Vector2(8.6f, 11f), new Vector2(7f, 12f) }; // inside size (x, z)
-        private static readonly Rect[] PitRects = { Rect.MinMaxRect(4f, -92.6f, 12.6f, -81.6f), Rect.MinMaxRect(2.6f, -112f, 9.7f, -100f) };
+        private static Vector2[] Pits = { new Vector2(8.3f, -87f), new Vector2(6.1f, -106f) };
+        private static Vector2[] PitSizes = { new Vector2(8.6f, 11f), new Vector2(7f, 12f) }; // inside size (x, z)
+        private static Rect[] PitRects = { Rect.MinMaxRect(4f, -92.6f, 12.6f, -81.6f), Rect.MinMaxRect(2.6f, -112f, 9.7f, -100f) };
 
         public static readonly Color FogColor = new Color(0.10f, 0.06f, 0.13f);
         public static readonly Color Ambient = new Color(0.34f, 0.25f, 0.40f);
@@ -152,6 +154,93 @@ namespace HollowTower.EditorTools
             Undo.CollapseUndoOperations(group);
             EditorSceneManager.MarkSceneDirty(scene);
             Debug.Log("[Hollow Tower] Floor 3: " + string.Join(", ", report) + ". Press Ctrl+S to keep it.");
+        }
+
+        [MenuItem("Hollow Tower/Boss: Fog And Abyss")]
+        public static void SetUpBoss()
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            if (scene.name != "Boss") { Debug.LogWarning("[Hollow Tower] Open the Boss scene first."); return; }
+
+            // The plaza: Star Circles and bridges at the Warden Encounter's floor height.
+            var enc = Object.FindAnyObjectByType<HollowTower.Enemies.Boss.WardenEncounter>();
+            float floorY = enc != null ? enc.transform.position.y : 6f;
+            bool any = false; Bounds b = default;
+            foreach (var r in Object.FindObjectsByType<MeshRenderer>())
+            {
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) continue;
+                string n = mf.sharedMesh.name;
+                if (!(n.StartsWith("StarCircle") || n.StartsWith("StarPlazaBridge") || r.name.StartsWith("StarCircle"))) continue;
+                if (Mathf.Abs(r.bounds.max.y - floorY) > 1.5f) continue;
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            if (!any) { Debug.LogWarning("[Hollow Tower] No star plaza found at the Warden Encounter's height."); return; }
+
+            Undo.SetCurrentGroupName("Boss fog and abyss");
+            int group = Undo.GetCurrentGroup();
+
+            // Build like Floor 3 but around the plaza, with no pits, then lift it to the plaza's floor.
+            var keepLevel = Level; var keepPits = Pits; var keepSizes = PitSizes; var keepRects = PitRects;
+            Level = Rect.MinMaxRect(b.min.x - 2f, b.min.z - 2f, b.max.x + 2f, b.max.z + 2f);
+            Pits = new Vector2[0]; PitSizes = new Vector2[0]; PitRects = new Rect[0];
+            try
+            {
+                var rs = RenderSettingsObject();
+                if (rs != null) Undo.RecordObject(rs, "Fog");
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogColor = FogColor;
+                RenderSettings.fogDensity = 0.024f;
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                RenderSettings.ambientLight = Ambient;
+                var cam = Camera.main != null ? Camera.main : Object.FindAnyObjectByType<Camera>();
+                if (cam != null)
+                {
+                    Undo.RecordObject(cam, "Background");
+                    cam.clearFlags = CameraClearFlags.SolidColor;
+                    cam.backgroundColor = FogColor * 0.7f;
+                    cam.farClipPlane = Mathf.Max(cam.farClipPlane, 200f);
+                }
+
+                // Hide the old blue test floor (renderers only; nothing is deleted).
+                int hidden = 0;
+                var level = GameObject.Find("Level (design here)");
+                if (level != null)
+                    foreach (var r in level.GetComponentsInChildren<Renderer>())
+                        if (r.enabled) { Undo.RecordObject(r, "Hide test floor"); r.enabled = false; hidden++; }
+
+                if (!AssetDatabase.IsValidFolder("Assets/Art/Environment/Abyss")) AssetDatabase.CreateFolder("Assets/Art/Environment", "Abyss");
+                var old = GameObject.Find("Abyss (outside the map)");
+                if (old != null) Undo.DestroyObjectImmediate(old);
+                var abyss = new GameObject("Abyss (outside the map)");
+                Undo.RegisterCreatedObjectUndo(abyss, "Abyss");
+                abyss.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+                BuildRuins(abyss.transform);
+                BuildDeepRuins(abyss.transform);
+                BuildDepthLayers(abyss.transform);
+                BuildChains(abyss.transform);
+                BuildGlow(abyss.transform);
+                BuildEmbers(abyss.transform);
+                BuildMist(abyss.transform);
+                // Floor 3's floor is at about 1 m; lift everything to the plaza's floor.
+                abyss.transform.position = new Vector3(0f, floorY - 1.1f, 0f);
+                abyss.AddComponent<AbyssFallCatcher>();
+                var backdropTex = AssetDatabase.LoadAssetAtPath<Texture2D>(BackdropPath);
+                if (backdropTex != null)
+                {
+                    abyss.AddComponent<AbyssBackdrop>().picture = backdropTex;
+                    foreach (var t in abyss.GetComponentsInChildren<Transform>(true))
+                        if (t.name == "Deep Red Floor" || t.name == "Glowing Cracks") Object.DestroyImmediate(t.gameObject);
+                }
+                Undo.CollapseUndoOperations(group);
+                EditorSceneManager.MarkSceneDirty(scene);
+                Debug.Log($"[Hollow Tower] Boss: fog, purple light and the abyss around the plaza ({Level.width:0} x {Level.height:0} m), old test floor hidden ({hidden} pieces). Press Ctrl+S to keep it.");
+            }
+            finally
+            {
+                Level = keepLevel; Pits = keepPits; PitSizes = keepSizes; PitRects = keepRects;
+            }
         }
 
         // ---------- ruins ----------

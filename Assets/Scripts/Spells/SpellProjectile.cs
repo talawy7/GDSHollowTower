@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 10 Dec: Claude made spells fly over railings too (PlayerOnlyWall.ShotsPassThrough).
 // Week 4: Claude added particle visuals (cast flash, flying effect, hit effect).
 // 5 Dec: SpellFeel adds element trails/glow, cast kick, impact debris and hit-stop; the Orb is bigger.
 //
@@ -73,7 +74,7 @@ namespace HollowTower.Spells
             for (int i = 0; i < count; i++)
             {
                 RaycastHit hit = hitBuffer[i];
-                if (hit.collider.GetComponent<HollowTower.Run.PlayerOnlyWall>() != null) continue; // invisible pit walls: spells fly over
+                if (HollowTower.Run.PlayerOnlyWall.ShotsPassThrough(hit.collider)) continue; // invisible pit walls and railings: spells fly over
                 Vector3 point = hit.distance <= 0f ? pos : hit.point; // overlapping at start: Unity gives zero
 
                 var h = hit.collider.GetComponentInParent<Health>();

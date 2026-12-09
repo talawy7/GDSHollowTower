@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 10 Dec: Claude made dying outside a run (scene started from the editor) also show the death screen and go to the Cell.
 // 29 Nov: Claude connected the Scribe (memory, boon) to the run.
 // 29 Nov: Claude added Soul Altar upgrades to the run bonuses.
 // Week 4: Claude added rewards (pick 1 of 3 after each floor) and saving:
@@ -94,7 +95,16 @@ namespace HollowTower.Run
                 return KillerName(source) == buffs.boonEnemy ? amount * buffs.boonDamageTaken : amount;
             };
             DontDestroyOnLoad(gameObject);
+
+            // 10 Dec: when a floor is started straight from the editor, the RunManager is made after the scene
+            // has loaded, so hook up the player's death here too (otherwise dying shows nothing).
+            var pc = FindAnyObjectByType<PlayerController>();
+            if (pc != null && pc.GetComponent<Health>() is Health ph) { ph.OnDied -= HandlePlayerDied; ph.OnDied += HandlePlayerDied; }
         }
+
+        /// <summary>Make sure a RunManager exists in every scene from the start.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Bootstrap() { _ = Instance; }
 
         private void OnEnable()
         {
@@ -369,6 +379,7 @@ namespace HollowTower.Run
 
             if (RunBuffs.Current.maxHealthBonus != 0f) h.SetMax(h.Max + RunBuffs.Current.maxHealthBonus, refill: true);
             if (InRun && savedHealth > 0f) h.SetCurrent(savedHealth);
+            h.OnDied -= HandlePlayerDied;
             h.OnDied += HandlePlayerDied;
 
             // The Scribe remembers which elements you use.
@@ -379,7 +390,15 @@ namespace HollowTower.Run
 
         private void HandlePlayerDied(GameObject killer)
         {
-            if (!InRun) return;
+            if (!InRun)
+            {
+                // 10 Dec (Tala): dying always sends you back to the Cell to climb again, also when a floor or the
+                // Boss scene was started straight from the editor (no run going).
+                if (InCell) return;
+                Debug.Log($"[RunManager] Died (no run going) to {KillerName(killer)}. Back to the Cell.");
+                HollowTower.UI.DeathScreen.Show(KillerName(killer), SceneManager.GetActiveScene().name == bossScene ? 5 : 0, 0);
+                return;
+            }
             EndRun(won: false, killer: KillerName(killer));
             Debug.Log($"[RunManager] Died on floor {CurrentFloorNumber} to {KillerName(killer)}.");
             OnRunLost?.Invoke();

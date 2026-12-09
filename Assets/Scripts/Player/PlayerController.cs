@@ -1,6 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // Week 4: Claude added run-reward speed and dodge bonuses.
+// 9 Dec: Claude added Slow() for the Warden's ice attacks.
 //
 // GDD 4.1: the witch moves in 8 directions, always faces the mouse, and
 // dashes a short distance with Space. She can't be hit during the dash,
@@ -93,13 +94,28 @@ namespace HollowTower.Player
             FaceAim();
         }
 
+        // ---------- Slow (the Warden's ice) ----------
+
+        private float slowAmount, slowUntil;
+
+        /// <summary>Walk slower for a while. 0.5 = half speed. The strongest active slow wins.</summary>
+        public void Slow(float amount, float duration)
+        {
+            if (Time.time >= slowUntil) slowAmount = 0f;
+            slowAmount = Mathf.Clamp(Mathf.Max(slowAmount, amount), 0f, 0.9f);
+            slowUntil = Mathf.Max(slowUntil, Time.time + duration);
+        }
+
+        public bool IsSlowed => Time.time < slowUntil;
+        private float SlowFactor => IsSlowed ? 1f - slowAmount : 1f;
+
         // ---------- Movement ----------
 
         private void UpdateMovement()
         {
             Vector3 wish = CameraRelative(input.Move);
             MoveWish = wish;
-            Vector3 target = wish * stats.moveSpeed * RunBuffs.Current.moveSpeed * Mathf.Clamp01(MoveScale);
+            Vector3 target = wish * stats.moveSpeed * RunBuffs.Current.moveSpeed * Mathf.Clamp01(MoveScale) * SlowFactor;
             velocity = Vector3.MoveTowards(velocity, target, stats.acceleration * Time.deltaTime);
             Move(velocity);
         }

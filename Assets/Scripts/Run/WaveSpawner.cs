@@ -1,6 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // Week 4: Claude added the reward screen before the exits open.
+// 9 Dec: Claude added the Warden: in the Boss scene the boss fight starts after the last wave.
 //
 // Sends a floor's enemies in waves instead of all at once.
 //   1. Waits a moment after the floor loads.
@@ -142,6 +143,16 @@ namespace HollowTower.Run
 
             // Pick 1 of 3 rewards first (not in the boss scene, which has the Victory exit),
             // then the exits open.
+            // Boss scene: the Warden comes after the last wave; the exit opens when he dies.
+            var warden = FindAnyObjectByType<HollowTower.Enemies.Boss.WardenEncounter>();
+            var pcCheck = FindAnyObjectByType<HollowTower.Player.PlayerController>();
+            var pcHealth = pcCheck != null ? pcCheck.GetComponent<Health>() : null;
+            if (warden != null && !warden.Done && (pcHealth == null || !pcHealth.IsDead))
+            {
+                warden.Begin(OpenExits);
+                return;
+            }
+
             var exits = FindObjectsByType<LevelExit>();
             bool isBoss = System.Array.Exists(exits, e => e.Type == ExitType.Victory);
             var player = FindAnyObjectByType<HollowTower.Player.PlayerController>();
