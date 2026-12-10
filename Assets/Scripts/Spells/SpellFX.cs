@@ -10,6 +10,8 @@
 // Bloom: if the scene has no post-processing Volume, a soft Bloom + Vignette volume is added
 // at runtime so the glowing effects actually glow. A Volume you add yourself is never touched.
 // All sizes are in the "Tuning" numbers below.
+// 10 Dec (Tala: lag after the ice E): if the same reaction happens again within 0.2 s (many fast hits), a lighter
+//   version plays (no extra light, fewer shards and sparks). The first one still gets the full effect.
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -129,9 +131,22 @@ namespace HollowTower.Spells
             Shake(big ? ExplodeShake : HitShake);
         }
 
+        private static readonly Dictionary<ReactionType, float> lastReaction = new Dictionary<ReactionType, float>();
+
         public static void Reaction(ReactionType type, Vector3 pos, float radius)
         {
             Vector3 ground = SpellVisuals.GroundBelow(pos);
+            // 10 Dec: a burst of the same reaction plays a light version after the first one.
+            bool again = lastReaction.TryGetValue(type, out float last) && Time.unscaledTime - last < 0.2f;
+            lastReaction[type] = Time.unscaledTime;
+            if (again)
+            {
+                Color c = type == ReactionType.Shatter ? new Color(0.75f, 0.95f, 1f)
+                        : type == ReactionType.Overload ? new Color(1f, 0.55f, 0.15f) : new Color(0.6f, 0.7f, 1f);
+                if (type == ReactionType.Shatter) Shards(pos, c, 4, 6f, 0.35f);
+                Sparks(pos, c, 18, 10f, 0.2f, 0.5f, 0.6f);
+                return;
+            }
             switch (type)
             {
                 case ReactionType.Shatter:

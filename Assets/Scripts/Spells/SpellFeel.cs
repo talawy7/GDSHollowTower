@@ -9,6 +9,9 @@
 //   - impact: element debris (embers / ice shards / arcs), and a tiny freeze-frame (hit-stop)
 //     on strong player hits so they feel heavy.
 // Numbers to tune are at the top.
+// 10 Dec (Tala: the game lagged after the ice E): hit-stop can happen at most once every 0.4 s and never lasts
+//   longer than 0.08 s. Before, every one of the 4 fast ice shots froze the game again (and the frozen game
+//   made the next shots arrive later, freezing it again), so a burst felt like lag.
 
 using System.Collections;
 using HollowTower.Data;
@@ -210,18 +213,21 @@ namespace HollowTower.Spells
     public class HitStop : MonoBehaviour
     {
         private static HitStop runner;
-        private static float until;
+        private static float until, readyAt, startedAt;
+        private const float Gap = 0.4f, MaxLength = 0.08f; // 10 Dec: one short freeze per burst of hits
         public static void Do(float seconds)
         {
             if (Time.timeScale < 0.99f && !(runner != null && runner.running)) return; // paused or slowed by something else
             if (HollowTower.Core.GameInput.MenuOpen) return;
+            if (!(runner != null && runner.running) && Time.unscaledTime < readyAt) return; // 10 Dec: too soon after the last one
             if (runner == null)
             {
                 var go = new GameObject("HitStop");
                 DontDestroyOnLoad(go);
                 runner = go.AddComponent<HitStop>();
             }
-            until = Mathf.Max(until, Time.unscaledTime + seconds);
+            if (!runner.running) startedAt = Time.unscaledTime;
+            until = Mathf.Min(Mathf.Max(until, Time.unscaledTime + seconds), startedAt + MaxLength); // never longer than MaxLength
             if (!runner.running) runner.StartCoroutine(runner.Run());
         }
         private bool running;
@@ -232,6 +238,7 @@ namespace HollowTower.Spells
             while (Time.unscaledTime < until && !HollowTower.Core.GameInput.MenuOpen) yield return null;
             if (!HollowTower.Core.GameInput.MenuOpen) Time.timeScale = 1f;
             running = false;
+            readyAt = Time.unscaledTime + Gap;
         }
     }
 }

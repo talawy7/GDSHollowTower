@@ -20,6 +20,8 @@
 // 10 Dec: Hollow Tower > Boss: Fog And Abyss: the same fog, purple light and abyss around Tala's star plaza in
 // the Boss scene (the abyss is built around the plaza's size and moved up to its floor height; no pits).
 // Running it again rebuilds the Abyss (same layout) and puts the spawn points back. Ctrl+Z undoes it all.
+// 11 Dec: the "abyss around a level" part is now BuildAbyssAround() (used by Boss and by Floor 4 in Floor4Mood).
+//   The Boss menu item does exactly what it did before.
 
 using System.Collections.Generic;
 using HollowTower.Run;
@@ -179,8 +181,21 @@ namespace HollowTower.EditorTools
 
             Undo.SetCurrentGroupName("Boss fog and abyss");
             int group = Undo.GetCurrentGroup();
+            int hidden = BuildAbyssAround(b, floorY, FogColor, Ambient, out _);
+            Undo.CollapseUndoOperations(group);
+            EditorSceneManager.MarkSceneDirty(scene);
+            Debug.Log($"[Hollow Tower] Boss: fog, purple light and the abyss around the plaza ({b.size.x + 4f:0} x {b.size.z + 4f:0} m), old test floor hidden ({hidden} pieces). Press Ctrl+S to keep it.");
+        }
 
-            // Build like Floor 3 but around the plaza, with no pits, then lift it to the plaza's floor.
+        /// <summary>
+        /// 11 Dec: fog, the Floor 3 abyss (no pits) built around 'b' and lifted to 'floorY', the fall catcher and the
+        /// backdrop painting. Hides the renderers of the old test floor ("Level (design here)"). Returns how many
+        /// renderers were hidden; 'abyss' is the new "Abyss (outside the map)" object.
+        /// </summary>
+        public static int BuildAbyssAround(Bounds b, float floorY, Color fogColor, Color ambient, out GameObject abyssOut)
+        {
+            abyssOut = null;
+            int hidden = 0;
             var keepLevel = Level; var keepPits = Pits; var keepSizes = PitSizes; var keepRects = PitRects;
             Level = Rect.MinMaxRect(b.min.x - 2f, b.min.z - 2f, b.max.x + 2f, b.max.z + 2f);
             Pits = new Vector2[0]; PitSizes = new Vector2[0]; PitRects = new Rect[0];
@@ -190,21 +205,20 @@ namespace HollowTower.EditorTools
                 if (rs != null) Undo.RecordObject(rs, "Fog");
                 RenderSettings.fog = true;
                 RenderSettings.fogMode = FogMode.ExponentialSquared;
-                RenderSettings.fogColor = FogColor;
+                RenderSettings.fogColor = fogColor;
                 RenderSettings.fogDensity = 0.024f;
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-                RenderSettings.ambientLight = Ambient;
+                RenderSettings.ambientLight = ambient;
                 var cam = Camera.main != null ? Camera.main : Object.FindAnyObjectByType<Camera>();
                 if (cam != null)
                 {
                     Undo.RecordObject(cam, "Background");
                     cam.clearFlags = CameraClearFlags.SolidColor;
-                    cam.backgroundColor = FogColor * 0.7f;
+                    cam.backgroundColor = fogColor * 0.7f;
                     cam.farClipPlane = Mathf.Max(cam.farClipPlane, 200f);
                 }
 
                 // Hide the old blue test floor (renderers only; nothing is deleted).
-                int hidden = 0;
                 var level = GameObject.Find("Level (design here)");
                 if (level != null)
                     foreach (var r in level.GetComponentsInChildren<Renderer>())
@@ -223,7 +237,7 @@ namespace HollowTower.EditorTools
                 BuildGlow(abyss.transform);
                 BuildEmbers(abyss.transform);
                 BuildMist(abyss.transform);
-                // Floor 3's floor is at about 1 m; lift everything to the plaza's floor.
+                // Floor 3's floor is at about 1 m; lift everything to this level's floor.
                 abyss.transform.position = new Vector3(0f, floorY - 1.1f, 0f);
                 abyss.AddComponent<AbyssFallCatcher>();
                 var backdropTex = AssetDatabase.LoadAssetAtPath<Texture2D>(BackdropPath);
@@ -233,14 +247,13 @@ namespace HollowTower.EditorTools
                     foreach (var t in abyss.GetComponentsInChildren<Transform>(true))
                         if (t.name == "Deep Red Floor" || t.name == "Glowing Cracks") Object.DestroyImmediate(t.gameObject);
                 }
-                Undo.CollapseUndoOperations(group);
-                EditorSceneManager.MarkSceneDirty(scene);
-                Debug.Log($"[Hollow Tower] Boss: fog, purple light and the abyss around the plaza ({Level.width:0} x {Level.height:0} m), old test floor hidden ({hidden} pieces). Press Ctrl+S to keep it.");
+                abyssOut = abyss;
             }
             finally
             {
                 Level = keepLevel; Pits = keepPits; PitSizes = keepSizes; PitRects = keepRects;
             }
+            return hidden;
         }
 
         // ---------- ruins ----------

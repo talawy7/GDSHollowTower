@@ -26,6 +26,7 @@
 // 9 Dec (v2): he teleports (Tala): between attacks, to the middle before the beam, away when you stand too
 // close, and in phase 2 right next to you with a blast (a red circle shows where he will appear).
 // Freeze and stun don't stop him (he is the boss); burn and shock still hurt him.
+// 10 Dec: FloorPointNear() (public) gives a floor spot near a point, for the Soul Hearts (WardenHealthDrops).
 
 using System;
 using System.Collections;
@@ -874,6 +875,18 @@ namespace HollowTower.Enemies.Boss
                 return true;
             }
             return false;
+        }
+
+        /// <summary>10 Dec: a spot with floor under it, between min and max metres from 'around' (for the Soul Hearts).</summary>
+        public Vector3 FloorPointNear(Vector3 around, float min, float max)
+        {
+            for (int i = 0; i < 30; i++)
+            {
+                Vector2 r = UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(min, max);
+                Vector3 p = new Vector3(around.x + r.x, groundY, around.z + r.y);
+                if (HasFloor(p) && HasFloor(p + Vector3.right * 0.6f) && HasFloor(p - Vector3.right * 0.6f)) return p;
+            }
+            return RandomArenaPoint(0.3f, 0.8f);
         }
 
         /// <summary>The closest point with floor under it (searches rings outward).</summary>

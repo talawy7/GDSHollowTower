@@ -1,6 +1,8 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // 9 Dec: Claude made the element slots skip a missing slot instead of throwing every frame.
+// 10 Dec: Claude: during the Warden fight the floor line says "The Warden", not "Cleared".
+// 11 Dec: Claude: removed the Dodge (Space) icon next to the skill icons (Tala asked). Dodge itself is unchanged.
 //
 // The in-game HUD (GDD 5.x), built with Unity UI and Tala's icons. It creates itself
 // in any scene that has a player — nothing to place.
@@ -8,7 +10,7 @@
 //   Top-right     Soul Ink this run, floor / wave
 //   Bottom-center the 2 skill slots (element icons; scroll or 1/2 switches),
 //                 Normal Attack (LMB), Delivery style (E) with cooldown sweep,
-//                 Chain Reaction (Q) with charge fill, Dodge (Space)
+//                 Chain Reaction (Q) with charge fill
 //   Hold E        the 3 delivery styles pop up above the E slot; the picked one is big
 // Icons come from each ElementData (Hollow Tower > Use Skill Icons).
 // The old text panel is still there for testing: F1.
@@ -35,6 +37,8 @@ namespace HollowTower.UI
         private DeliveryAbility delivery;
         private ChainReactionAbility chain;
         private WaveSpawner waves;
+        private HollowTower.Enemies.Boss.WardenEncounter warden; // 10 Dec
+        private float wardenLookAt;
 
         // ui
         private Canvas canvas;
@@ -42,7 +46,7 @@ namespace HollowTower.UI
         private Image hpFill, hpTrail;
         private Text hpText, inkText, floorText;
         private readonly Slot[] elementSlots = new Slot[2];
-        private Slot normalSlot, deliverySlot, chainSlot, dodgeSlot;
+        private Slot normalSlot, deliverySlot, chainSlot;
         private RectTransform chooser, qChooser;
         private readonly Slot[] qChooserSlots = new Slot[2];
         private RectTransform skillBar;   // hidden in the Cell (no spells there)
@@ -253,9 +257,7 @@ namespace HollowTower.UI
             normalSlot = MakeSlot(bar, "Normal", new Vector2(-110, 60), 118, "LMB");
             deliverySlot = MakeSlot(bar, "Delivery", new Vector2(30, 60), 118, "E");
             chainSlot = MakeSlot(bar, "Chain", new Vector2(170, 60), 118, "Q");
-            dodgeSlot = MakeSlot(bar, "Dodge", new Vector2(300, 52), 78, "Space");
-            dodgeSlot.icon.sprite = MainMenuAnimator.Soft;
-            dodgeSlot.icon.color = new Color(0.75f, 0.7f, 0.9f, 0.55f);
+            // 11 Dec: no Dodge (Space) slot any more (Tala asked to remove it); dodging still works.
 
             // Delivery chooser (hold E): 3 icons above the E slot.
             chooser = UIFactory.Rect(bar, "DeliveryChooser");
@@ -406,13 +408,6 @@ namespace HollowTower.UI
                 UpdateQChooser(element, ec, t);
             }
 
-            // Dodge.
-            if (player != null)
-            {
-                float cd = player.DodgeCooldown01;
-                dodgeSlot.shade.fillAmount = cd;
-                SetAlpha(dodgeSlot.icon, cd > 0f ? 0.3f : 0.6f);
-            }
         }
 
         private static Sprite QIcon(ElementData element, ChainReactionAbility.QSkill skill)
@@ -487,7 +482,13 @@ namespace HollowTower.UI
             if (waves != null)
             {
                 if (waves.Floor != null && !string.IsNullOrEmpty(waves.Floor.displayName)) where += "  ·  " + waves.Floor.displayName;
-                if (waves.Cleared) where += "  ·  Cleared";
+                if (warden == null && Time.unscaledTime >= wardenLookAt) // look again once a second at most
+                {
+                    warden = FindAnyObjectByType<HollowTower.Enemies.Boss.WardenEncounter>();
+                    wardenLookAt = Time.unscaledTime + 1f;
+                }
+                if (warden != null && warden.Started && !warden.Done) where += "  ·  The Warden";
+                else if (waves.Cleared) where += "  ·  Cleared";
                 else if (waves.CurrentWave > 0) where += $"  ·  Wave {waves.CurrentWave}/{waves.WaveCount}";
             }
             floorText.text = where;

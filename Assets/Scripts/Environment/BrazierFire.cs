@@ -4,6 +4,7 @@
 // 9 Dec: the fire on top of the Fire Pillar (brazier): flame, rising embers and a warm flickering light.
 // Built when the game starts, so the prefab stays light. Move "Fire Height" if the bowl is elsewhere.
 // 9 Dec: "Spirit Fire" makes it the blue-teal fire from Tala's plaza concept.
+// 11 Dec: "Custom Colours": any flame colour (Floor 4's green and pink torches). Fires without it don't change.
 
 using HollowTower.Spells;
 using UnityEngine;
@@ -19,6 +20,12 @@ namespace HollowTower.Environment
         public float lightRange = 8f;
         [Tooltip("Blue-teal spirit fire instead of orange fire.")]
         public bool spiritFire;
+        [Tooltip("Use the two colours below for the flame, embers and light (wins over Spirit Fire).")]
+        public bool customColors;
+        [Tooltip("Flame core / light colour.")]
+        public Color flameColor = new Color(0.45f, 1f, 0.55f);
+        [Tooltip("Flame tip colour.")]
+        public Color flameTipColor = new Color(0.1f, 0.6f, 0.25f);
 
         private Light glow;
         private float seed;
@@ -38,7 +45,7 @@ namespace HollowTower.Environment
             lg.transform.localPosition = Vector3.up * 0.6f;
             glow = lg.AddComponent<Light>();
             glow.type = LightType.Point;
-            glow.color = spiritFire ? new Color(0.3f, 0.85f, 1f) : lightColor;
+            glow.color = customColors ? flameColor : spiritFire ? new Color(0.3f, 0.85f, 1f) : lightColor;
             glow.range = lightRange;
             glow.intensity = lightIntensity;
             glow.shadows = LightShadows.None;
@@ -79,7 +86,10 @@ namespace HollowTower.Environment
             shape.rotation = new Vector3(-90f, 0f, 0f);
             var col = ps.colorOverLifetime; col.enabled = true;
             var g = new Gradient();
-            g.SetKeys(spiritFire
+            g.SetKeys(customColors
+                    ? new[] { new GradientColorKey(Color.Lerp(flameColor, Color.white, 0.6f), 0f), new GradientColorKey(flameColor, 0.35f),
+                              new GradientColorKey(flameTipColor, 1f) }
+                    : spiritFire
                     ? new[] { new GradientColorKey(new Color(0.85f, 1f, 1f), 0f), new GradientColorKey(new Color(0.25f, 0.85f, 1f), 0.35f),
                               new GradientColorKey(new Color(0.1f, 0.35f, 0.9f), 1f) }
                     : new[] { new GradientColorKey(new Color(1f, 0.95f, 0.6f), 0f), new GradientColorKey(new Color(1f, 0.55f, 0.12f), 0.35f),
@@ -100,7 +110,9 @@ namespace HollowTower.Environment
             main.startLifetime = new ParticleSystem.MinMaxCurve(1f, 2.2f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(1f, 2.5f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.07f);
-            main.startColor = spiritFire
+            main.startColor = customColors
+                ? new ParticleSystem.MinMaxGradient(Color.Lerp(flameColor, Color.white, 0.4f), flameColor)
+                : spiritFire
                 ? new ParticleSystem.MinMaxGradient(new Color(0.6f, 1f, 1f), new Color(0.2f, 0.6f, 1f))
                 : new ParticleSystem.MinMaxGradient(new Color(1f, 0.7f, 0.25f), new Color(1f, 0.3f, 0.08f));
             main.simulationSpace = ParticleSystemSimulationSpace.World;

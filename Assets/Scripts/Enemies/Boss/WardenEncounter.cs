@@ -10,6 +10,7 @@
 // Put this object where he should land. The yellow circle (Scene view) is the arena:
 // attacks, the beam and the rising ink stay inside it.
 // Test: in Play mode, Hollow Tower > Debug > Start Warden Fight Now (skips the waves), or press K to kill waves.
+// 10 Dec: when the fight starts it adds WardenHealthDrops (Soul Hearts that heal the player, Tala).
 
 using System;
 using System.Collections;
@@ -192,6 +193,7 @@ namespace HollowTower.Enemies.Boss
             // Fight!
             BossHealthBar.Show(Boss);
             Boss.BeginFight();
+            gameObject.AddComponent<WardenHealthDrops>().Init(Boss); // 10 Dec: Soul Hearts that heal during the fight
             bool dead = false;
             Boss.OnDefeated += () => dead = true;
             while (!dead && Boss != null) yield return null;

@@ -10,6 +10,7 @@
 //             C = fill Q,  K = kill all enemies,  R = back to the Cell after dying / winning.
 // Week 4: Claude added floor / wave info and the win message.
 // The real HUD (week 5) will replace this.
+// 10 Dec: no "Floor cleared — find the exit" while the Warden fight is on (it starts after the last wave).
 
 using System.Collections.Generic;
 using HollowTower.Core;
@@ -239,7 +240,7 @@ namespace HollowTower.Testing
                 var w = new Rect(0, Screen.height * 0.35f, Screen.width, 80);
                 GUI.Label(w, "<color=#FFD966>YOU ESCAPED THE LOWER CELLS</color>\n<size=18><color=#F2F2F2>press R to return to the Cell</color></size>", big);
             }
-            else if (waves != null && waves.Cleared && waves.WaveCount > 0)
+            else if (waves != null && waves.Cleared && waves.WaveCount > 0 && !BossFightOn())
             {
                 var c = new Rect(0, 60, Screen.width, 40);
                 GUI.Label(c, "<size=22><color=#7FE0FF>Floor cleared — find the exit</color></size>", big);
@@ -250,6 +251,19 @@ namespace HollowTower.Testing
                 var r = new Rect(0, Screen.height * 0.35f, Screen.width, 80);
                 GUI.Label(r, $"<color=#FF5050>YOU DIED</color>\n<size=18><color=#F2F2F2>killed by {lastKiller} — press R to restart</color></size>", big);
             }
+        }
+    
+        /// <summary>10 Dec: the Warden is here and not beaten yet.</summary>
+        private static HollowTower.Enemies.Boss.WardenEncounter warden;
+        private static float wardenLookAt;
+        private static bool BossFightOn()
+        {
+            if (warden == null && Time.unscaledTime >= wardenLookAt) // look again once a second at most
+            {
+                warden = FindAnyObjectByType<HollowTower.Enemies.Boss.WardenEncounter>();
+                wardenLookAt = Time.unscaledTime + 1f;
+            }
+            return warden != null && warden.Started && !warden.Done;
         }
     }
 }
