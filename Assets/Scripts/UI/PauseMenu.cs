@@ -3,6 +3,9 @@
 // 5 Dec: Claude added sound calls (see Scripts/Audio).
 // 27 Nov: Claude added Tala's pause menu art (5 drawn buttons, glow on hover, pop-in)
 //         and Restart Run (ends this run and starts a new one).
+// 10 Dec: Claude: Esc could stop working in the tutorial. A dialog flag (Scribe / altar / rewards)
+//         left on from the scene before blocked the pause menu. Now only a dialog that is really
+//         on screen blocks it.
 //
 // Esc during play opens the pause menu (it creates itself, nothing to place):
 //   Resume, Settings, Give Up (back to the Cell, run lost), Main Menu, Quit.
@@ -52,8 +55,11 @@ namespace HollowTower.UI
             GameInput.EnsureInitialized();
             if (!GameInput.Pause.WasPressedThisFrame()) return;
             if (GameInput.IsRebinding || GameInput.RebindJustEnded) return;
-            if (MainMenu.IsMainMenuScene || RewardScreen.IsOpen || SoulAltarScreen.IsOpen || SoulAltarScreen.JustClosed
-                || HollowTower.Scribe.ScribeDialogue.IsOpen || HollowTower.Scribe.ScribeDialogue.JustClosed) return;
+            if (MainMenu.IsMainMenuScene || SoulAltarScreen.JustClosed || HollowTower.Scribe.ScribeDialogue.JustClosed) return;
+            // 10 Dec: only count a dialog that is really there (a flag left over from the last scene must not block Esc).
+            if (RewardScreen.IsOpen && FindAnyObjectByType<RewardScreen>() != null) return;
+            if (SoulAltarScreen.IsOpen && GameObject.Find("SoulAltarCanvas") != null) return;
+            if (HollowTower.Scribe.ScribeDialogue.IsOpen && FindAnyObjectByType<HollowTower.Scribe.ScribeDialogue>() != null) return;
 
             if (!IsOpen) Open();
             else if (dialog != null) { Destroy(dialog); dialog = null; buttons.gameObject.SetActive(true); }

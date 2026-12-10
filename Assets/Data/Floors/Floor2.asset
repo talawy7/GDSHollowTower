@@ -17,22 +17,22 @@ MonoBehaviour:
   waves:
   - note: first ghosts
     enemies:
-    - enemyPrefab: {fileID: 6700694051971279475, guid: 1a8c6cbd0efdd4946bbcd329c9b7b3a5, type: 3}
+    - enemyPrefab: {fileID: 6485854761421887454, guid: 29962e9d46387714a8f0742ba65d9595, type: 3}
       count: 3
       eliteChance: 0
     startNextWhenRemaining: 0
   - note: ghosts with escorts
     enemies:
-    - enemyPrefab: {fileID: 6700694051971279475, guid: 1a8c6cbd0efdd4946bbcd329c9b7b3a5, type: 3}
+    - enemyPrefab: {fileID: 6485854761421887454, guid: 29962e9d46387714a8f0742ba65d9595, type: 3}
       count: 3
       eliteChance: 0
-    - enemyPrefab: {fileID: 7118056578968252570, guid: 878422ee2ee48b04eb675474c5552eaf, type: 3}
+    - enemyPrefab: {fileID: 2112124522366550668, guid: 458a57560bc2b804896d152b5bebb308, type: 3}
       count: 2
       eliteChance: 0
     startNextWhenRemaining: 1
   - note: the haunting
     enemies:
-    - enemyPrefab: {fileID: 6700694051971279475, guid: 1a8c6cbd0efdd4946bbcd329c9b7b3a5, type: 3}
+    - enemyPrefab: {fileID: 4889011392540973249, guid: f91981b6249892f47b234ffe4da050ce, type: 3}
       count: 4
       eliteChance: 0.25
     startNextWhenRemaining: 0

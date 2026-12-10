@@ -116,3 +116,9 @@ InitTestScene*.unity*
 SoundTakes/
 Assets/_SoundWork/
 Assets/_SoundWork.meta
+
+# 10 Dec (Claude, for Tala): Skeleton Mega Pack (2.7 GB, 3 files over GitHub's 100 MB limit).
+# Not committed: everyone imports "Skeleton Mega Pack v1.1.unitypackage" into Unity themselves.
+# Our own skeleton prefabs, controllers, data and scripts ARE committed.
+/Assets/Skeleton Mega Pack/
+/Assets/Skeleton Mega Pack.meta

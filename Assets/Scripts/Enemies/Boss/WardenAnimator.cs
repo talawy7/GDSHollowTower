@@ -11,6 +11,8 @@
 // and fades him out and in when he teleports (SetVanish).
 // Bones are found by name (wizard:arm_upper_rt_..., tentacle..., spine...), so a different
 // export of the same model still works.
+// 10 Dec: keeps its own link to Warden.controller and plugs it into the Animator if the model's link is
+// missing (it went missing once, so none of his animations played).
 
 using System.Collections.Generic;
 using HollowTower.Spells;
@@ -41,6 +43,9 @@ namespace HollowTower.Enemies.Boss
         // Pose weights (0..1) and timers.
         private float cast, castT, raise, raiseT, slam, slamT, channel, channelT, hit, dying = -1f;
 
+        [Tooltip("Warden.controller. Put back on the model's Animator if that link is missing.")]
+        public RuntimeAnimatorController controller;
+
         private Animator animator;
         private bool unscaled; // true while the game is paused for his talk, so he keeps moving
         private float talk;    // 0..1: hand gestures and nods while he talks (on top of the animation)
@@ -70,6 +75,8 @@ namespace HollowTower.Enemies.Boss
             modelBase = model.localPosition;
             modelRot = model.localRotation;
             animator = model.GetComponentInChildren<Animator>();
+            if (animator != null && animator.runtimeAnimatorController == null && controller != null)
+                animator.runtimeAnimatorController = controller; // 10 Dec: the model lost its link
             if (animator != null && animator.runtimeAnimatorController == null) animator = null;
 
             foreach (var t in model.GetComponentsInChildren<Transform>(true))

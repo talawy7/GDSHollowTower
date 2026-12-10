@@ -9,6 +9,8 @@
 //   Adds a "Warden Encounter" to the open Boss scene (where he lands; the yellow circle is the arena).
 //   Nothing else in the scene is changed. Save the scene after (Ctrl+S).
 // Hollow Tower > Debug > Start Warden Fight Now (Play mode): skip the waves and call him.
+// 10 Dec: the controller is reused (emptied and refilled), not deleted and made again, so the prefab's
+//   link to it can't break. WardenAnimator also gets a direct link to it.
 
 using HollowTower.Enemies.Boss;
 using UnityEditor;
@@ -95,6 +97,7 @@ namespace HollowTower.EditorTools
             col.center = new Vector3(0f, col.height * 0.5f, 0f);
             var anim = root.AddComponent<WardenAnimator>();
             anim.model = floatT;
+            anim.controller = controller;
             var boss = root.AddComponent<WardenBoss>();
             // His bolts and blasts use the same effects as the witch's Fire / Ice / Lightning spells.
             foreach (var g in AssetDatabase.FindAssets("t:ElementData"))
@@ -132,8 +135,17 @@ namespace HollowTower.EditorTools
         private static UnityEditor.Animations.AnimatorController MakeController()
         {
             string path = Dir + "/Warden.controller";
-            AssetDatabase.DeleteAsset(path);
-            var ctrl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(path);
+            // 10 Dec: reuse it (keeps its ID, so links to it stay good); just empty it first.
+            var ctrl = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path);
+            if (ctrl == null) ctrl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(path);
+            else
+            {
+                foreach (var p in ctrl.parameters) ctrl.RemoveParameter(p);
+                var old = ctrl.layers[0].stateMachine;
+                foreach (var t in old.anyStateTransitions) old.RemoveAnyStateTransition(t);
+                foreach (var st in old.states) old.RemoveState(st.state);
+                foreach (var sub in old.stateMachines) old.RemoveStateMachine(sub.stateMachine);
+            }
             ctrl.AddParameter("Cast", AnimatorControllerParameterType.Trigger);
             ctrl.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
             ctrl.AddParameter("Attack2", AnimatorControllerParameterType.Trigger);

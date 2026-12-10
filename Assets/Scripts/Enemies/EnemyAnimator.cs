@@ -12,6 +12,8 @@
 // If you later add an Animator Controller (e.g. Mixamo clips), this script
 // stops posing bones and sends parameters instead:
 //   float "Speed", triggers "Attack", "Hit", "Die".
+// 10 Dec: Claude: with a real Animator (the skeletons) the body is not leaned, lunged or tipped over in code
+//   any more (their clips do that); only hover, the sink after death and the hit/frozen tint stay.
 
 using UnityEngine;
 
@@ -184,6 +186,15 @@ namespace HollowTower.Enemies
 
             if (hoverHeight > 0f) pos.y += hoverHeight + Mathf.Sin(Time.time * 2f) * 0.12f;
             else pos.y += Mathf.Abs(Mathf.Sin(walkPhase)) * 0.06f * moveSpeed01; // small walking bounce
+
+            if (useAnimator)
+            {
+                // 10 Dec: the clips move the body; just sink into the floor a while after dying.
+                if (deathT > 2.2f) pos.y -= (deathT - 2.2f) * 0.6f;
+                model.localPosition = pos;
+                model.localRotation = rot;
+                return;
+            }
 
             float lean = moveSpeed01 * 8f;                                    // lean into the run
             if (windingUp) lean -= 12f * windupT;                            // lean back while charging

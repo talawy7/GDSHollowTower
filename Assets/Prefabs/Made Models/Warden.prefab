@@ -119,6 +119,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HollowTower.Enemies.Boss.WardenAnimator
   model: {fileID: 7723063844849767962}
   bobHeight: 0.18
+  controller: {fileID: 9100000, guid: 13b5807decc9e2941bc5ad6448696fae, type: 2}
 --- !u!114 &5781275571958494322
 MonoBehaviour:
   m_ObjectHideFlags: 0

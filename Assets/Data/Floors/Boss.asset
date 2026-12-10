@@ -17,16 +17,16 @@ MonoBehaviour:
   waves:
   - note: guards
     enemies:
-    - enemyPrefab: {fileID: 7118056578968252570, guid: 878422ee2ee48b04eb675474c5552eaf, type: 3}
+    - enemyPrefab: {fileID: 6922100515769281882, guid: 18983d300543ac7428b9e7cf422efdbc, type: 3}
       count: 4
       eliteChance: 0
     startNextWhenRemaining: 0
   - note: the warden
     enemies:
-    - enemyPrefab: {fileID: 811451750433201433, guid: d81bb5cbbbe0def448980283aa0a4997, type: 3}
+    - enemyPrefab: {fileID: 2060995778277458693, guid: 77b18520ef2348545a2c2458a6b490a7, type: 3}
       count: 1
       eliteChance: 1
-    - enemyPrefab: {fileID: 7118056578968252570, guid: 878422ee2ee48b04eb675474c5552eaf, type: 3}
+    - enemyPrefab: {fileID: 2112124522366550668, guid: 458a57560bc2b804896d152b5bebb308, type: 3}
       count: 3
       eliteChance: 0
     startNextWhenRemaining: 0
