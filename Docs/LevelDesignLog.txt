@@ -69,3 +69,51 @@ all 3 waves ran, the reward screen showed, the exit opened on the altar.
 - Cobwebs in the back corners of every room and the hall; moss patches in the floor corners.
 - Noticed while testing (not changed): the Ghost enemy prefab's model is missing in this checkout
   (Missing Prefab), so ghosts show as a blue "StandIn" capsule.
+
+10 Dec - Floor 2 v6 (Kerem):
+- Green carved panels on the walls removed; floor moss removed.
+- Top-left and bottom-right small rooms removed, with every path and stair to them.
+- The two long bending paths round to the far right room (and their stairs) removed.
+- Now: start room, corridor, hall, top-right cell room (stairs up into the hall), bottom-left enemy room
+  (stairs up to the corridor), far right enemy room. Two ghost portals (bottom-left, far right),
+  the six spawn points sit on them. Tested: NavMesh paths from the start to every room complete, no errors.
+- 10 Dec: the south carpet in the hall stays (the four carpets point at four rooms, Kerem).
+- 10 Dec: altar ring redrawn (Tala found the first one cheap): 1024 px, a band of 40 runes between double rings
+  with 120 rim ticks, an eight-pointed and a six-pointed star, small circles and spokes. Each part is carved
+  (dark lines cut into the stone) with a thinner, unevenly worn glow on top. The rune band and the inner star
+  turn slowly against each other (SlowSpin); a soft glow breathes under them. Tested in play mode.
+- 10 Dec fix: the wrong room was removed. Now the bottom-left (diagonal) room is gone and the south room
+  (bottom-right in MakePlan, straight below the hall, where the south carpet points) is back with its stairs.
+  Rooms on the four carpets: start (west), cells (north), far right (east), south enemy room. Portals: south and far right.
+- 11 Dec: Kerem fixed the start room by hand (corner columns bigger and centred on the walls, railing posts pulled
+  in off the edge). The same rule is now in the builder for every room and path: wall columns 0.35 m in onto the
+  wall line, scale 1.13, 0.4 m lower; railing posts 0.17 m in onto the railing line. Tested: paths complete, no errors.
+- 11 Dec Floor 2: green rune letters float up off the altar ring (FloatingRunes, 16-letter sheet F2RuneGlyphs);
+  the ring's glow moves through emerald/lime/teal/deep green and breathes (RuneGlowShift), the rings turn twice
+  as fast. The four candlesticks in the hall are now Tala's Fire Pillar burning green (GreenBrazier; her prefab
+  and BrazierFire are not changed). Tested in play mode, no errors.
+
+11 Dec - Tutorial (Kerem; Tala left the tutorial room to him): TutorialDressBuilder (Hollow Tower > Dress Tutorial (Kerem))
+  dresses the 28 x 22 graybox room in Floor 2 stone: floor blocks, Wall_Preset_03 walls north/east/west with
+  columns at the ends (Kerem's centring rule), railing on the open south side, 7 wall torches, stone supports,
+  spires and loose rocks in a white-grey fog drop (fog 0.6/0.62/0.64, density 0.022, never bright white).
+  The graybox floor/walls only lose their renderers; colliders, player, dummies, goblin spawns, TutorialManager
+  are untouched. Tested: NavMesh paths to all goblin spawns and corners complete, the lesson starts, no errors.
+- 11 Dec Tutorial v2 (Kerem): fog like the other floors (darker grey 0.2/0.21/0.23, density 0.027) lit from below
+  by white-grey glow sheets and 12 lights, grey mist banks and rising wisps; wall torches give white light with a
+  pale flame; a white copy of Tala's Floor 3 carpet (her carved panel, two facing each other so the star sits in
+  the middle with an arm left and right, ~24 m) across the room. Tested: lesson starts, paths complete, no errors.
+- 11 Dec Tutorial v3 (Kerem): northern lights in the depths: 16 streaked ribbons round the room (-12..-5 m),
+  the glows and 12 lights below all drift through green, teal, violet and pink (AuroraDrift), ribbons sway and
+  breathe; the fog bank between the spires is thinner so they show. The two half carpets (Kerem did not like how
+  they met) are replaced by one drawn round carpet, 7 m: off-white woven cloth, gold rings, dotted band, gold
+  vine, eight-pointed gold star, fringe. Tested: lesson starts, paths complete, no errors.
+- 11 Dec Tutorial v4 (Kerem: gold, like Tala's Floor 3 depths): the northern lights are gone (AuroraDrift deleted).
+  Depths now follow Floor 3's layout in gold: dark brown fog (0.12/0.09/0.04, density 0.024), three dark haze
+  layers, 10 gold lights with glow pools just under the room's edges, thin fog banks along each side, deep fog,
+  gold wisps. Torches give warm gold light, sunlight warm. Her Floor 3 was only looked at. Tested, no errors.
+- 11 Dec Floor 2: altar ring is one bright green again (RuneGlowShift removed, Kerem did not like the colour
+  changes). Kerem had thickened the green carpets by hand; a rebuild put them back (his values were never saved
+  anywhere, so they could not be recovered). The builder now remembers the carpets' position/rotation/scale
+  before a rebuild and puts them back (tested: a carpet set to 3.5 wide stayed 3.5 after a rebuild).
+- 11 Dec Tutorial: Kerem took the round carpet out; the builder no longer makes one.

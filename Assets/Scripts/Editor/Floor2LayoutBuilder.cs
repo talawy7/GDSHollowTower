@@ -5,7 +5,7 @@
 // Builds Kerem's Floor 2 (Haunted Cells) from his sketch. The layout is Kerem's design; this script only places it.
 //   - Start room on the left, a corridor to the big centre hall, a low stone altar in the middle of the hall.
 //     When the floor is cleared the exit opens on top of the altar.
-//   - Five small rooms around the hall on a lower ring (2 m down), joined by bridges and short stairs:
+//   - (10 Dec: only two of the five small rooms are left, see MakePlan) Five small rooms around the hall on a lower ring (2 m down), joined by bridges and short stairs:
 //     the left stairs go down from the corridor, the stairs into the hall go back up,
 //     the stairs next to the far right room go down from it.
 //   - Enemies come out of the top-left, bottom-left and far-right rooms. Top-right and bottom-right are decor.
@@ -74,27 +74,15 @@ namespace HollowTower.EditorTools
                 grid.Remove(corner); // 9 Dec: hall a little smaller, with cut corners
             Path(High, (4, 0), (5, 0), (6, 0));
             Room("FarRight", 7, 9, -1, 1, High);
-            // low ring
-            Room("TopLeft", -7, -5, 6, 8, Low);
-            Room("BottomLeft", -7, -5, -8, -6, Low);
-            Room("TopRight", -1, 1, 6, 8, Low);
+            // low ring. 10 Dec (Kerem): only the rooms the hall carpets point at are left: top-right (north, cells) and
+            // bottom-right (south, enemies). The diagonal rooms (top-left, bottom-left), their paths and the long bends are gone.
             Room("BottomRight", -1, 1, -8, -6, Low);
-            Path(Low, (-4, 7), (-3, 7), (-2, 7));                 // top-left <-> top-right
-            Path(Low, (-4, -7), (-3, -7), (-2, -7));              // bottom-left <-> bottom-right
-            Path(Low, (-6, 2), (-6, 3), (-6, 4), (-6, 5));        // top-left down to the corridor
-            Path(Low, (-6, -2), (-6, -3), (-6, -4), (-6, -5));    // bottom-left up to the corridor
-            Path(Low, (0, 5));                                    // top-right to the hall
+            Room("TopRight", -1, 1, 6, 8, Low);
             Path(Low, (0, -5));                                   // bottom-right to the hall
-            // the long bends from the right rooms round to the far right room
-            Path(Low, (2, 7), (3, 7), (4, 7), (5, 7), (6, 7), (6, 6), (7, 6), (7, 5), (8, 5), (8, 4), (8, 3));
-            Path(Low, (2, -7), (3, -7), (4, -7), (5, -7), (6, -7), (6, -6), (7, -6), (7, -5), (8, -5), (8, -4), (8, -3));
+            Path(Low, (0, 5));                                    // top-right to the hall
             // stairs (low square, rising towards the high side)
-            Stair(-6, 1, new Vector2Int(0, -1));   // corridor down to top-left
-            Stair(-6, -1, new Vector2Int(0, 1));   // corridor down to bottom-left
-            Stair(0, 4, new Vector2Int(0, -1));    // top-right up into the hall
             Stair(0, -4, new Vector2Int(0, 1));    // bottom-right up into the hall
-            Stair(8, 2, new Vector2Int(0, -1));    // far right down to the top bend
-            Stair(8, -2, new Vector2Int(0, 1));    // far right down to the bottom bend
+            Stair(0, 4, new Vector2Int(0, -1));    // top-right up into the hall
         }
 
         private static void Room(string name, int i0, int i1, int j0, int j1, float top)
@@ -125,6 +113,21 @@ namespace HollowTower.EditorTools
         }
 
         // ------------------------------------------------------------------ menu
+        private static readonly List<(Vector3 pos, Quaternion rot, Vector3 scale)> keptCarpets = new List<(Vector3, Quaternion, Vector3)>();
+
+        // puts back the carpets as they were before the rebuild (same number of carpets only)
+        private static void RestoreCarpets()
+        {
+            var now = layout.Find("Green Carpets");
+            if (now == null || keptCarpets.Count == 0 || keptCarpets.Count != now.childCount) return;
+            for (int i = 0; i < keptCarpets.Count; i++)
+            {
+                var c = now.GetChild(i);
+                c.SetPositionAndRotation(keptCarpets[i].pos, keptCarpets[i].rot);
+                c.localScale = keptCarpets[i].scale;
+            }
+        }
+
         [MenuItem("Hollow Tower/Floor 2: Build Kerem's Layout")]
         public static void Build()
         {
@@ -136,6 +139,13 @@ namespace HollowTower.EditorTools
             panelSpots.Clear();
             candleSpots.Clear();
             MakePlan();
+
+            // 11 Dec (Kerem): carpets changed by hand (thicker, moved...) must survive a rebuild: remember them first
+            keptCarpets.Clear();
+            var oldCarpets = GameObject.Find(LayoutName + "/Green Carpets");
+            if (oldCarpets != null)
+                foreach (Transform c in oldCarpets.transform)
+                    keptCarpets.Add((c.position, c.rotation, c.localScale));
 
             foreach (var n in new[] { LayoutName, AbyssName })
             {
@@ -163,6 +173,7 @@ namespace HollowTower.EditorTools
             BuildEdges();
             BuildAltar();
             BuildDecor();
+            RestoreCarpets();
             BuildTorches();
             BuildClutter();
             BuildHaunting();
@@ -219,6 +230,10 @@ namespace HollowTower.EditorTools
             var stopper = Group(abyss, "Edge Walls (invisible)");
             var wallEnds = new Dictionary<Vector2Int, Vector2Int>(); // doubled grid point -> (walls running along x, walls running along z) ending there
             var railEnds = new HashSet<Vector2Int>();
+            // 11 Dec (Kerem, done by hand in the start room first): pillars are pulled in off the edge onto the line of
+            // the wall or railing. These hold, per point, the inward direction on each axis.
+            var wallIn = new Dictionary<Vector2Int, Vector2>();
+            var railIn = new Dictionary<Vector2Int, Vector2>();
 
             foreach (var kv in grid)
             {
@@ -258,11 +273,13 @@ namespace HollowTower.EditorTools
                         Put(walls, "Walls And Arches/Wall_Preset_03", mid, yaw);
                         var add = d.y != 0 ? new Vector2Int(1, 0) : new Vector2Int(0, 1);
                         foreach (var e in new[] { e1, e2 }) wallEnds[e] = (wallEnds.TryGetValue(e, out var k) ? k : Vector2Int.zero) + add;
+                        foreach (var e in new[] { e1, e2 }) Inward(wallIn, e, d);
                     }
                     else
                     {
                         Put(rails, "Railing And Decor/Railing_01", mid - n * 0.2f, along);
                         railEnds.Add(e1); railEnds.Add(e2);
+                        foreach (var e in new[] { e1, e2 }) Inward(railIn, e, d);
                         Stopper(stopper, mid, along, 2.5f, s.top);
                     }
                 }
@@ -273,13 +290,28 @@ namespace HollowTower.EditorTools
             {
                 var v = kv.Value;
                 if ((v.x == 2 && v.y == 0) || (v.x == 0 && v.y == 2)) continue; // two walls in a straight line: no pillar
-                Put(pillars, "Columns/Column_01", new Vector3(kv.Key.x * Cell * 0.5f, TopNear(kv.Key), kv.Key.y * Cell * 0.5f), 0f);
+                // 11 Dec (Kerem): centred on the wall (0.35 m in), 13% bigger and sunk 0.4 m
+                var shift = wallIn.TryGetValue(kv.Key, out var w) ? w * 0.35f : Vector2.zero;
+                var col = Put(pillars, "Columns/Column_01", new Vector3(kv.Key.x * Cell * 0.5f + shift.x, TopNear(kv.Key) - 0.4f, kv.Key.y * Cell * 0.5f + shift.y), 0f);
+                if (col != null) col.transform.localScale = Vector3.one * 1.13f;
             }
             foreach (var e in railEnds)
             {
                 if (wallEnds.ContainsKey(e)) continue;
-                Put(rails, "Railing And Decor/Railing_Pillar_01", new Vector3(e.x * Cell * 0.5f, TopNear(e), e.y * Cell * 0.5f), 0f);
+                // 11 Dec (Kerem): pulled in 0.17 m onto the railing line, so it no longer hangs over the edge
+                var shift = railIn.TryGetValue(e, out var r) ? r * 0.17f : Vector2.zero;
+                Put(rails, "Railing And Decor/Railing_Pillar_01", new Vector3(e.x * Cell * 0.5f + shift.x, TopNear(e), e.y * Cell * 0.5f + shift.y), 0f);
             }
+        }
+
+        // d points out of the floor across an edge ending at e: remember "inward" (-d) on that axis.
+        // Two edges pulling opposite ways on one axis cancel out (the point stays on the edge there).
+        private static void Inward(Dictionary<Vector2Int, Vector2> map, Vector2Int e, Vector2Int d)
+        {
+            var v = map.TryGetValue(e, out var have) ? have : Vector2.zero;
+            if (d.x != 0) v.x = Mathf.Approximately(v.x, d.x) ? 0f : (v.x == 0f ? -d.x : v.x);
+            if (d.y != 0) v.y = Mathf.Approximately(v.y, d.y) ? 0f : (v.y == 0f ? -d.y : v.y);
+            map[e] = v;
         }
 
         private static float TopNear(Vector2Int p)
@@ -313,21 +345,39 @@ namespace HollowTower.EditorTools
             float s = size > 0.1f ? 11f / size : 1f;
             altar.transform.localScale = new Vector3(s, 0.75f, s); // low enough to walk over (steps of ~0.25 m)
             altar.transform.position += new Vector3(-b.center.x * s, 0f, -b.center.z * s);
-            // four green braziers on the corners of the hall's carpet of light
+            // four green fire pillars on the corners of the hall's carpet of light
+            // (11 Dec, Kerem: Tala's Fire Pillar from Boss/Floor 3 instead of the candlesticks; burns green via GreenBrazier)
             foreach (var p in new[] { new Vector2(7f, 7f), new Vector2(-7f, 7f), new Vector2(7f, -7f), new Vector2(-7f, -7f) })
             {
-                Put(parent, "Columns/Pedestal_01", new Vector3(p.x, High, p.y), 0f);
-                var c = Put(parent, "Props/Candlestick_Floor_02_Lit", new Vector3(p.x, High + 1.34f, p.y), 0f);
-                Tint(c, Green, 1.4f);
+                var fp = PutAsset(parent, "Assets/Prefabs/Made Models/FirePillar.prefab", new Vector3(p.x, High, p.y), 45f);
+                if (fp != null) fp.AddComponent<GreenBrazier>();
             }
 
             // 9 Dec v4: a glowing rune ring on top that pulses, spirits rising from its edge, a green light over it
             float topY = Bounds(altar).max.y + 0.02f;
-            var runes = AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/F2Runes.mat");
             var spark = AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/F2Spark.mat");
-            Sheet(parent, "Rune Ring", runes, new Vector3(0f, topY, 0f), 8.6f);
-            var pulse = Spinner(parent, "Rune Pulse", runes, new Vector3(0f, topY + 0.01f, 0f), 8.6f, new Color(1f, 1f, 1f, 0.9f), 2.6f, 0f, false);
-            var grow = pulse.sizeOverLifetime; grow.enabled = true; grow.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.97f, 1f, 1.05f));
+            // 10 Dec v2 (Tala: the first ring looked cheap): finer drawing, every line carved into the stone (a dark layer)
+            // with a thinner, uneven glow on top; the outer rune band and the inner star turn slowly against each other
+            var carve = AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/F2RuneCarve.mat");
+            var glowOuter = AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/F2RuneGlowOuter.mat");
+            var glowInner = AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/F2RuneGlowInner.mat");
+            var carveInner = AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/F2RuneCarveInner.mat");
+            const float ringSize = 9f;
+            var outer = Group(parent, "Rune Band (turns)");
+            outer.position = new Vector3(0f, topY, 0f);
+            Sheet(outer, "Carved", carve, new Vector3(0f, topY, 0f), ringSize);
+            Sheet(outer, "Glow", glowOuter, new Vector3(0f, topY + 0.005f, 0f), ringSize);
+            outer.gameObject.AddComponent<SlowSpin>().SetSpeed(6f); // 11 Dec: livelier (was 3)
+            var inner = Group(parent, "Rune Star (turns)");
+            inner.position = new Vector3(0f, topY, 0f);
+            Sheet(inner, "Carved", carveInner, new Vector3(0f, topY + 0.002f, 0f), ringSize);
+            Sheet(inner, "Glow", glowInner, new Vector3(0f, topY + 0.007f, 0f), ringSize);
+            inner.gameObject.AddComponent<SlowSpin>().SetSpeed(-10f); // 11 Dec: was -5
+            // 11 Dec (Kerem): green rune letters float up off the ring and fade away
+            FloatingRunes(parent, new Vector3(0f, topY + 0.15f, 0f));
+            // a soft breathing glow under the lines (no second copy of the lines any more)
+            var pulse = Spinner(parent, "Rune Pulse", spark, new Vector3(0f, topY + 0.01f, 0f), 10f, new Color(Green.r, Green.g, Green.b, 0.28f), 3.2f, 0f, false);
+            var grow = pulse.sizeOverLifetime; grow.enabled = true; grow.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.9f, 1f, 1.05f));
             var rise = Mist(parent, "Altar Spirits", spark, new Vector3(0f, topY + 0.1f, 0f), new Vector3(7.5f, 0.1f, 7.5f), 0.12f, 0.35f, 0.8f, 9f, Color.Lerp(Green, LightBlue, 0.3f));
             Rising(rise, 2.5f, 4f, 0.8f, 1.6f);
             var light = new GameObject("Altar Light").AddComponent<Light>();
@@ -337,6 +387,47 @@ namespace HollowTower.EditorTools
             // 9 Dec: when the floor is cleared the ring wakes up (AltarAwakening): flash, a burst of spirits, faster pulse
             var burst = Burst(parent, "Awakening Burst", spark, new Vector3(0f, topY + 0.2f, 0f), 4f, 3f, 7f, Color.Lerp(Green, LightBlue, 0.2f));
             parent.gameObject.AddComponent<AltarAwakening>().Setup(light, pulse, rise, burst);
+        }
+
+        // 11 Dec: glowing rune letters (one of 16 on a 4x4 sheet each) rising slowly from the whole ring, drifting a
+        // little, turning slowly, in several greens; they fade in and out
+        private static void FloatingRunes(Transform parent, Vector3 pos)
+        {
+            var go = new GameObject("Floating Runes");
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(-90f, 0f, 0f); // the circle lies flat on the ring
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true; main.prewarm = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(4f, 7f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.32f, 0.62f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.3f, 1f, 0.5f), new Color(0.65f, 1f, 0.35f));
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 140;
+            var em = ps.emission; em.rateOverTime = 16f;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Circle; shape.radius = 4.2f; shape.radiusThickness = 1f;
+            var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
+            vel.x = new ParticleSystem.MinMaxCurve(-0.08f, 0.08f);
+            vel.y = new ParticleSystem.MinMaxCurve(0.25f, 0.6f);
+            vel.z = new ParticleSystem.MinMaxCurve(-0.08f, 0.08f);
+            var noise = ps.noise; noise.enabled = true; noise.strength = 0.25f; noise.frequency = 0.4f; noise.scrollSpeed = 0.3f;
+            var rot = ps.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.6f, 1f, 0.9f), 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0.8f, 0.65f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+            var sheet = ps.textureSheetAnimation; sheet.enabled = true;
+            sheet.mode = ParticleSystemAnimationMode.Grid; sheet.numTilesX = 4; sheet.numTilesY = 4;
+            sheet.animation = ParticleSystemAnimationType.WholeSheet;
+            sheet.frameOverTime = new ParticleSystem.MinMaxCurve(0f);
+            sheet.startFrame = new ParticleSystem.MinMaxCurve(0f, 15.99f / 16f);
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/F2RuneGlyphs.mat");
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         // sparks that only appear when a script calls Emit: shot up and out from a ring, then they fade
@@ -444,8 +535,7 @@ namespace HollowTower.EditorTools
             Item("Books And Alchemy/Paper_Preset_01", -12.6f, High, -9f, 110f);
             Item("Books And Alchemy/Book_03", 12.6f, High, -9f, 20f);
             // rooms the ghosts come from
-            Skull(-26.6f, Low, 33f, 170f); Skull(-29f, Low, 27.4f, 100f); Item("Books And Alchemy/Scroll_01", -27.4f, Low, 32.6f, 40f);
-            Skull(-29f, Low, -27.2f, 80f); Item("Books And Alchemy/Paper_Preset_01", -27f, Low, -33f, 0f);
+            Skull(-4.6f, Low, -26.6f, 80f); Item("Books And Alchemy/Paper_Preset_01", -3f, Low, -33f, 0f); // south room
             Skull(37f, High, -1.9f, 250f); Item("Books And Alchemy/Paper_Preset_01", 33.6f, High, -5f, 60f);
         }
 
@@ -491,18 +581,13 @@ namespace HollowTower.EditorTools
                 // cobwebs high in the two back corners (the camera looks at the north walls)
                 Web(parent, webMat, new Vector3(r.xMin + 0.83f, y, r.yMax - 0.83f), new Vector3(1f, 0f, -1f), R(1.8f, 2.6f), R(0f, 360f));
                 Web(parent, webMat, new Vector3(r.xMax - 0.83f, y, r.yMax - 0.83f), new Vector3(-1f, 0f, -1f), R(1.8f, 2.6f), R(0f, 360f));
-                // moss in the four floor corners and along the side walls
-                foreach (var c in new[] { new Vector2(r.xMin + 1.2f, r.yMax - 1.2f), new Vector2(r.xMax - 1.2f, r.yMax - 1.2f),
-                                          new Vector2(r.xMin + 1.2f, r.yMin + 1.4f), new Vector2(r.xMax - 1.2f, r.yMin + 1.4f) })
-                    Moss(parent, mossMat, new Vector3(c.x + R(-0.3f, 0.3f), y, c.y + R(-0.3f, 0.3f)), R(2.4f, 3.6f), R(0f, 360f));
+                // 10 Dec: no more moss on the floor (Kerem)
             }
-            // the hall: webs and moss in its inner corners (next to the cut corners)
+            // the hall: webs in its inner corners (next to the cut corners)
             foreach (var sx in new[] { -1f, 1f })
             {
                 Web(parent, webMat, new Vector3(sx * (14f - 0.83f), High, 10f - 0.83f), new Vector3(-sx, 0f, -1f), 2.4f, R(0f, 360f));
                 Web(parent, webMat, new Vector3(sx * (10f - 0.83f), High, 14f - 0.83f), new Vector3(-sx, 0f, -1f), 2.2f, R(0f, 360f));
-                foreach (var sz in new[] { -1f, 1f })
-                    Moss(parent, mossMat, new Vector3(sx * 12.4f, High, sz * 8.6f), R(2f, 3f), R(0f, 360f));
             }
         }
 
@@ -561,7 +646,7 @@ namespace HollowTower.EditorTools
         }
 
         // 9 Dec: the middle of the three rooms enemies come from (their carpets are gone, Kerem: not on the carpet)
-        private static readonly Vector3[] PortalSpots = { new Vector3(-24f, Low, 28f), new Vector3(-24f, Low, -28f), new Vector3(32f, High, 0f) };
+        private static readonly Vector3[] PortalSpots = { new Vector3(0f, Low, -28f), new Vector3(32f, High, 0f) }; // 10 Dec: the south room and the far right room
 
         // ------------------------------------------------------------------ 9 Dec v4: chains (some with cages) hanging from the walkway edges
         private static void BuildHangingChains()
@@ -777,23 +862,11 @@ namespace HollowTower.EditorTools
             // 9 Dec: no carpet in the three rooms enemies come from: the ghost portal sits in their middle (Kerem)
             // Carpet(carpets, new Vector3(-24f, Low, -33.4f), Vector3.forward, 2.4f); // bottom-left room
 
-            // carved panels on the walls, recoloured green, like the ones on Tala's walls
-            var panels = Group(layout, "Wall Panels");
-            WallPanel(panels, new Vector3(-44f, High, 6f), new Vector3(0, 0, 1));   // start room, north wall
-            WallPanel(panels, new Vector3(-50f, High, 0f), new Vector3(-1, 0, 0));  // start room, west wall
-            foreach (var x in new[] { -6f, 6f }) WallPanel(panels, new Vector3(x, High, 14f), new Vector3(0, 0, 1)); // hall, beside the north door
-            foreach (var z in new[] { -6f, 6f })
-            {
-                WallPanel(panels, new Vector3(-14f, High, z), new Vector3(-1, 0, 0)); // hall, beside the west door
-                WallPanel(panels, new Vector3(14f, High, z), new Vector3(1, 0, 0));   // hall, beside the east door
-            }
-            WallPanel(panels, new Vector3(-24f, Low, 34f), new Vector3(0, 0, 1));   // top-left room, north wall
-            WallPanel(panels, new Vector3(-30f, Low, -28f), new Vector3(-1, 0, 0)); // bottom-left room, west wall
-            WallPanel(panels, new Vector3(38f, High, 0f), new Vector3(1, 0, 0));    // far right room, east wall
+            // 10 Dec: the green carved panels on the walls are gone (Kerem); WallPanel() is kept but no longer used
 
             // spawn rooms: barrels, jugs and candles in a corner away from the doorways
-            // (doorways: TopLeft south+east, BottomLeft north+east, FarRight west+north+south)
-            foreach (var room in new[] { "TopLeft", "BottomLeft", "FarRight" })
+            // (doorways: BottomRight north, FarRight west)
+            foreach (var room in new[] { "BottomRight", "FarRight" })
             {
                 var r = rooms[room]; float y = TopOf(room);
                 Put(parent, "Props/Candles_03", new Vector3(r.xMin + 1.2f, y, r.yMin + 1.4f), rnd.Next(360));
@@ -825,7 +898,7 @@ namespace HollowTower.EditorTools
 
             // decor rooms: old cells with bars, a chest and barrels, lit cold blue. Props stay in the corners:
             // both rooms have doorways in the middle of three sides.
-            foreach (var room in new[] { "TopRight", "BottomRight" })
+            foreach (var room in new[] { "TopRight" }) // 10 Dec: the bottom-right room is gone
             {
                 var r = rooms[room]; float y = Low;
                 bool top = room == "TopRight";
@@ -1112,11 +1185,198 @@ namespace HollowTower.EditorTools
             chain.SetFloat("_Smoothness", 0.5f);
             EditorUtility.SetDirty(chain);
 
+            // 10 Dec: the finer altar ring (outer rune band + inner star), each as a carved (dark) and a glowing picture
+            var carveCol = new Color(0.03f, 0.06f, 0.05f, 0.75f);
+            var glowCol = new Color(0.3f, 1f, 0.4f, 0.95f); // 11 Dec (Kerem): one bright green, no colour changes
+            Particles(ArtFolder + "/F2RuneCarve.mat", RuneArt(ArtFolder + "/F2RuneOuterCarve.png", true, true), carveCol, false);
+            Particles(ArtFolder + "/F2RuneCarveInner.mat", RuneArt(ArtFolder + "/F2RuneInnerCarve.png", false, true), carveCol, false);
+            Particles(ArtFolder + "/F2RuneGlowOuter.mat", RuneArt(ArtFolder + "/F2RuneOuterGlow.png", true, false), glowCol, true);
+            Particles(ArtFolder + "/F2RuneGlowInner.mat", RuneArt(ArtFolder + "/F2RuneInnerGlow.png", false, false), glowCol, true);
+            Particles(ArtFolder + "/F2RuneGlyphs.mat", RuneGlyphSheet(ArtFolder + "/F2RuneGlyphs.png"), new Color(1f, 1f, 1f, 0.9f), true);
+
             // 9 Dec v5
             Particles(ArtFolder + "/F2Ghost.mat", Painted(ArtFolder + "/F2Ghost.png", 0), new Color(0.7f, 1f, 0.95f, 0.5f), true);
             Particles(ArtFolder + "/F2Web.mat", Painted(ArtFolder + "/F2Web.png", 1), new Color(0.9f, 0.95f, 0.92f, 0.75f), false);
             AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/F2Web.mat").SetFloat("_Cull", 0f); // seen from both sides
             Particles(ArtFolder + "/F2Moss.mat", Painted(ArtFolder + "/F2Moss.png", 2), new Color(0.2f, 0.46f, 0.15f, 0.95f), false);
+        }
+
+        // 10 Dec: the altar ring, drawn finely at 1024 px. outer: a band of 40 runes between double rings with 120 ticks
+        // round the rim; inner: an eight-pointed star in a ring, a six-pointed star, small circles and spokes.
+        // carved: wider, solid lines (the cut in the stone); glow: thin lines with a soft halo, worn unevenly.
+        private static Texture2D RuneArt(string path, bool outerPart, bool carved)
+        {
+            var have = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (have != null) return have;
+            const int N = 1024;
+            const int Glyphs = 40, Ticks = 120;
+            var rings = new List<float>();
+            var segs = new List<Vector4>();                // inner part: tested everywhere
+            var glyphSegs = new List<Vector4>[Glyphs];      // outer part: one list per rune, tested only near it
+            var circles = new List<Vector3>();              // small circles (x, y, radius)
+            if (outerPart)
+            {
+                rings.AddRange(new[] { 0.985f, 0.955f, 0.935f, 0.775f, 0.755f, 0.715f });
+                var rnd = new System.Random(17);
+                for (int k = 0; k < Glyphs; k++)
+                {
+                    glyphSegs[k] = new List<Vector4>();
+                    float a = (k + 0.5f) * Mathf.PI * 2f / Glyphs;
+                    var n = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); var t = new Vector2(-n.y, n.x);
+                    Vector2 P(float along, float up) => n * (0.855f + up) + t * along; // up: radial (-0.055..0.055), along: tangential
+                    float sx = (rnd.Next(3) - 1) * 0.012f;
+                    glyphSegs[k].Add(V(P(sx, -0.055f), P(sx, 0.055f)));               // the stem
+                    int branches = 1 + rnd.Next(3);
+                    for (int b = 0; b < branches; b++)
+                    {
+                        float y0 = (rnd.Next(3) - 1) * 0.04f, side = rnd.Next(2) == 0 ? -1f : 1f;
+                        switch (rnd.Next(4))
+                        {
+                            case 0: glyphSegs[k].Add(V(P(sx, y0), P(sx + side * 0.022f, y0 + 0.03f))); break;  // diagonal up
+                            case 1: glyphSegs[k].Add(V(P(sx, y0), P(sx + side * 0.022f, y0 - 0.03f))); break;  // diagonal down
+                            case 2: glyphSegs[k].Add(V(P(sx, y0), P(sx + side * 0.022f, y0))); break;          // straight out
+                            default: // a little chevron
+                                glyphSegs[k].Add(V(P(sx, y0 + 0.025f), P(sx + side * 0.02f, y0)));
+                                glyphSegs[k].Add(V(P(sx + side * 0.02f, y0), P(sx, y0 - 0.025f))); break;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                rings.AddRange(new[] { 0.62f, 0.6f, 0.42f, 0.12f });
+                for (int k = 0; k < 8; k++) // two squares make the eight-pointed star
+                {
+                    float a0 = k * Mathf.PI / 4f, a1 = a0 + Mathf.PI / 2f;
+                    segs.Add(V(Polar(0.6f, a0), Polar(0.6f, a1)));
+                }
+                for (int k = 0; k < 6; k++) // six-pointed star inside
+                {
+                    float a0 = Mathf.PI / 2f + k * Mathf.PI / 3f, a1 = a0 + Mathf.PI * 2f / 3f;
+                    segs.Add(V(Polar(0.42f, a0), Polar(0.42f, a1)));
+                }
+                for (int k = 0; k < 8; k++)
+                {
+                    float a = (k + 0.5f) * Mathf.PI / 4f;
+                    var c = Polar(0.51f, a); circles.Add(new Vector3(c.x, c.y, 0.032f));    // small circles between the star points
+                    segs.Add(V(Polar(0.12f, a), Polar(0.21f, a)));                         // short spokes from the middle
+                }
+                circles.Add(new Vector3(0f, 0f, 0.05f));
+            }
+
+            float core = carved ? 0.0075f : 0.0032f, edge = carved ? 0.004f : 0.002f;
+            var px = new Color[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    var p = new Vector2((x + 0.5f) / N * 2f - 1f, (y + 0.5f) / N * 2f - 1f);
+                    float r = p.magnitude;
+                    if (r > 1f || (outerPart && r < 0.68f) || (!outerPart && r > 0.66f)) continue;
+                    float d = 9f;
+                    foreach (var ring in rings) d = Mathf.Min(d, Mathf.Abs(r - ring));
+                    float ang = Mathf.Atan2(p.y, p.x); if (ang < 0f) ang += Mathf.PI * 2f;
+                    if (outerPart)
+                    {
+                        if (r > 0.955f && r < 0.985f) // ticks; every fifth one reaches down to the inner rim ring
+                        {
+                            float step = Mathf.PI * 2f / Ticks;
+                            int k = Mathf.RoundToInt(ang / step);
+                            if (k % 5 == 0 || r > 0.965f) d = Mathf.Min(d, r * Mathf.Abs(ang - k * step));
+                        }
+                        if (r > 0.78f && r < 0.93f)
+                        {
+                            int g = Mathf.FloorToInt(ang / (Mathf.PI * 2f / Glyphs));
+                            for (int o = -1; o <= 1; o++)
+                                foreach (var s in glyphSegs[((g + o) % Glyphs + Glyphs) % Glyphs]) d = Mathf.Min(d, SegDist(p, s));
+                        }
+                        // little dots between the runes
+                        float dotStep = Mathf.PI * 2f / Glyphs;
+                        int dk = Mathf.RoundToInt(ang / dotStep);
+                        d = Mathf.Min(d, Mathf.Max(0f, (p - Polar(0.855f, dk * dotStep)).magnitude - 0.006f));
+                    }
+                    else
+                    {
+                        foreach (var s in segs) d = Mathf.Min(d, SegDist(p, s));
+                        foreach (var c in circles) d = Mathf.Min(d, Mathf.Abs((p - new Vector2(c.x, c.y)).magnitude - c.z));
+                    }
+                    float a = Mathf.Clamp01((core + edge - d) / edge);
+                    if (!carved)
+                    {
+                        a = Mathf.Max(a, 0.3f * Mathf.Exp(-d / 0.012f));
+                        float u = (p.x + 1f) * 0.5f, v = (p.y + 1f) * 0.5f;
+                        a *= (0.5f + 0.5f * Mathf.PerlinNoise(u * 7f + 3f, v * 7f)) * (0.85f + 0.15f * Mathf.PerlinNoise(u * 40f, v * 40f));
+                    }
+                    if (a > 0f) px[y * N + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(a));
+                }
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, true);
+            tex.SetPixels(px); tex.Apply();
+            System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (imp != null) { imp.wrapMode = TextureWrapMode.Clamp; imp.alphaIsTransparency = true; imp.maxTextureSize = 1024; imp.anisoLevel = 4; imp.SaveAndReimport(); }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        // 11 Dec: 16 glowing rune letters on a 4x4 sheet (1024 px, 256 px each) for the floating runes
+        private static Texture2D RuneGlyphSheet(string path)
+        {
+            var have = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (have != null) return have;
+            const int N = 1024, C = 256;
+            var px = new Color[N * N];
+            var rnd = new System.Random(29);
+            for (int k = 0; k < 16; k++)
+            {
+                var segs = new List<Vector4>();
+                var rings = new List<Vector3>();
+                float sx = (rnd.Next(3) - 1) * 0.12f;
+                segs.Add(V(new Vector2(sx, -0.7f), new Vector2(sx, 0.7f)));          // stem
+                int branches = 2 + rnd.Next(3);
+                for (int b = 0; b < branches; b++)
+                {
+                    float y0 = (rnd.Next(5) - 2) * 0.3f, side = rnd.Next(2) == 0 ? -1f : 1f;
+                    switch (rnd.Next(5))
+                    {
+                        case 0: segs.Add(V(new Vector2(sx, y0), new Vector2(sx + side * 0.45f, y0 + 0.4f))); break;
+                        case 1: segs.Add(V(new Vector2(sx, y0), new Vector2(sx + side * 0.45f, y0 - 0.4f))); break;
+                        case 2: segs.Add(V(new Vector2(sx, y0), new Vector2(sx + side * 0.45f, y0))); break;
+                        case 3: segs.Add(V(new Vector2(sx, y0 + 0.3f), new Vector2(sx + side * 0.4f, y0)));
+                                segs.Add(V(new Vector2(sx + side * 0.4f, y0), new Vector2(sx, y0 - 0.3f))); break;
+                        default: rings.Add(new Vector3(sx + side * 0.3f, y0, 0.16f)); break;
+                    }
+                }
+                int ox = (k % 4) * C, oy = (k / 4) * C;
+                for (int y = 0; y < C; y++)
+                    for (int x = 0; x < C; x++)
+                    {
+                        var p = new Vector2((x + 0.5f) / C * 2f - 1f, (y + 0.5f) / C * 2f - 1f) * 1.15f;
+                        float d = 9f;
+                        foreach (var sg in segs) d = Mathf.Min(d, SegDist(p, sg));
+                        foreach (var c in rings) d = Mathf.Min(d, Mathf.Abs((p - new Vector2(c.x, c.y)).magnitude - c.z));
+                        float a = Mathf.Clamp01((0.075f - d) / 0.035f);                 // the line
+                        a = Mathf.Max(a, 0.45f * Mathf.Exp(-d / 0.09f));               // its glow
+                        a *= Mathf.Clamp01((1.1f - Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y))) * 6f); // nothing at the tile edges
+                        if (a > 0.004f) px[(oy + y) * N + ox + x] = new Color(1f, 1f, 1f, a);
+                    }
+            }
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, true);
+            tex.SetPixels(px); tex.Apply();
+            System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (imp != null) { imp.wrapMode = TextureWrapMode.Clamp; imp.alphaIsTransparency = true; imp.maxTextureSize = 1024; imp.SaveAndReimport(); }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        private static Vector4 V(Vector2 a, Vector2 b) => new Vector4(a.x, a.y, b.x, b.y);
+        private static Vector2 Polar(float r, float a) => new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+        private static float SegDist(Vector2 p, Vector4 s)
+        {
+            var A = new Vector2(s.x, s.y); var ab = new Vector2(s.z, s.w) - A;
+            float h = Mathf.Clamp01(Vector2.Dot(p - A, ab) / ab.sqrMagnitude);
+            return (p - A - ab * h).magnitude;
         }
 
         // 0: a ghost (round head, body trailing into wisps, dark eyes), 1: a cobweb, 2: a blotch of moss
