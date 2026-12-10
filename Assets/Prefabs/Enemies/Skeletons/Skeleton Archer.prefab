@@ -114,6 +114,9 @@ MonoBehaviour:
   specialCooldown: 9
   minionPrefab: {fileID: 0}
   magicColor: {r: 0.6, g: 0.3, b: 1, a: 1}
+  magicBoltVfx: {fileID: 0}
+  magicBoltHitVfx: {fileID: 0}
+  arrowVfx: {fileID: 5725627847070615661, guid: d8cb5d16a943a8c4eabae2f704c0a127, type: 3}
 --- !u!114 &2301599557425603957
 MonoBehaviour:
   m_ObjectHideFlags: 0

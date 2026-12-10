@@ -17,6 +17,10 @@
 //
 // Frozen or stunned during a special cancels it, like the normal attacks. All numbers are on the prefab
 // (special cooldown) or in its EnemyData (damage, speed, windup).
+// 10 Dec (later): effects (SkeletonVfx, added on its own): spawn burst, glowing eyes, the weapon hand glows
+// before a special, trails on leaps and charges, bone chips when hit, a soul wisp on death.
+// The Mage's bolts use the Lightning spell's effect (magicBoltVfx, set by Make Skeleton Monsters); the Archer shoots
+// the pack's arrow model (arrowVfx) with a short pale streak.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -38,12 +42,18 @@ namespace HollowTower.Enemies
         public GameObject minionPrefab;
         [Tooltip("Colour of magic (Mage bolts, Bone Rain, King's circles).")]
         public Color magicColor = new Color(0.6f, 0.3f, 1f);
+        [Tooltip("Mage: effect for the magic bolt (Make Skeleton Monsters puts the Lightning spell's effect here).")]
+        public GameObject magicBoltVfx;
+        public GameObject magicBoltHitVfx;
+        [Tooltip("Archer: the arrow model it shoots (ArrowVisual, made by Make Skeleton Monsters).")]
+        public GameObject arrowVfx;
 
         private static readonly List<SkeletonEnemy> All = new List<SkeletonEnemy>();
         private static readonly Color ArrowColor = new Color(0.95f, 0.9f, 0.75f);
         private static readonly Color Gold = new Color(1f, 0.8f, 0.3f);
 
         private Animator animator;
+        private SkeletonVfx vfx;
         private float specialLeft, cryLeft, empowerLeft;
         private bool doingSpecial, shootNext, kingSummonNext = true;
         private int combo;
@@ -62,6 +72,9 @@ namespace HollowTower.Enemies
             if (animator != null) { animator.applyRootMotion = false; animator.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
             specialLeft = Random.Range(2.5f, specialCooldown);
             cryLeft = Random.Range(6f, 12f);
+            vfx = GetComponent<SkeletonVfx>();
+            if (vfx == null) vfx = gameObject.AddComponent<SkeletonVfx>();
+            vfx.color = SkeletonVfx.ColorFor(kind);
         }
 
         private void OnEnable() => All.Add(this);
@@ -73,8 +86,9 @@ namespace HollowTower.Enemies
             health.OnDamaged += (amount, source) =>
             {
                 if (!doingSpecial && State != EnemyState.Attack && !health.IsDead) Play("Hit", 0.05f);
+                if (!health.IsDead) vfx.Hit();
             };
-            health.OnDied += killer => Play("Death", 0.1f);
+            health.OnDied += killer => { Play("Death", 0.1f); vfx.Death(); };
         }
 
         protected override void Update()
@@ -166,6 +180,7 @@ namespace HollowTower.Enemies
             telegraphs.Clear();
             if (doingSpecial) EndLeap();
             doingSpecial = false;
+            if (vfx != null) { vfx.StopCharge(); vfx.Trail(false); }
         }
 
         private void HideSwing()
@@ -233,10 +248,13 @@ namespace HollowTower.Enemies
             if (NavMesh.SamplePosition(target, out NavMeshHit hit, 2f, NavMesh.AllAreas)) target = hit.position;
             FaceNow(target);
             Play("Special", 0.1f); // roar
+            vfx.Charge(0.6f);
             telegraphs.Add(AttackTelegraph.Show(target, 2f, 1.15f, transform));
             yield return new WaitForSeconds(0.6f);
 
             Play("Attack", 0.05f);
+            vfx.StopCharge();
+            vfx.Trail(true);
             Vector3 from = transform.position;
             agent.enabled = false;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.55f)
@@ -247,6 +265,7 @@ namespace HollowTower.Enemies
                 yield return null;
             }
             transform.position = target;
+            vfx.Trail(false);
             EndLeap();
             HideTelegraphs();
             HitPlayer(target, 2f, 1.6f);
@@ -273,10 +292,12 @@ namespace HollowTower.Enemies
             for (int i = 1; i <= 4; i++)
                 telegraphs.Add(AttackTelegraph.Show(transform.position + dir * (length * i / 4f), 1.1f, 0.75f, transform));
             Play("Special", 0.1f); // brace behind the shield
+            vfx.Charge(0.75f);
             yield return new WaitForSeconds(0.75f);
             HideTelegraphs();
 
             Play("Charge", 0.05f);
+            vfx.Trail(true);
             bool hitDone = false;
             for (float t = 0f; t < 0.5f; t += Time.deltaTime)
             {
@@ -291,6 +312,7 @@ namespace HollowTower.Enemies
                 }
                 yield return null;
             }
+            vfx.Trail(false);
             Play("Kick", 0.05f);
             yield return new WaitForSeconds(0.25f);
             if (!hitDone) HitPlayer(transform.position + transform.forward * 0.9f, 1.2f, 0.8f);
@@ -301,6 +323,7 @@ namespace HollowTower.Enemies
         private IEnumerator GroundSlam(float radius, float windup, float damage, string anim)
         {
             telegraphs.Add(AttackTelegraph.Show(transform.position, radius, windup, transform));
+            vfx.Charge(windup);
             yield return new WaitForSeconds(windup * 0.45f);
             Play(anim, 0.1f);
             yield return new WaitForSeconds(windup * 0.55f);
@@ -325,6 +348,7 @@ namespace HollowTower.Enemies
         private IEnumerator WarCry()
         {
             Play("Buff", 0.1f);
+            vfx.Charge(0.6f);
             yield return new WaitForSeconds(0.6f);
             SpellFX.Flash(transform.position + Vector3.up * 2f, Gold, 4f, 10f, 0.5f);
             foreach (var s in All)
@@ -341,6 +365,7 @@ namespace HollowTower.Enemies
         {
             FaceNow(player.position);
             Play("Attack", 0.1f); // draw
+            vfx.Charge(0.9f);
             yield return new WaitForSeconds(0.9f);
             Play("Release", 0.05f);
             for (int i = -2; i <= 2; i++) Shoot(i * 12f, 0.8f);
@@ -351,6 +376,7 @@ namespace HollowTower.Enemies
         private IEnumerator BoneRain()
         {
             Play("Channel", 0.15f);
+            vfx.Charge(1.3f);
             var spots = new List<Vector3> { player.position };
             for (int i = 0; i < 2; i++)
             {
@@ -379,6 +405,7 @@ namespace HollowTower.Enemies
         private IEnumerator RaiseTheDead()
         {
             Play("Cast", 0.15f);
+            vfx.Charge(1.4f);
             var spots = new List<Vector3>();
             for (int i = 0; i < 2; i++)
             {
@@ -410,7 +437,19 @@ namespace HollowTower.Enemies
             Vector3 origin = transform.position + Vector3.up * 1.3f + transform.forward * 0.6f;
             Vector3 target = player.position; target.y = origin.y;
             Vector3 dir = Quaternion.Euler(0f, angle, 0f) * (target - origin);
-            EnemyProjectile.Spawn(origin, dir, 16f, 0.15f, Damage * damageScale, ArrowColor, gameObject);
+            // 10 Dec: a real arrow model (not a glowing ball), with a short pale streak behind it.
+            var arrow = EnemyProjectile.Spawn(origin, dir, 16f, 0.15f, Damage * damageScale, ArrowColor, gameObject, arrowVfx, null, 1f);
+            if (arrow != null)
+            {
+                var tr = arrow.gameObject.AddComponent<TrailRenderer>();
+                tr.time = 0.09f; tr.widthMultiplier = 0.035f; tr.material = SpellFX.Additive();
+                tr.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+                var g = new Gradient();
+                g.SetKeys(new[] { new GradientColorKey(new Color(0.9f, 0.88f, 0.8f), 0f), new GradientColorKey(new Color(0.9f, 0.88f, 0.8f), 1f) },
+                          new[] { new GradientAlphaKey(0.35f, 0f), new GradientAlphaKey(0f, 1f) });
+                tr.colorGradient = g;
+                tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
         }
 
         private void ShootBolt(float angle)
@@ -419,8 +458,10 @@ namespace HollowTower.Enemies
             Vector3 origin = transform.position + Vector3.up * 1.4f + transform.forward * 0.7f;
             Vector3 target = player.position; target.y = origin.y;
             Vector3 dir = Quaternion.Euler(0f, angle, 0f) * (target - origin);
+            var boltVfx = data.projectileVfx != null ? data.projectileVfx : magicBoltVfx;
+            var boltHit = data.projectileHitVfx != null ? data.projectileHitVfx : magicBoltHitVfx;
             EnemyProjectile.Spawn(origin, dir, data.projectileSpeed, data.projectileRadius, Damage, magicColor, gameObject,
-                                  data.projectileVfx, data.projectileHitVfx, data.projectileVfxScale);
+                                  boltVfx, boltHit, data.projectileVfx != null ? data.projectileVfxScale : 0.8f);
             SpellFX.Flash(origin, magicColor, 2f, 3f, 0.15f);
         }
 

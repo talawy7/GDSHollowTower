@@ -15,6 +15,10 @@
 //     SkeletonEnemy, EnemyAnimator for the hit / frozen tint). Put them in a FloorData wave to use them.
 //   Nothing in any scene is changed. Safe to run again.
 // Hollow Tower > Debug > Spawn Skeletons Near Player (Play mode): one of each, to try them out.
+// 10 Dec (later): Prefabs/Enemies/Skeletons/ArrowVisual.prefab: the pack's Arrow model, turned so its tip points
+//   forward (+Z) and about 0.9 m long. The Archer shoots it instead of a plain glowing ball.
+// 10 Dec (later): the FBX files are only re-imported when their settings change (no repeated pack warnings).
+// 10 Dec (later): the Mage's bolts get the Lightning spell's effect (Data/Elements, ElementData.projectile).
 
 using System.Collections.Generic;
 using HollowTower.Data;
@@ -229,6 +233,15 @@ namespace HollowTower.EditorTools
             enemy.kind = k.kind;
             enemy.specialCooldown = k.special;
             if (k.kind == SkeletonKind.King) enemy.minionPrefab = brute;
+            if (k.kind == SkeletonKind.Archer) enemy.arrowVfx = MakeArrowVisual();
+            if (k.kind == SkeletonKind.Mage)
+                foreach (var g in AssetDatabase.FindAssets("t:ElementData"))
+                {
+                    var ed = AssetDatabase.LoadAssetAtPath<ElementData>(AssetDatabase.GUIDToAssetPath(g));
+                    if (ed == null || ed.type != ElementType.Lightning || ed.projectile == null) continue;
+                    enemy.magicBoltVfx = ed.projectile.vfx;
+                    enemy.magicBoltHitVfx = ed.projectile.hitVfx;
+                }
             var so = new SerializedObject(enemy);
             so.FindProperty("data").objectReferenceValue = data;
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -242,6 +255,61 @@ namespace HollowTower.EditorTools
             ao.ApplyModifiedPropertiesWithoutUndo();
 
             string path = $"{PrefabDir}/Skeleton {k.name}.prefab";
+            var saved = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return saved;
+        }
+
+        /// <summary>The pack's arrow, tip pointing +Z, ~0.9 m long, centred. Saved as ArrowVisual.prefab.</summary>
+        private static GameObject MakeArrowVisual()
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(Pack + "/SkeletonArcher/Prefab/Arrow.prefab");
+            if (src == null) return null;
+            var root = new GameObject("ArrowVisual");
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            inst.transform.SetParent(root.transform, false);
+            foreach (var c in inst.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+            foreach (var rb in inst.GetComponentsInChildren<Rigidbody>()) Object.DestroyImmediate(rb);
+
+            // All the arrow's points, in the root's space.
+            var pts = new List<Vector3>();
+            foreach (var mf in inst.GetComponentsInChildren<MeshFilter>())
+                if (mf.sharedMesh != null)
+                    foreach (var v in mf.sharedMesh.vertices) pts.Add(root.transform.InverseTransformPoint(mf.transform.TransformPoint(v)));
+            foreach (var sm in inst.GetComponentsInChildren<SkinnedMeshRenderer>())
+                if (sm.sharedMesh != null)
+                    foreach (var v in sm.sharedMesh.vertices) pts.Add(root.transform.InverseTransformPoint(sm.transform.TransformPoint(v)));
+            if (pts.Count == 0) { Object.DestroyImmediate(root); return null; }
+
+            Vector3 min = pts[0], max = pts[0];
+            foreach (var p in pts) { min = Vector3.Min(min, p); max = Vector3.Max(max, p); }
+            Vector3 size = max - min;
+            int axis = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
+            float lo = min[axis], hi = max[axis], len = Mathf.Max(0.0001f, hi - lo);
+            // The feathers are the wider end, so the tip is the other end.
+            float WidthNear(float end)
+            {
+                float w = 0f;
+                foreach (var p in pts)
+                    if (Mathf.Abs(p[axis] - end) < len * 0.15f)
+                    {
+                        var q = p; q[axis] = 0f;
+                        Vector3 c = (min + max) * 0.5f; c[axis] = 0f;
+                        w = Mathf.Max(w, (q - c).magnitude);
+                    }
+                return w;
+            }
+            float tipSign = WidthNear(hi) <= WidthNear(lo) ? 1f : -1f;
+            Vector3 dir = Vector3.zero; dir[axis] = tipSign;
+
+            float scale = 0.9f / len;
+            Vector3 centre = (min + max) * 0.5f;
+            var rot = Quaternion.FromToRotation(dir, Vector3.forward);
+            inst.transform.localRotation = rot * inst.transform.localRotation;
+            inst.transform.localScale = inst.transform.localScale * scale;
+            inst.transform.localPosition = rot * (inst.transform.localPosition - centre) * scale;
+
+            string path = PrefabDir + "/ArrowVisual.prefab";
             var saved = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             return saved;
@@ -274,14 +342,18 @@ namespace HollowTower.EditorTools
             {
                 var clips = imp.clipAnimations;
                 if (clips == null || clips.Length == 0) clips = imp.defaultClipAnimations;
+                bool changed = imp.clipAnimations == null || imp.clipAnimations.Length == 0;
                 foreach (var c in clips)
                 {
-                    c.loopTime = loopClips.Contains(Short(c.name).ToLowerInvariant());
+                    bool loop = loopClips.Contains(Short(c.name).ToLowerInvariant());
+                    if (c.loopTime != loop || !c.lockRootRotation || !c.lockRootHeightY || !c.lockRootPositionXZ
+                        || !c.keepOriginalOrientation || !c.keepOriginalPositionY || !c.keepOriginalPositionXZ) changed = true;
+                    c.loopTime = loop;
                     c.lockRootRotation = c.lockRootHeightY = c.lockRootPositionXZ = true;
                     c.keepOriginalOrientation = c.keepOriginalPositionY = c.keepOriginalPositionXZ = true;
                 }
-                imp.clipAnimations = clips;
-                imp.SaveAndReimport();
+                // 10 Dec: only re-import when something changed (each re-import repeats the pack's own FBX warnings).
+                if (changed) { imp.clipAnimations = clips; imp.SaveAndReimport(); }
             }
 
             var all = new List<AnimationClip>();
