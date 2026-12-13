@@ -3,6 +3,7 @@
 // 9 Dec: Claude made the element slots skip a missing slot instead of throwing every frame.
 // 10 Dec: Claude: during the Warden fight the floor line says "The Warden", not "Cleared".
 // 11 Dec: Claude: removed the Dodge (Space) icon next to the skill icons (Tala asked). Dodge itself is unchanged.
+// 12 Dec: Claude: no health bar in the tutorial room (Tala: the player doesn't need it there; you can't die there).
 //
 // The in-game HUD (GDD 5.x), built with Unity UI and Tala's icons. It creates itself
 // in any scene that has a player — nothing to place.
@@ -51,6 +52,7 @@ namespace HollowTower.UI
         private readonly Slot[] qChooserSlots = new Slot[2];
         private RectTransform skillBar;   // hidden in the Cell (no spells there)
         private RectTransform healthBox;  // hidden in the Cell too
+        private bool inTutorial;          // 12 Dec: and in the tutorial room
         private readonly Slot[] chooserSlots = new Slot[3];
         private float trail = 1f;
 
@@ -131,6 +133,7 @@ namespace HollowTower.UI
             UIFactory.Stretch(root);
 
             BuildHealth(theme);
+            inTutorial = FindAnyObjectByType<HollowTower.Tutorial.TutorialManager>() != null; // 12 Dec: no health bar there
             BuildTopRight(theme);
             BuildBottom(theme);
         }
@@ -356,7 +359,8 @@ namespace HollowTower.UI
             // No fighting in the Cell, so no spell bar or health bar either.
             bool inCell = RunManager.Exists && RunManager.Instance.InCell;
             if (skillBar != null && skillBar.gameObject.activeSelf == inCell) skillBar.gameObject.SetActive(!inCell);
-            if (healthBox != null && healthBox.gameObject.activeSelf == inCell) healthBox.gameObject.SetActive(!inCell);
+            bool hideHp = inCell || inTutorial;
+            if (healthBox != null && healthBox.gameObject.activeSelf == hideHp) healthBox.gameObject.SetActive(!hideHp);
             if (inCell) return;
             UpdateHealth();
 

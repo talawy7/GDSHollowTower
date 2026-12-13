@@ -21,7 +21,10 @@ MonoBehaviour:
       count: 1
       eliteChance: 0
     - enemyPrefab: {fileID: 6922100515769281882, guid: 18983d300543ac7428b9e7cf422efdbc, type: 3}
-      count: 3
+      count: 2
+      eliteChance: 0
+    - enemyPrefab: {fileID: 6485854761421887454, guid: 29962e9d46387714a8f0742ba65d9595, type: 3}
+      count: 1
       eliteChance: 0
     startNextWhenRemaining: 0
   - note: patrol
@@ -38,6 +41,12 @@ MonoBehaviour:
     - enemyPrefab: {fileID: 2060995778277458693, guid: 77b18520ef2348545a2c2458a6b490a7, type: 3}
       count: 2
       eliteChance: 0.5
+    - enemyPrefab: {fileID: 4889011392540973249, guid: f91981b6249892f47b234ffe4da050ce, type: 3}
+      count: 1
+      eliteChance: 0
+    - enemyPrefab: {fileID: 6485854761421887454, guid: 29962e9d46387714a8f0742ba65d9595, type: 3}
+      count: 1
+      eliteChance: 0
     startNextWhenRemaining: 0
   timeBeforeFirstWave: 2
   timeBetweenWaves: 2.5

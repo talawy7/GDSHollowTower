@@ -8,6 +8,10 @@
 //   CinematicBars  : black bars at the top and bottom during his entrance cutscene.
 //   BossHealthBar  : "THE WARDEN" bar at the top of the screen, with his current element
 //                    and a mark at half health (phase 2).
+// 12 Dec (Tala): his talk box is a Warden version of Tala's Scribe frame without any picture:
+//   Resources/UI/Warden/WardenDialogFrame.png (ash parchment, crimson vines, "The Warden" banner, no photo
+//   window). His line types across the left part; your two answers are dark red buttons on the right
+//   (WardenButton.png). Without the art it falls back to subtitles at the bottom.
 
 using System;
 using HollowTower.Core;
@@ -39,10 +43,7 @@ namespace HollowTower.Enemies.Boss
     {
         public static bool IsOpen { get; private set; }
 
-        private static readonly Color Box = new Color(0.07f, 0.03f, 0.08f, 0.96f);
-        private static readonly Color Border = new Color(0.55f, 0.12f, 0.1f, 1f);
         private static readonly Color NameColor = new Color(1f, 0.35f, 0.25f, 1f);
-        private static readonly Color TextColor = new Color(0.93f, 0.88f, 0.85f, 1f);
 
         private WardenScript script;
         private Action onDone;
@@ -53,6 +54,7 @@ namespace HollowTower.Enemies.Boss
         private int index;           // which line
         private int stage;           // 0 lines, 1 choosing, 2 reply, 3 last line
         private float openedAt;
+        private bool art;
 
         public static void Open(WardenScript script, Action onDone)
         {
@@ -64,43 +66,139 @@ namespace HollowTower.Enemies.Boss
             d.script = script ?? new WardenScript();
             d.onDone = onDone;
             d.openedAt = Time.unscaledTime;
-            d.Build();
+            var frameArt = Resources.Load<Sprite>("UI/Warden/WardenDialogFrame");
+            if (frameArt != null) d.BuildArt(frameArt); else d.Build();
             d.SetLine(d.script.lines.Length > 0 ? d.script.lines[0] : "...");
         }
 
+        private static readonly Color Cream = new Color(0.97f, 0.93f, 0.9f, 1f);
+        private static readonly Color Hover = new Color(1f, 0.75f, 0.45f, 1f);
+
         private void Build()
         {
-            var dim = UIFactory.Image(transform, "Dim", new Color(0f, 0f, 0f, 0.3f));
-            UIFactory.Stretch(dim.rectTransform);
+            // Subtitles: no box, no picture (12 Dec).
+            var root = UIFactory.Rect(transform, "Subtitles");
+            root.anchorMin = root.anchorMax = root.pivot = new Vector2(0.5f, 0f);
+            root.anchoredPosition = new Vector2(0f, 18f);
+            root.sizeDelta = new Vector2(1500f, 200f);
 
-            var border = UIFactory.Image(transform, "Border", Border);
-            var br = border.rectTransform;
-            br.anchorMin = br.anchorMax = br.pivot = new Vector2(0.5f, 0f);
-            br.anchoredPosition = new Vector2(0f, 40f);
-            br.sizeDelta = new Vector2(1500f, 300f);
-            var box = UIFactory.Image(border.transform, "Box", Box);
-            UIFactory.Stretch(box.rectTransform, 4f);
-
-            var name = UIFactory.Label(box.transform, "THE WARDEN", 38, NameColor, TextAnchor.UpperLeft, FontStyle.Bold);
+            var name = UIFactory.Label(root, "THE WARDEN", 24, NameColor, TextAnchor.UpperCenter, FontStyle.Bold);
+            Soft(name);
             var nr = name.rectTransform;
-            nr.anchorMin = new Vector2(0f, 1f); nr.anchorMax = new Vector2(1f, 1f); nr.pivot = new Vector2(0f, 1f);
-            nr.offsetMin = new Vector2(40f, -70f); nr.offsetMax = new Vector2(-40f, -20f);
+            nr.anchorMin = new Vector2(0f, 1f); nr.anchorMax = new Vector2(1f, 1f); nr.pivot = new Vector2(0.5f, 1f);
+            nr.sizeDelta = new Vector2(0f, 32f); nr.anchoredPosition = Vector2.zero;
 
-            lineText = UIFactory.Label(box.transform, "", 32, TextColor, TextAnchor.UpperLeft);
+            lineText = UIFactory.Label(root, "", 38, Cream, TextAnchor.UpperCenter);
+            Soft(lineText);
             var lr = lineText.rectTransform;
-            lr.anchorMin = new Vector2(0f, 0f); lr.anchorMax = new Vector2(1f, 1f);
-            lr.offsetMin = new Vector2(40f, 60f); lr.offsetMax = new Vector2(-40f, -80f);
+            lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one;
+            lr.offsetMin = new Vector2(0f, 30f); lr.offsetMax = new Vector2(0f, -38f);
 
-            hint = UIFactory.Label(box.transform, "", 22, new Color(1f, 1f, 1f, 0.45f), TextAnchor.LowerRight);
+            hint = UIFactory.Label(root, "", 20, new Color(1f, 1f, 1f, 0.45f), TextAnchor.LowerCenter, FontStyle.Italic);
             var hr = hint.rectTransform;
-            hr.anchorMin = new Vector2(0f, 0f); hr.anchorMax = new Vector2(1f, 0f); hr.pivot = new Vector2(1f, 0f);
-            hr.offsetMin = new Vector2(40f, 16f); hr.offsetMax = new Vector2(-30f, 50f);
+            hr.anchorMin = new Vector2(0f, 0f); hr.anchorMax = new Vector2(1f, 0f); hr.pivot = new Vector2(0.5f, 0f);
+            hr.sizeDelta = new Vector2(0f, 28f); hr.anchoredPosition = Vector2.zero;
 
             answers = UIFactory.Rect(transform, "Answers");
             answers.anchorMin = answers.anchorMax = answers.pivot = new Vector2(0.5f, 0f);
-            answers.anchoredPosition = new Vector2(0f, 360f);
-            answers.sizeDelta = new Vector2(900f, 150f);
-            UIFactory.VerticalList(answers, 12f, 0, TextAnchor.LowerCenter);
+            answers.anchoredPosition = new Vector2(0f, 230f);
+            answers.sizeDelta = new Vector2(900f, 130f);
+            UIFactory.VerticalList(answers, 10f, 0, TextAnchor.LowerCenter);
+        }
+
+        private static void Soft(Text text)
+        {
+            var o = text.gameObject.AddComponent<Outline>();
+            o.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            o.effectDistance = new Vector2(1.5f, -1.5f);
+            var sh = text.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.6f);
+            sh.effectDistance = new Vector2(2f, -3f);
+        }
+
+        /// <summary>An answer as text: "◆ Because I'm innocent." that lights up on hover.</summary>
+        private void TextAnswer(string label, Action onClick)
+        {
+            var txt = UIFactory.Label(answers, "\u25C6  " + label, 32, Cream, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Soft(txt);
+            txt.raycastTarget = true;
+            var b = txt.gameObject.AddComponent<Button>();
+            b.targetGraphic = txt;
+            var c = b.colors;
+            c.normalColor = Color.white;
+            c.highlightedColor = Hover;
+            c.selectedColor = Color.white;
+            c.pressedColor = new Color(0.8f, 0.5f, 0.3f);
+            c.fadeDuration = 0.08f;
+            b.colors = c;
+            b.onClick.AddListener(() => onClick());
+            UIFactory.Size(txt, 900, 50);
+        }
+
+        // ---------- the box (12 Dec) ----------
+        // Placed in the picture's own pixels (2172 x 724, 0,0 = top-left), like the Scribe's box.
+        private const float ArtW = 2172f, ArtH = 724f;
+        private static readonly Color Ink = new Color(0.17f, 0.04f, 0.06f, 1f);
+        private static readonly Color InkSoft = new Color(0.32f, 0.08f, 0.1f, 0.75f);
+
+        private void BuildArt(Sprite frameArt)
+        {
+            art = true;
+            var dim = UIFactory.Image(transform, "Dim", new Color(0f, 0f, 0f, 0.3f));
+            UIFactory.Stretch(dim.rectTransform);
+
+            float scale = 1100f / ArtW;
+            var outer = UIFactory.Rect(transform, "Box");
+            outer.anchorMin = outer.anchorMax = outer.pivot = new Vector2(0.5f, 0f);
+            outer.anchoredPosition = new Vector2(0f, 14f);
+            outer.sizeDelta = new Vector2(ArtW, ArtH) * scale;
+            outer.gameObject.AddComponent<PopIn>();
+            var box = UIFactory.Rect(outer, "Art");
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0.5f);
+            box.sizeDelta = new Vector2(ArtW, ArtH);
+            box.localScale = Vector3.one * scale;
+
+            var frame = UIFactory.Image(box, "Frame", Color.white, frameArt);
+            frame.raycastTarget = false;
+            UIFactory.Stretch(frame.rectTransform);
+
+            lineText = UIFactory.Label(box, "", 52, Ink, TextAnchor.UpperLeft);
+            Place(lineText.rectTransform, 190, 260, 1100, 300);
+            lineText.resizeTextForBestFit = true; lineText.resizeTextMinSize = 34; lineText.resizeTextMaxSize = 52;
+            lineText.lineSpacing = 1.05f;
+
+            hint = UIFactory.Label(box, "", 34, InkSoft, TextAnchor.MiddleCenter, FontStyle.Italic);
+            Place(hint.rectTransform, 1350, 300, 660, 120);
+
+            answers = UIFactory.Rect(box, "Answers");
+            Place(answers, 1350, 180, 660, 360);
+            UIFactory.VerticalList(answers, 24f, 0, TextAnchor.MiddleCenter);
+        }
+
+        private static void Place(RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
+            rt.pivot = new Vector2(0, 1);
+            rt.anchoredPosition = new Vector2(x, -y);
+            rt.sizeDelta = new Vector2(w, h);
+        }
+
+        private void ArtAnswer(string label, Action onClick)
+        {
+            var sprite = Resources.Load<Sprite>("UI/Warden/WardenButton");
+            var img = UIFactory.Image(answers, "Answer", sprite != null ? Color.white : new Color(0.3f, 0.05f, 0.07f), sprite);
+            var b = img.gameObject.AddComponent<Button>();
+            b.targetGraphic = img;
+            var c = b.colors;
+            c.highlightedColor = new Color(1f, 0.75f, 0.75f);
+            c.pressedColor = new Color(0.7f, 0.55f, 0.55f);
+            b.colors = c;
+            b.onClick.AddListener(() => onClick());
+            var txt = UIFactory.Label(img.transform, label, 38, new Color(1f, 0.9f, 0.86f));
+            UIFactory.Stretch(txt.rectTransform, 4f);
+            txt.rectTransform.offsetMin = new Vector2(90, 4); txt.rectTransform.offsetMax = new Vector2(-90, -4);
+            while (txt.preferredWidth > 643 - 180 && txt.fontSize > 18) txt.fontSize--;
+            UIFactory.Size(img, 643, 85);
         }
 
         private void SetLine(string text)
@@ -143,8 +241,8 @@ namespace HollowTower.Enemies.Boss
                 index++;
                 if (index < script.lines.Length) { SetLine(script.lines[index]); return; }
                 stage = 1;
-                UIFactory.Size(UIFactory.Button(answers, script.answerA, () => Answer(script.replyA), 28), -1, 64);
-                UIFactory.Size(UIFactory.Button(answers, script.answerB, () => Answer(script.replyB), 28), -1, 64);
+                if (art) { ArtAnswer(script.answerA, () => Answer(script.replyA)); ArtAnswer(script.answerB, () => Answer(script.replyB)); }
+                else { TextAnswer(script.answerA, () => Answer(script.replyA)); TextAnswer(script.answerB, () => Answer(script.replyB)); }
                 return;
             }
             if (stage == 2) { stage = 3; SetLine(script.lastLine); return; }

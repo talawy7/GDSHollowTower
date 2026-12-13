@@ -18,7 +18,10 @@ MonoBehaviour:
   - note: guards
     enemies:
     - enemyPrefab: {fileID: 6922100515769281882, guid: 18983d300543ac7428b9e7cf422efdbc, type: 3}
-      count: 4
+      count: 3
+      eliteChance: 0
+    - enemyPrefab: {fileID: 6485854761421887454, guid: 29962e9d46387714a8f0742ba65d9595, type: 3}
+      count: 1
       eliteChance: 0
     startNextWhenRemaining: 0
   - note: the warden
@@ -27,7 +30,10 @@ MonoBehaviour:
       count: 1
       eliteChance: 1
     - enemyPrefab: {fileID: 2112124522366550668, guid: 458a57560bc2b804896d152b5bebb308, type: 3}
-      count: 3
+      count: 2
+      eliteChance: 0
+    - enemyPrefab: {fileID: 4889011392540973249, guid: f91981b6249892f47b234ffe4da050ce, type: 3}
+      count: 1
       eliteChance: 0
     startNextWhenRemaining: 0
   timeBeforeFirstWave: 2

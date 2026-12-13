@@ -1,6 +1,10 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // 5 Dec: Claude added sound calls (see Scripts/Audio).
+// 12 Dec (Tala): new look, plain text only (no boxes): the Scribe's line at the top middle (her name
+//   small above it, typed out), and what to do on the left side, in the middle: "LESSON 2 OF 12 - DODGE",
+//   the task, and diamond pips (done / now / to come). A finished task flashes gold. Text has a soft
+//   shadow so it reads over the floor.
 //
 // "The Scribe's Memory": the combat tutorial (scene: Tutorial).
 // The Scribe offers it the first time you wake in the Cell (or when you ask "Teach me").
@@ -58,6 +62,8 @@ namespace HollowTower.Tutorial
         // UI
         private Text taskTitle, taskText, scribeText, skipText;
         private Image face;
+        private Image[] pips;
+        private float doneFlash, pipPulse;
         private string fullLine = "";
         private float typed;
 
@@ -173,12 +179,14 @@ namespace HollowTower.Tutorial
         {
             if (step >= Step.Done) return;
             HollowTower.Audio.Sound.Play("SFX_Tutorial_TaskDone");
+            doneFlash = 1f;
             Enter(step + 1);
         }
 
         private void Update()
         {
             TypeLine();
+            AnimateUI();
             if (finishing) return;
 
             // Skip: hold Backspace.
@@ -306,6 +314,7 @@ namespace HollowTower.Tutorial
             var theme = UIFactory.Theme;
             var canvas = UIFactory.CreateCanvas("TutorialUI", 40);
             var t = canvas.transform;
+            if (TextLook) { BuildTextUI(t); return; } // 12 Dec: text-only look
 
             // Task card, top centre.
             var card = UIFactory.Image(t, "Task", new Color(0.08f, 0.03f, 0.05f, 0.82f), null);
@@ -349,6 +358,110 @@ namespace HollowTower.Tutorial
             kr.sizeDelta = new Vector2(500, 30);
         }
 
+        // ---------- text-only look (12 Dec) ----------
+        private static readonly bool TextLook = true; // false = the old dark boxes
+        private static readonly Color Cream = new Color(0.97f, 0.93f, 0.88f, 1f);
+        private static readonly Color Rose = new Color(0.95f, 0.58f, 0.62f, 1f);
+        private static readonly Color Gold = new Color(1f, 0.78f, 0.35f, 1f);
+        private static readonly Color PipDone = new Color(0.8f, 0.2f, 0.25f, 1f);
+        private static readonly Color PipNext = new Color(1f, 1f, 1f, 0.22f);
+
+        private void BuildTextUI(Transform t)
+        {
+            // The Scribe: top middle.
+            var top = UIFactory.Rect(t, "ScribeLine");
+            top.anchorMin = top.anchorMax = top.pivot = new Vector2(0.5f, 1f);
+            top.anchoredPosition = new Vector2(0f, -28f);
+            top.sizeDelta = new Vector2(860f, 170f);
+            var name = UIFactory.Label(top, "The Scribe", 26, Rose, TextAnchor.UpperCenter, FontStyle.Italic);
+            Soft(name);
+            var nr = name.rectTransform;
+            nr.anchorMin = new Vector2(0f, 1f); nr.anchorMax = new Vector2(1f, 1f); nr.pivot = new Vector2(0.5f, 1f);
+            nr.sizeDelta = new Vector2(0f, 34f); nr.anchoredPosition = Vector2.zero;
+            scribeText = UIFactory.Label(top, "", 34, Cream, TextAnchor.UpperCenter);
+            Soft(scribeText);
+            var sr = scribeText.rectTransform;
+            sr.anchorMin = Vector2.zero; sr.anchorMax = Vector2.one;
+            sr.offsetMin = Vector2.zero; sr.offsetMax = new Vector2(0f, -40f);
+
+            // What to do: left side, middle.
+            var left = UIFactory.Rect(t, "Lesson");
+            left.anchorMin = left.anchorMax = left.pivot = new Vector2(0f, 0.5f);
+            left.anchoredPosition = new Vector2(48f, 40f);
+            left.sizeDelta = new Vector2(440f, 190f);
+            taskTitle = UIFactory.Label(left, "", 22, Rose, TextAnchor.LowerLeft, FontStyle.Bold);
+            Soft(taskTitle);
+            var tr = taskTitle.rectTransform;
+            tr.anchorMin = new Vector2(0f, 1f); tr.anchorMax = new Vector2(1f, 1f); tr.pivot = new Vector2(0f, 1f);
+            tr.sizeDelta = new Vector2(0f, 32f); tr.anchoredPosition = Vector2.zero;
+            var rule = UIFactory.Image(left, "Rule", new Color(Rose.r, Rose.g, Rose.b, 0.6f));
+            var rr = rule.rectTransform;
+            rr.anchorMin = rr.anchorMax = rr.pivot = new Vector2(0f, 1f);
+            rr.sizeDelta = new Vector2(180f, 2f); rr.anchoredPosition = new Vector2(0f, -38f);
+            taskText = UIFactory.Label(left, "", 34, Cream, TextAnchor.UpperLeft, FontStyle.Bold);
+            Soft(taskText);
+            var kt = taskText.rectTransform;
+            kt.anchorMin = Vector2.zero; kt.anchorMax = Vector2.one;
+            kt.offsetMin = new Vector2(0f, 44f); kt.offsetMax = new Vector2(0f, -50f);
+
+            int total = (int)Step.Done;
+            var row = UIFactory.Rect(left, "Pips");
+            row.anchorMin = new Vector2(0f, 0f); row.anchorMax = new Vector2(1f, 0f); row.pivot = new Vector2(0f, 0f);
+            row.sizeDelta = new Vector2(0f, 30f); row.anchoredPosition = new Vector2(0f, 10f);
+            pips = new Image[total];
+            for (int i = 0; i < total; i++)
+            {
+                var pip = UIFactory.Image(row, "Pip" + (i + 1), PipNext);
+                var pr = pip.rectTransform;
+                pr.anchorMin = pr.anchorMax = new Vector2(0f, 0.5f);
+                pr.pivot = new Vector2(0.5f, 0.5f);
+                pr.anchoredPosition = new Vector2(10f + i * 26f, 0f);
+                pr.sizeDelta = new Vector2(11f, 11f);
+                pr.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                pips[i] = pip;
+            }
+
+            skipText = UIFactory.Label(t, "Hold Backspace to skip the lesson", 20, new Color(0.8f, 0.75f, 0.72f, 0.6f), TextAnchor.LowerRight);
+            var kr = skipText.rectTransform;
+            kr.anchorMin = kr.anchorMax = kr.pivot = new Vector2(1f, 0f);
+            kr.anchoredPosition = new Vector2(-24, 20);
+            kr.sizeDelta = new Vector2(500, 30);
+        }
+
+        /// <summary>A soft dark shadow around the letters so they read over any floor.</summary>
+        private static void Soft(Text text)
+        {
+            var o = text.gameObject.AddComponent<Outline>();
+            o.effectColor = new Color(0f, 0f, 0f, 0.75f);
+            o.effectDistance = new Vector2(1.5f, -1.5f);
+            var sh = text.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.6f);
+            sh.effectDistance = new Vector2(2f, -3f);
+        }
+
+        /// <summary>Pips (done / now / to come) and the gold flash of a finished task.</summary>
+        private void AnimateUI()
+        {
+            if (pips == null) return;
+            doneFlash = Mathf.MoveTowards(doneFlash, 0f, Time.unscaledDeltaTime * 1.4f);
+            pipPulse += Time.unscaledDeltaTime;
+            int now = (int)step;
+            for (int i = 0; i < pips.Length; i++)
+            {
+                var p = pips[i];
+                if (p == null) continue;
+                if (i < now) { p.color = PipDone; p.rectTransform.localScale = Vector3.one; }
+                else if (i == now)
+                {
+                    float k = 0.5f + 0.5f * Mathf.Sin(pipPulse * 4f);
+                    p.color = Color.Lerp(PipDone, Gold, k);
+                    p.rectTransform.localScale = Vector3.one * (1.3f + 0.2f * k);
+                }
+                else { p.color = PipNext; p.rectTransform.localScale = Vector3.one; }
+            }
+            if (taskText != null) taskText.color = Color.Lerp(Cream, Gold, doneFlash);
+        }
+
         private static void Anchor(RectTransform r, float yMin, float yMax)
         {
             r.anchorMin = new Vector2(0, yMin); r.anchorMax = new Vector2(1, yMax);
@@ -358,7 +471,10 @@ namespace HollowTower.Tutorial
         private void Show(string title, string task, string faceName, string scribeLine)
         {
             int n = (int)step + 1, total = (int)Step.Done;
-            taskTitle.text = step == Step.Done ? title.ToUpperInvariant() : $"{title.ToUpperInvariant()}   ·   {Mathf.Min(n, total)} / {total}";
+            if (pips != null)
+                taskTitle.text = step == Step.Done ? title.ToUpperInvariant() : $"LESSON {Mathf.Min(n, total)} OF {total}   ·   {title.ToUpperInvariant()}";
+            else
+                taskTitle.text = step == Step.Done ? title.ToUpperInvariant() : $"{title.ToUpperInvariant()}   ·   {Mathf.Min(n, total)} / {total}";
             taskText.text = task;
             Say(scribeLine, faceName);
         }
@@ -367,6 +483,7 @@ namespace HollowTower.Tutorial
         {
             fullLine = text;
             typed = 0f;
+            if (face == null) return; // text-only look has no face
             var faces = UIFactory.Theme.scribeFaces;
             int i = System.Array.IndexOf(HollowTower.Scribe.ScribeDialogue.FaceNames, faceName);
             if (faces != null && faces.Length > 0)
