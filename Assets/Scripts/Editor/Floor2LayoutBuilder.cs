@@ -113,6 +113,66 @@ namespace HollowTower.EditorTools
         }
 
         // ------------------------------------------------------------------ menu
+        // ------------------------------------------------------------------ hand edits
+        // 12 Dec (Kerem): what the builder itself made last time is written to F2BuiltPoses.json. On a rebuild,
+        // a piece that differs from that in the scene was moved by hand: if the builder still makes that piece
+        // the same way, the hand-made place/size is put back. If the builder's own rule for it changed, the
+        // builder wins. (The first time there is no file yet: then the builder is taken as unchanged.)
+        private const string BuiltPosesPath = "Assets/Art/Environment/Floor2/F2BuiltPoses.json";
+        private static readonly string[] KeptGroups = { "Walls", "Wall Pillars", "Railings" };
+
+        [System.Serializable] private class BuiltPose { public string group; public Vector3 pos; public Quaternion rot; public Vector3 scale; }
+        [System.Serializable] private class BuiltPoses { public List<BuiltPose> items = new List<BuiltPose>(); }
+
+        private static BuiltPoses SnapshotPoses(Transform root)
+        {
+            var all = new BuiltPoses();
+            foreach (var g in KeptGroups)
+            {
+                var group = root.Find(g);
+                if (group == null) continue;
+                foreach (Transform t in group)
+                    all.items.Add(new BuiltPose { group = g, pos = t.position, rot = t.rotation, scale = t.localScale });
+            }
+            return all;
+        }
+
+        private static bool Same(BuiltPose a, BuiltPose b)
+        {
+            return a.group == b.group && (a.pos - b.pos).sqrMagnitude < 0.0001f && (a.scale - b.scale).sqrMagnitude < 0.0001f
+                && Quaternion.Angle(a.rot, b.rot) < 0.1f;
+        }
+
+        private static void KeepHandEdits(BuiltPoses sceneBefore)
+        {
+            var built = SnapshotPoses(layout);
+            var last = System.IO.File.Exists(BuiltPosesPath)
+                ? JsonUtility.FromJson<BuiltPoses>(System.IO.File.ReadAllText(BuiltPosesPath)) : built;
+            int kept = 0;
+            if (sceneBefore != null && sceneBefore.items.Count == built.items.Count && last.items.Count == built.items.Count)
+            {
+                int i = 0;
+                foreach (var g in KeptGroups)
+                {
+                    var group = layout.Find(g);
+                    if (group == null) continue;
+                    foreach (Transform t in group)
+                    {
+                        var was = sceneBefore.items[i]; var lastMade = last.items[i]; var nowMade = built.items[i]; i++;
+                        if (Same(was, lastMade) || !Same(lastMade, nowMade)) continue; // not touched by hand, or the rule changed
+                        t.SetPositionAndRotation(was.pos, was.rot);
+                        t.localScale = was.scale;
+                        kept++;
+                    }
+                }
+            }
+            else if (sceneBefore != null)
+                Debug.LogWarning("[Hollow Tower] Floor 2: the layout has a different number of pieces now, hand edits to walls/columns/railings were not carried over.");
+            System.IO.File.WriteAllText(BuiltPosesPath, JsonUtility.ToJson(built, true));
+            AssetDatabase.ImportAsset(BuiltPosesPath);
+            if (kept > 0) Debug.Log("[Hollow Tower] Floor 2: kept " + kept + " walls/columns/railings you moved by hand.");
+        }
+
         private static readonly List<(Vector3 pos, Quaternion rot, Vector3 scale)> keptCarpets = new List<(Vector3, Quaternion, Vector3)>();
 
         // puts back the carpets as they were before the rebuild (same number of carpets only)
@@ -141,6 +201,8 @@ namespace HollowTower.EditorTools
             MakePlan();
 
             // 11 Dec (Kerem): carpets changed by hand (thicker, moved...) must survive a rebuild: remember them first
+            // 12 Dec (Kerem): walls, columns and railings moved by hand must survive a rebuild too: remember them first
+            var sceneBefore = GameObject.Find(LayoutName) != null ? SnapshotPoses(GameObject.Find(LayoutName).transform) : null;
             keptCarpets.Clear();
             var oldCarpets = GameObject.Find(LayoutName + "/Green Carpets");
             if (oldCarpets != null)
@@ -174,10 +236,11 @@ namespace HollowTower.EditorTools
             BuildAltar();
             BuildDecor();
             RestoreCarpets();
+            KeepHandEdits(sceneBefore);
             BuildTorches();
             BuildClutter();
             BuildHaunting();
-            BuildPortals();
+            // BuildPortals(); // 12 Dec (Kerem): the blue ghost portals are gone; enemies still come from the same spots
             BuildSupports();
             BuildAbyss();
             BuildHangingChains();
@@ -234,6 +297,8 @@ namespace HollowTower.EditorTools
             // the wall or railing. These hold, per point, the inward direction on each axis.
             var wallIn = new Dictionary<Vector2Int, Vector2>();
             var railIn = new Dictionary<Vector2Int, Vector2>();
+            var railAlong = new Dictionary<Vector2Int, Vector2>(); // per railing end: which way the railing runs from it
+            var wallAt = new Dictionary<Vector2Int, List<KeyValuePair<GameObject, Vector2>>>(); // per wall end: the wall piece and the way it runs from there
 
             foreach (var kv in grid)
             {
@@ -270,7 +335,13 @@ namespace HollowTower.EditorTools
                     {
                         // Wall_Preset_03: its body sits behind its pivot (local -z): turn it so the body is inside the room
                         float yaw = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
-                        Put(walls, "Walls And Arches/Wall_Preset_03", mid, yaw);
+                        var wallGo = Put(walls, "Walls And Arches/Wall_Preset_03", mid, yaw);
+                        if (wallGo != null)
+                            foreach (var pair in new[] { new[] { e1, e2 }, new[] { e2, e1 } })
+                            {
+                                if (!wallAt.ContainsKey(pair[0])) wallAt[pair[0]] = new List<KeyValuePair<GameObject, Vector2>>();
+                                wallAt[pair[0]].Add(new KeyValuePair<GameObject, Vector2>(wallGo, ((Vector2)(pair[1] - pair[0])).normalized));
+                            }
                         var add = d.y != 0 ? new Vector2Int(1, 0) : new Vector2Int(0, 1);
                         foreach (var e in new[] { e1, e2 }) wallEnds[e] = (wallEnds.TryGetValue(e, out var k) ? k : Vector2Int.zero) + add;
                         foreach (var e in new[] { e1, e2 }) Inward(wallIn, e, d);
@@ -280,6 +351,8 @@ namespace HollowTower.EditorTools
                         Put(rails, "Railing And Decor/Railing_01", mid - n * 0.2f, along);
                         railEnds.Add(e1); railEnds.Add(e2);
                         foreach (var e in new[] { e1, e2 }) Inward(railIn, e, d);
+                        railAlong[e1] = (railAlong.TryGetValue(e1, out var a1) ? a1 : Vector2.zero) + (Vector2)(e2 - e1);
+                        railAlong[e2] = (railAlong.TryGetValue(e2, out var a2) ? a2 : Vector2.zero) + (Vector2)(e1 - e2);
                         Stopper(stopper, mid, along, 2.5f, s.top);
                     }
                 }
@@ -291,7 +364,25 @@ namespace HollowTower.EditorTools
                 var v = kv.Value;
                 if ((v.x == 2 && v.y == 0) || (v.x == 0 && v.y == 2)) continue; // two walls in a straight line: no pillar
                 // 11 Dec (Kerem): centred on the wall (0.35 m in), 13% bigger and sunk 0.4 m
-                var shift = wallIn.TryGetValue(kv.Key, out var w) ? w * 0.35f : Vector2.zero;
+                // 12 Dec (Kerem: "çıkıntılar"): 0.55 m in, so the column face is flush with the wall's outer face (it stuck out 0.2 m at 0.35)
+                var shift = wallIn.TryGetValue(kv.Key, out var w) ? w * 0.55f : Vector2.zero;
+                // 12 Dec (Kerem, done by hand on the hall's south-east corner first): where a wall stops and the railing
+                // goes on along the same floor edge, the column moves 0.92 m in along the wall, right into the corner,
+                // and that last wall piece is made shorter (x 0.751) and slid 0.42 m away so it ends at the column.
+                // Not at doorways: there the railing runs away from the room, and moving it would close the door.
+                if (railIn.TryGetValue(kv.Key, out var ri) && railAlong.TryGetValue(kv.Key, out var ra))
+                {
+                    bool moved = false;
+                    if (Mathf.Approximately(shift.x, 0f) && !Mathf.Approximately(shift.y, 0f) && ra.y != 0f && Mathf.Sign(ra.y) == Mathf.Sign(shift.y) && ra.x == 0f) { shift.x = ri.x * 0.92f; moved = true; }
+                    if (Mathf.Approximately(shift.y, 0f) && !Mathf.Approximately(shift.x, 0f) && ra.x != 0f && Mathf.Sign(ra.x) == Mathf.Sign(shift.x) && ra.y == 0f) { shift.y = ri.y * 0.92f; moved = true; }
+                    if (moved && wallAt.TryGetValue(kv.Key, out var ws))
+                        foreach (var wp in ws)
+                        {
+                            var wt = wp.Key.transform;
+                            wt.localScale = new Vector3(wt.localScale.x * 0.751f, wt.localScale.y, wt.localScale.z);
+                            wt.position += new Vector3(wp.Value.x, 0f, wp.Value.y) * 0.42f;
+                        }
+                }
                 var col = Put(pillars, "Columns/Column_01", new Vector3(kv.Key.x * Cell * 0.5f + shift.x, TopNear(kv.Key) - 0.4f, kv.Key.y * Cell * 0.5f + shift.y), 0f);
                 if (col != null) col.transform.localScale = Vector3.one * 1.13f;
             }

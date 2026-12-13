@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: SoundLibrary
   m_EditorClassIdentifier: Assembly-CSharp::HollowTower.Audio.SoundLibrary
   entries:
+  - id: Music_Boss_Warden
+    clips:
+    - {fileID: 8300000, guid: 0f9a74a298b11b34cb746468c6d3915e, type: 3}
+    volume: 1
   - id: Music_Cell_Ambience
     clips:
     - {fileID: 8300000, guid: d107bfa7b1a0aae46ae590469c16cced, type: 3}
@@ -21,6 +25,18 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 6921d3f347b0ec442bd510fff979b510, type: 3}
     volume: 1
+  - id: Music_Floor2_HauntedCells
+    clips:
+    - {fileID: 8300000, guid: 0d29e7d457d2ca944a3ee4c1e5e7216a, type: 3}
+    volume: 1
+  - id: Music_Floor3_KnightsHall
+    clips:
+    - {fileID: 8300000, guid: 957a12bd7e022544097aa2162bbe0a3e, type: 3}
+    volume: 1
+  - id: Music_Floor4_TortureChambers
+    clips:
+    - {fileID: 8300000, guid: 8609eb217b7543c469699f6dd14fee28, type: 3}
+    volume: 1
   - id: Music_MainMenu
     clips:
     - {fileID: 8300000, guid: b8890602940ea9348a0bd435094a49e6, type: 3}
@@ -28,6 +44,10 @@ MonoBehaviour:
   - id: Music_Tutorial
     clips:
     - {fileID: 8300000, guid: 10a1ed27ef06c884ea9c37838e43d6ba, type: 3}
+    volume: 1
+  - id: SFX_Arrow_Impact
+    clips:
+    - {fileID: 8300000, guid: 16a45190ae1c24c45b0484a4c7e58640, type: 3}
     volume: 1
   - id: SFX_Chains
     clips:
@@ -64,6 +84,14 @@ MonoBehaviour:
   - id: SFX_Exit_Open
     clips:
     - {fileID: 8300000, guid: ca9c080abf980d34285c22ac529c2194, type: 3}
+    volume: 1
+  - id: SFX_ExitBook_Read
+    clips:
+    - {fileID: 8300000, guid: 23b190b2c2d721045a92e8d2ca6209fb, type: 3}
+    volume: 1
+  - id: SFX_ExitBook_Rise
+    clips:
+    - {fileID: 8300000, guid: 3992f9f57cc3a7b4ca7cfb1673f914aa, type: 3}
     volume: 1
   - id: SFX_Fire_Cast
     clips:
@@ -248,13 +276,85 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 5483ef0e2bdc9cb4b92203c13340f252, type: 3}
     volume: 1
+  - id: SFX_Skeleton_Alert
+    clips:
+    - {fileID: 8300000, guid: e2944adb0d704794ea3685833ef16a51, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Archer_Shoot
+    clips:
+    - {fileID: 8300000, guid: 365c524b44985bb4b8056592957d3e28, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Archer_Volley
+    clips:
+    - {fileID: 8300000, guid: 221cb8fa4e46dfa4ea7bb11b56f4ff7b, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Attack
+    clips:
+    - {fileID: 8300000, guid: 2973465149d1556498740fd01c3631df, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Brute_LeapChop
+    clips:
+    - {fileID: 8300000, guid: 6cfcca7aae2090b468e08a395381ad2e, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Death
+    clips:
+    - {fileID: 8300000, guid: 0120303610573ae48bd34feb45ebc698, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Hurt
+    clips:
+    - {fileID: 8300000, guid: 2364b1add1c210342b1801ff3e61ebc5, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_King_Summon
+    clips:
+    - {fileID: 8300000, guid: 304d3133b592ecf418c9332ece6e1d41, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Knight_GroundSlam
+    clips:
+    - {fileID: 8300000, guid: c59ab5b97859ca54ca7d9c4912e528a5, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Knight_WarCry
+    clips:
+    - {fileID: 8300000, guid: 05c6a41562ce9d046a3daf6ed60e4add, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Mage_BoneRain
+    clips:
+    - {fileID: 8300000, guid: 473a5f998c8c573449645839c9c63719, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Mage_Cast
+    clips:
+    - {fileID: 8300000, guid: c3c465f0ddfd1a642a34f43f5d1f8d6f, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Step
+    clips:
+    - {fileID: 8300000, guid: 0ccfdb3c433cb6e49a4c0bb4b0717c2d, type: 3}
+    volume: 1
+  - id: SFX_Skeleton_Warrior_ShieldCharge
+    clips:
+    - {fileID: 8300000, guid: 09b6d104720f07a43a71c82f0097fa2f, type: 3}
+    volume: 1
   - id: SFX_Skill_Ready
     clips:
     - {fileID: 8300000, guid: 48f8af8011e96d047a351eb117ae2779, type: 3}
     volume: 1
+  - id: SFX_SoulHeart_Appear
+    clips:
+    - {fileID: 8300000, guid: 0c2eb24b3b0df5d4c971d07d9fc3ef46, type: 3}
+    volume: 1
+  - id: SFX_SoulHeart_Loop
+    clips:
+    - {fileID: 8300000, guid: d594af3ec00219b4c9a00bb6c081ed65, type: 3}
+    volume: 1
+  - id: SFX_SoulHeart_Pickup
+    clips:
+    - {fileID: 8300000, guid: b038cec38c9d5cb4a9b52ff5c4b54b0a, type: 3}
+    volume: 1
   - id: SFX_SoulInk_Gain
     clips:
     - {fileID: 8300000, guid: 2327badb57081f14eb716549c03e4860, type: 3}
+    volume: 1
+  - id: SFX_Telegraph_Warning
+    clips:
+    - {fileID: 8300000, guid: 9f790e66630973c45a2ff08c35a9a816, type: 3}
     volume: 1
   - id: SFX_Torch_Loop
     clips:
@@ -284,6 +384,62 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 2fde461bd2f29bc428d62c84d75b1c0f, type: 3}
     volume: 1
+  - id: SFX_Warden_Arrive
+    clips:
+    - {fileID: 8300000, guid: 0346c320be98c4141879ae3eb8805e03, type: 3}
+    volume: 1
+  - id: SFX_Warden_Beam_Charge
+    clips:
+    - {fileID: 8300000, guid: b3ba3d37871a81043b0b094b47b50ac4, type: 3}
+    volume: 1
+  - id: SFX_Warden_Beam_Loop
+    clips:
+    - {fileID: 8300000, guid: 641ffaaf969e7c24790ec42693dd633e, type: 3}
+    volume: 1
+  - id: SFX_Warden_Bolt_Cast
+    clips:
+    - {fileID: 8300000, guid: 9f49150561fe19a49941e672b640df90, type: 3}
+    volume: 1
+  - id: SFX_Warden_Death
+    clips:
+    - {fileID: 8300000, guid: 4cdf272392c225a49a5e8a77b237272b, type: 3}
+    volume: 1
+  - id: SFX_Warden_Float_Loop
+    clips:
+    - {fileID: 8300000, guid: 8a31b39be962d3c4383d9d1d8af65aeb, type: 3}
+    volume: 1
+  - id: SFX_Warden_Hurt
+    clips:
+    - {fileID: 8300000, guid: dd3873601b54c74449dc51c5b69acfbb, type: 3}
+    volume: 1
+  - id: SFX_Warden_Ink_Rise
+    clips:
+    - {fileID: 8300000, guid: 8bca7c66e3e96bd448c886c06441b5c4, type: 3}
+    volume: 1
+  - id: SFX_Warden_Pillar_Rise
+    clips:
+    - {fileID: 8300000, guid: bc8e832901004494db06ca36d0982bcd, type: 3}
+    volume: 1
+  - id: SFX_Warden_Roar
+    clips:
+    - {fileID: 8300000, guid: 6e1f6b86e3126ca46810f4779b3d323c, type: 3}
+    volume: 1
+  - id: SFX_Warden_Slam_Fire
+    clips:
+    - {fileID: 8300000, guid: 10092d9463cad7c4a8b0644f0d609a73, type: 3}
+    volume: 1
+  - id: SFX_Warden_Slam_Ice
+    clips:
+    - {fileID: 8300000, guid: d1b0eb2a115229f4598e3a5629eb586b, type: 3}
+    volume: 1
+  - id: SFX_Warden_Slam_Lightning
+    clips:
+    - {fileID: 8300000, guid: 0efb63c3e26e3dd40bbad6693ceec7ce, type: 3}
+    volume: 1
+  - id: SFX_Warden_Teleport
+    clips:
+    - {fileID: 8300000, guid: 1423933a477808e498b8b75b9c09c81f, type: 3}
+    volume: 1
   - id: SFX_Water_Drip
     clips:
     - {fileID: 8300000, guid: 031245bb5676fb74c804a1249ccbd3e1, type: 3}
@@ -297,4 +453,71 @@ MonoBehaviour:
   - id: SFX_Wave_Start
     clips:
     - {fileID: 8300000, guid: 88797ac0dfe847546998b11dc89e9306, type: 3}
+    volume: 1
+  - id: VO_Warden_Attack
+    clips:
+    - {fileID: 8300000, guid: 14e442e09aca0334589e8c643eba86ff, type: 3}
+    - {fileID: 8300000, guid: 21d3fc28f1c072e46a9a24ac38443fe9, type: 3}
+    - {fileID: 8300000, guid: 0bcbb3278a0f8744086a2f059d7e21e0, type: 3}
+    volume: 1
+  - id: VO_Warden_Beam
+    clips:
+    - {fileID: 8300000, guid: 498cafa44bcf47b40bddabc4b64ed8a1, type: 3}
+    - {fileID: 8300000, guid: b3efe33e162d1e941b1f24cba0e9bf2d, type: 3}
+    volume: 1
+  - id: VO_Warden_Death
+    clips:
+    - {fileID: 8300000, guid: d858c93e7adf1bf42837e00153363541, type: 3}
+    volume: 1
+  - id: VO_Warden_Heal
+    clips:
+    - {fileID: 8300000, guid: 71ba519364719e947b3b6c4acd463a8d, type: 3}
+    volume: 1
+  - id: VO_Warden_Hurt
+    clips:
+    - {fileID: 8300000, guid: 6831a3795e1196143996c5e539dea62b, type: 3}
+    - {fileID: 8300000, guid: ac6838a77a143134899139ae34f48bac, type: 3}
+    volume: 1
+  - id: VO_Warden_Ink
+    clips:
+    - {fileID: 8300000, guid: bd6d3d2fdfe802042a68affe8029d5f5, type: 3}
+    - {fileID: 8300000, guid: cb34546c4fa5ea14e90d2bdd2c67d6b4, type: 3}
+    volume: 1
+  - id: VO_Warden_Intro
+    clips:
+    - {fileID: 8300000, guid: 48a05972b46bd354e9e6ba4491955c87, type: 3}
+    - {fileID: 8300000, guid: 7e40dce4a424fd443af833bce8870427, type: 3}
+    - {fileID: 8300000, guid: 0aa555ae4df4eca469ca12e88f6fc90f, type: 3}
+    - {fileID: 8300000, guid: 4e2447417d553f343b2169501df669d9, type: 3}
+    volume: 1
+  - id: VO_Warden_Intro_Last
+    clips:
+    - {fileID: 8300000, guid: 1a406e919eac5c54492fafade5f618ee, type: 3}
+    volume: 1
+  - id: VO_Warden_Phase2
+    clips:
+    - {fileID: 8300000, guid: b7fccb7f0c293c74298f8f89271cb1a6, type: 3}
+    - {fileID: 8300000, guid: 640876983e12faf4c983213849457a2c, type: 3}
+    volume: 1
+  - id: VO_Warden_PlayerDeath
+    clips:
+    - {fileID: 8300000, guid: 0ac9220be626d7941aea1e16fba66ccc, type: 3}
+    - {fileID: 8300000, guid: 4f97e74b074f5814aaabe2307c7f9e8f, type: 3}
+    volume: 1
+  - id: VO_Warden_PlayerLow
+    clips:
+    - {fileID: 8300000, guid: b8a06d57c5c49e445831aebcabcd08fb, type: 3}
+    volume: 1
+  - id: VO_Warden_ReplyA
+    clips:
+    - {fileID: 8300000, guid: ba9e1d14e7deace46a3ff846606994fd, type: 3}
+    volume: 1
+  - id: VO_Warden_ReplyB
+    clips:
+    - {fileID: 8300000, guid: 8c2b18e7804c0924bb300984c93ae812, type: 3}
+    volume: 1
+  - id: VO_Warden_Teleport
+    clips:
+    - {fileID: 8300000, guid: 4dd5d28aaf6588941a88db5ec053b581, type: 3}
+    - {fileID: 8300000, guid: 7cbf08298c6b5854e8ae7f7bc4e3a822, type: 3}
     volume: 1

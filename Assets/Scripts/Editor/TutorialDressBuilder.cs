@@ -24,8 +24,8 @@ namespace HollowTower.EditorTools
         private const string RootName = "Tutorial Dress (Kerem)";
         private const float W = 28f, D = 22f;      // the graybox room, x -14..14, z -11..11, floor top at y 0
         // 11 Dec v2 (Kerem: like the other floors): a darker grey fog, lit from below by a white-grey glow
-        private static readonly Color FogColor = new Color(0.12f, 0.09f, 0.04f);  // 11 Dec v4: dark warm brown, like Floor 3 in gold
-        private static readonly Color Gold = new Color(1f, 0.72f, 0.28f);          // light from the depths and the torches
+        private static readonly Color FogColor = new Color(0.12f, 0.07f, 0.09f);  // 12 Dec v5: dusky rose (no other floor uses it)
+        private static readonly Color Glow = new Color(1f, 0.5f, 0.62f);           // 12 Dec v5: dawn pink, light from the depths
 
         private static System.Random rnd;
         private static float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
@@ -47,6 +47,7 @@ namespace HollowTower.EditorTools
             var mats = EnsureArt();
             BuildFloor(Group(root, "Floor Blocks"));
             BuildWalls(Group(root, "Walls"), Group(root, "Columns"), Group(root, "Railings"), Group(root, "Wall Torches"));
+            // BuildProps(Group(root, "Props")); // 12 Dec (Kerem): no props, the room stays bare
             BuildSupports(Group(root, "Supports"));
             BuildDepths(Group(root, "Depths"), mats);
             SetMood();
@@ -96,10 +97,11 @@ namespace HollowTower.EditorTools
             for (int i = 0; i < 7; i++) Put(rails, "Railing And Decor/Railing_01", new Vector3(-W / 2f + 2f + i * 4f, 0f, -D / 2f + 0.2f), 0f);
             for (int i = 1; i < 7; i++) Put(rails, "Railing And Decor/Railing_Pillar_01", new Vector3(-W / 2f + i * 4f, 0f, -D / 2f + 0.17f), 0f);
 
-            // columns where the walls turn or stop, Kerem's way: 0.35 m in onto the wall, 13% bigger, 0.4 m lower
+            // columns where the walls turn or stop, like Floor 2 (12 Dec): 0.55 m in on a wall side (face flush with the
+            // wall), 0.7 m in on the railing side (face flush with the edge), 13% bigger, 0.4 m lower
             foreach (var c in new[] { new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(-1f, -1f), new Vector2(1f, -1f) })
             {
-                var p = new Vector3(c.x * (W / 2f - 0.35f), -0.4f, c.y * D / 2f - (c.y > 0 ? 0.35f : 0f));
+                var p = new Vector3(c.x * (W / 2f - 0.55f), -0.4f, c.y * (D / 2f - (c.y > 0 ? 0.55f : 0.7f)));
                 var col = Put(columns, "Columns/Column_01", p, 0f);
                 if (col != null) col.transform.localScale = Vector3.one * 1.13f;
             }
@@ -121,16 +123,67 @@ namespace HollowTower.EditorTools
             if (w != null && lengthScale != 1f) w.transform.localScale = new Vector3(lengthScale, 1f, 1f);
         }
 
+        private static readonly Color TorchPink = new Color(1f, 0.45f, 0.7f);
+
+        // tints a prop's fire particles pink (keeps their brightness and fade)
+        private static void PinkFlame(GameObject go)
+        {
+            foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                var main = ps.main;
+                main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.55f, 0.8f), new Color(1f, 0.3f, 0.6f));
+                var col = ps.colorOverLifetime;
+                if (col.enabled)
+                {
+                    var g = new Gradient();
+                    g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.6f, 0.85f), 1f) },
+                              new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+                    col.color = new ParticleSystem.MinMaxGradient(g);
+                }
+            }
+        }
+
         private static void Torch(Transform parent, Vector3 edge, Vector3 n)
         {
             var t = Put(parent, "Props/Torch_01", edge - n * 0.86f + Vector3.up * 2.5f, 0f);
             if (t == null) return;
             t.transform.rotation = Quaternion.LookRotation(n);
-            // 11 Dec v4 (Kerem): warm gold light (the flame keeps its own colour)
-            foreach (var l in t.GetComponentsInChildren<Light>(true)) { l.shadows = LightShadows.None; l.color = Color.Lerp(Gold, Color.white, 0.25f); }
+            // 12 Dec v6 (Kerem): pink light, and the flame tinted pink to match
+            foreach (var l in t.GetComponentsInChildren<Light>(true)) { l.shadows = LightShadows.None; l.color = TorchPink; }
+            PinkFlame(t);
         }
 
         // 11 Dec v4: no carpet (Kerem took the round one out)
+
+        // 12 Dec v5 (Kerem: make it nice, but not too busy): a few plain things along the walls only, so the middle
+        // (dummies, lessons) and the goblin spawns stay clear. Each one is pushed back against its wall.
+        private static void BuildProps(Transform parent)
+        {
+            // 12 Dec v6 (Kerem did not like benches/barrels): it is the Scribe's memory, so a scribe's hall:
+            // two tall bookcases on the north wall, a reading lectern and a writing table on the sides, small shelves.
+            Prop(parent, "Props/Furniture/Cupboard_Big_Preset_01", new Vector3(-5f, 0f, 9.5f), 90f, new Vector3(0f, 0f, 1f));
+            Prop(parent, "Props/Furniture/Cupboard_Big_Preset_01", new Vector3(5f, 0f, 9.5f), 90f, new Vector3(0f, 0f, 1f));
+            Prop(parent, "Props/Furniture/Rostrum_Preset_01", new Vector3(-12f, 0f, 1f), 0f, new Vector3(-1f, 0f, 0f));
+            Prop(parent, "Props/Furniture/Shelf_Preset_01", new Vector3(-12.5f, 0f, -7f), 0f, new Vector3(-1f, 0f, 0f));
+            Prop(parent, "Props/Furniture/Table_Preset_03", new Vector3(12f, 0f, 1f), 180f, new Vector3(1f, 0f, 0f));
+            Prop(parent, "Props/Furniture/Shelf_Preset_03", new Vector3(12.5f, 0f, -7f), 180f, new Vector3(1f, 0f, 0f));
+        }
+
+        private static void Prop(Transform parent, string path, Vector3 pos, float yaw, Vector3 wall)
+        {
+            var go = Put(parent, path, pos, yaw);
+            if (go == null) return;
+            // only the models (a flame's particles would make the box far too big)
+            var b = new Bounds(go.transform.position, Vector3.zero);
+            foreach (var mr in go.GetComponentsInChildren<MeshRenderer>()) b.Encapsulate(mr.bounds);
+            go.transform.position += Vector3.up * (0f - b.min.y); // stand it on the floor (some pivots sit in the middle)
+            float inner = 0.9f; // the walls' inner face is about 0.85 m in from the edge
+            if (wall.x > 0f) go.transform.position += Vector3.right * ((W / 2f - inner) - b.max.x);
+            if (wall.x < 0f) go.transform.position += Vector3.right * ((-W / 2f + inner) - b.min.x);
+            if (wall.z > 0f) go.transform.position += Vector3.forward * ((D / 2f - inner) - b.max.z);
+            foreach (var l in go.GetComponentsInChildren<Light>(true)) { l.shadows = LightShadows.None; l.color = TorchPink; }
+            PinkFlame(go); // the lectern's candle
+        }
 
         // stone columns holding the floor up from the depths
         private static void BuildSupports(Transform parent)
@@ -175,34 +228,34 @@ namespace HollowTower.EditorTools
                 go.transform.localScale = Vector3.one * R(0.5f, 1.1f);
                 placed++;
             }
-            // 11 Dec v4 (Kerem: gold, built like Tala's Floor 3 depths): dark haze layers, gold light glowing up from
+            // 11 Dec v4 / 12 Dec v5 (Kerem: like Tala's Floor 3 depths, in a colour no other floor has): dark haze, rose light glowing up from
             // just under the room's edges, fog banks hugging the sides and a deep fog far down.
             // (Her Floor 3 objects are only looked at, nothing of hers is used or changed.)
             var haze = Group(parent, "Dark Haze");
             foreach (float y in new[] { -14f, -30f, -50f }) Sheet(haze, "Dark Haze", mats[0], new Vector3(0f, y, 0f), 260f);
 
-            var glow = Group(parent, "Gold Glow From Below");
+            var glow = Group(parent, "Rose Glow From Below");
             var spots = new System.Collections.Generic.List<Vector3>();
             foreach (var z in new[] { -9f, 0f, 9f }) { spots.Add(new Vector3(-W / 2f - 2f, -6f, z)); spots.Add(new Vector3(W / 2f + 2f, -6f, z)); }
             foreach (var x in new[] { -8f, 8f }) { spots.Add(new Vector3(x, -6f, -D / 2f - 2f)); spots.Add(new Vector3(x, -6f, D / 2f + 2f)); }
             foreach (var p in spots)
             {
-                var l = new GameObject("Gold Light").AddComponent<Light>();
+                var l = new GameObject("Rose Light").AddComponent<Light>();
                 l.transform.SetParent(glow, false);
                 l.transform.position = p;
-                l.type = LightType.Point; l.color = Gold; l.range = 20f; l.intensity = 4f; l.shadows = LightShadows.None;
+                l.type = LightType.Point; l.color = Glow; l.range = 20f; l.intensity = 4f; l.shadows = LightShadows.None;
                 Sheet(glow, "Glow", mats[1], p + Vector3.down * 2f, R(10f, 14f));
             }
 
             var mist = Group(parent, "Fog");
-            var bank = new Color(0.42f, 0.28f, 0.1f);
+            var bank = new Color(0.4f, 0.22f, 0.28f);
             Mist(mist, "Fog Bank (west)", mats[2], new Vector3(-W / 2f - 4f, -6f, 0f), new Vector3(14f, 6f, D + 30f), 9f, 20f, 0.16f, 8f, bank);
             Mist(mist, "Fog Bank (east)", mats[2], new Vector3(W / 2f + 4f, -6f, 0f), new Vector3(14f, 6f, D + 30f), 9f, 20f, 0.16f, 8f, bank);
             Mist(mist, "Fog Bank (north)", mats[2], new Vector3(0f, -6f, D / 2f + 4f), new Vector3(W + 30f, 6f, 14f), 9f, 20f, 0.16f, 8f, bank);
             Mist(mist, "Fog Bank (south)", mats[2], new Vector3(0f, -6f, -D / 2f - 4f), new Vector3(W + 30f, 6f, 14f), 9f, 20f, 0.16f, 8f, bank);
-            Mist(mist, "Deep Fog", mats[2], new Vector3(0f, -21f, 0f), new Vector3(W + 90f, 10f, D + 130f), 14f, 30f, 0.35f, 14f, new Color(0.22f, 0.15f, 0.05f));
-            var wisps = Mist(mist, "Rising Wisps", mats[2], new Vector3(0f, -4f, 0f), new Vector3(W + 8f, 1f, D + 8f), 2f, 4f, 0.22f, 6f, new Color(0.85f, 0.68f, 0.35f));
-            var v = wisps.velocityOverLifetime; v.y = new ParticleSystem.MinMaxCurve(0.4f, 1f);
+            Mist(mist, "Deep Fog", mats[2], new Vector3(0f, -21f, 0f), new Vector3(W + 90f, 10f, D + 130f), 14f, 30f, 0.35f, 14f, new Color(0.2f, 0.1f, 0.14f));
+            var wisps = Mist(mist, "Rising Wisps", mats[2], new Vector3(0f, -9f, 0f), new Vector3(W + 8f, 1f, D + 8f), 2f, 4f, 0.22f, 6f, new Color(0.95f, 0.65f, 0.72f));
+            var v = wisps.velocityOverLifetime; v.y = new ParticleSystem.MinMaxCurve(0.2f, 0.5f); // 12 Dec: stay under the floor
         }
 
         private static ParticleSystem Mist(Transform parent, string name, Material m, Vector3 pos, Vector3 box, float minSize, float maxSize,
@@ -268,7 +321,7 @@ namespace HollowTower.EditorTools
             RenderSettings.fogColor = FogColor;
             RenderSettings.fogDensity = 0.024f; // like Floor 3
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.4f, 0.34f, 0.25f);
+            RenderSettings.ambientLight = new Color(0.4f, 0.33f, 0.36f);
             var cam = Camera.main != null ? Camera.main : Object.FindAnyObjectByType<Camera>();
             if (cam != null)
             {
@@ -281,7 +334,7 @@ namespace HollowTower.EditorTools
             {
                 if (l.type != LightType.Directional) continue;
                 Undo.RecordObject(l, "Daylight");
-                l.color = new Color(1f, 0.9f, 0.75f); // warm, to go with the gold
+                l.color = new Color(1f, 0.88f, 0.86f); // soft dawn light
                 l.intensity = 0.8f;
             }
         }
@@ -294,8 +347,8 @@ namespace HollowTower.EditorTools
             var soft = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Environment/Floor2/F2Soft.png");
             return new[]
             {
-                Transparent(ArtFolder + "/TutHaze.mat", soft, new Color(0.07f, 0.05f, 0.02f, 0.75f)),                         // dark haze, like Floor 3
-                Transparent(ArtFolder + "/TutGlow.mat", soft, new Color(1f, 0.6f, 0.15f, 0.55f), true),                      // gold glows (adds light)
+                Transparent(ArtFolder + "/TutHaze.mat", soft, new Color(0.07f, 0.04f, 0.05f, 0.75f)),                         // dark haze, like Floor 3
+                Transparent(ArtFolder + "/TutGlow.mat", soft, new Color(1f, 0.42f, 0.58f, 0.55f), true),                     // rose glows (adds light)
                 Transparent(ArtFolder + "/TutMist.mat", soft, Color.white),                                                   // mist: colour per particle
             };
         }

@@ -11,6 +11,7 @@
 // attacks, the beam and the rising ink stay inside it.
 // Test: in Play mode, Hollow Tower > Debug > Start Warden Fight Now (skips the waves), or press K to kill waves.
 // 10 Dec: when the fight starts it adds WardenHealthDrops (Soul Hearts that heal the player, Tala).
+// 13 Dec (Kerem, sound only): his landing plays SFX_Warden_Arrive (line marked "// sound").
 
 using System;
 using System.Collections;
@@ -134,6 +135,7 @@ namespace HollowTower.Enemies.Boss
             SpellFX.Flash(land + Vector3.up, c, 14f, 24f, 1f);
             SpellFX.Sparks(land + Vector3.up * 0.5f, c, 90, 12f, 0.35f, 1.2f, 0.5f);
             WardenVfx.Shockwave(land, c, 9f, 0.7f);
+            HollowTower.Audio.Sound.Play("SFX_Warden_Arrive", 1f, 0f, 1f); // sound
             SpellFX.Shake(0.7f);
             Boss.enabled = true;
             Boss.Init(center, arenaRadius);

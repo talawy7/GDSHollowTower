@@ -9,6 +9,7 @@
 //   - a thin bright timing ring grows from the centre; when it reaches the edge, the hit lands
 //   - fades in and out instead of popping
 // Callers (skeletons, Knight, Warden) are unchanged: Show(), MoveTo(), Hide().
+// 13 Dec (Kerem, sound only): a circle appearing plays SFX_Telegraph_Warning; several at once = one sound.
 
 using HollowTower.Spells;
 using UnityEngine;
@@ -32,6 +33,7 @@ namespace HollowTower.Enemies
 
         public static AttackTelegraph Show(Vector3 center, float radius, float duration, Transform owner)
         {
+            HollowTower.Audio.Sound.Play("SFX_Telegraph_Warning", 0.45f, 0.05f, 0.3f); // sound
             var go = new GameObject("AttackTelegraph");
             var tg = go.AddComponent<AttackTelegraph>();
             tg.radius = radius;

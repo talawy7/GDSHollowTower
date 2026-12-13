@@ -21,6 +21,8 @@
 // before a special, trails on leaps and charges, bone chips when hit, a soul wisp on death.
 // The Mage's bolts use the Lightning spell's effect (magicBoltVfx, set by Make Skeleton Monsters); the Archer shoots
 // the pack's arrow model (arrowVfx) with a short pale streak.
+// 13 Dec (Kerem, sound only - nothing else changed): each special attack and each shot plays its sound
+// (lines marked "// sound"). Alert, swing, hurt and death sounds are in EnemyAudio.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -163,8 +165,8 @@ namespace HollowTower.Enemies
             HideSwing();
             if (Ranged && shootNext)
             {
-                if (kind == SkeletonKind.Archer) { Play("Release", 0.05f); Shoot(0f, 1f); }
-                else ShootBolt(0f);
+                if (kind == SkeletonKind.Archer) { Play("Release", 0.05f); Shoot(0f, 1f); HollowTower.Audio.Sound.Play("SFX_Skeleton_Archer_Shoot", 0.7f, 0.08f, 0.1f); } // sound
+                else { ShootBolt(0f); HollowTower.Audio.Sound.Play("SFX_Skeleton_Mage_Cast", 0.7f, 0.08f, 0.1f); } // sound
                 return;
             }
             Vector3 center = BigSwing ? SwingCenter : transform.position + transform.forward * 0.7f;
@@ -271,6 +273,7 @@ namespace HollowTower.Enemies
             HitPlayer(target, 2f, 1.6f);
             Dust(target, 2f, ArrowColor);
             SpellFX.Shake(0.25f);
+            HollowTower.Audio.Sound.Play("SFX_Skeleton_Brute_LeapChop", 0.9f, 0.05f, 0.1f); // sound
             yield return new WaitForSeconds(0.6f);
         }
 
@@ -297,6 +300,7 @@ namespace HollowTower.Enemies
             HideTelegraphs();
 
             Play("Charge", 0.05f);
+            HollowTower.Audio.Sound.Play("SFX_Skeleton_Warrior_ShieldCharge", 0.85f, 0.05f, 0.1f); // sound
             vfx.Trail(true);
             bool hitDone = false;
             for (float t = 0f; t < 0.5f; t += Time.deltaTime)
@@ -331,6 +335,7 @@ namespace HollowTower.Enemies
             HitPlayer(transform.position, radius, damage);
             Dust(transform.position, radius, kind == SkeletonKind.King ? Gold : ArrowColor);
             SpellFX.Shake(0.35f);
+            HollowTower.Audio.Sound.Play("SFX_Skeleton_Knight_GroundSlam", 0.9f, 0.05f, 0.1f); // sound
             yield return new WaitForSeconds(0.5f);
         }
 
@@ -348,6 +353,7 @@ namespace HollowTower.Enemies
         private IEnumerator WarCry()
         {
             Play("Buff", 0.1f);
+            HollowTower.Audio.Sound.Play("SFX_Skeleton_Knight_WarCry", 0.85f, 0.05f, 0.1f); // sound
             vfx.Charge(0.6f);
             yield return new WaitForSeconds(0.6f);
             SpellFX.Flash(transform.position + Vector3.up * 2f, Gold, 4f, 10f, 0.5f);
@@ -369,6 +375,7 @@ namespace HollowTower.Enemies
             yield return new WaitForSeconds(0.9f);
             Play("Release", 0.05f);
             for (int i = -2; i <= 2; i++) Shoot(i * 12f, 0.8f);
+            HollowTower.Audio.Sound.Play("SFX_Skeleton_Archer_Volley", 0.8f, 0.05f, 0.1f); // sound
             yield return new WaitForSeconds(0.5f);
         }
 
@@ -376,6 +383,7 @@ namespace HollowTower.Enemies
         private IEnumerator BoneRain()
         {
             Play("Channel", 0.15f);
+            HollowTower.Audio.Sound.Play("SFX_Skeleton_Mage_BoneRain", 0.8f, 0.05f, 0.1f); // sound
             vfx.Charge(1.3f);
             var spots = new List<Vector3> { player.position };
             for (int i = 0; i < 2; i++)
@@ -405,6 +413,7 @@ namespace HollowTower.Enemies
         private IEnumerator RaiseTheDead()
         {
             Play("Cast", 0.15f);
+            HollowTower.Audio.Sound.Play("SFX_Skeleton_King_Summon", 0.9f, 0.05f, 0.1f); // sound
             vfx.Charge(1.4f);
             var spots = new List<Vector3>();
             for (int i = 0; i < 2; i++)

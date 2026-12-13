@@ -8,6 +8,7 @@
 //   CinematicBars  : black bars at the top and bottom during his entrance cutscene.
 //   BossHealthBar  : "THE WARDEN" bar at the top of the screen, with his current element
 //                    and a mark at half health (phase 2).
+// 14 Dec (Kerem, sound only): each line of the talk is spoken (WardenVoice, line marked "// sound").
 
 using System;
 using HollowTower.Core;
@@ -108,6 +109,7 @@ namespace HollowTower.Enemies.Boss
             full = text ?? "";
             typed = 0f;
             lineText.text = "";
+            HollowTower.Audio.WardenVoice.Talk(script, full); // sound
         }
 
         private bool Typing => typed < full.Length;

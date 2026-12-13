@@ -117,3 +117,60 @@ all 3 waves ran, the reward screen showed, the exit opened on the altar.
   anywhere, so they could not be recovered). The builder now remembers the carpets' position/rotation/scale
   before a rebuild and puts them back (tested: a carpet set to 3.5 wide stayed 3.5 after a rebuild).
 - 11 Dec Tutorial: Kerem took the round carpet out; the builder no longer makes one.
+- 12 Dec Floor 2 (Kerem): the 12 columns where a wall stops and a railing goes on hung out over the edge (they
+  were only pulled in on the wall's side). They are now pulled in 0.35 m on the railing's side too, so they sit
+  in the corner. Carpets kept as they were. Paths to the hall, far right, south and north rooms: complete.
+- 12 Dec Floor 2 (Kerem, second pass): 0.35 m was not enough, the column base still hung 0.34 m over the edge.
+  Wall-to-railing corner columns are now pulled in 0.7 m (half their width) on the railing side: face flush with
+  the floor edge (measured: 0.00 m over, all 12). Only where the railing runs on along the same edge; doorway
+  columns stay put (a first try pulled those in too and closed the start room's way out). All paths complete.
+- 12 Dec Floor 2 (Kerem did one corner by hand, the hall's south-east one; the builder now does it everywhere):
+  at the 12 wall-to-railing corners the column sits 0.92 m in along the wall, right in the corner, and the last
+  wall piece is shortened (x 0.751) and slid 0.42 m away so it ends at the column. Rebuilt corner matches his
+  exactly (column 9.65/-13.08, wall 10/-11.58 at 0.751). Doorways untouched; all paths complete, no errors.
+- 12 Dec Floor 2: the right room's north-west corner (column + two wall pieces Kerem had moved) set back to the
+  builder's corner, like the other corners. Then (Kerem: "evet, koru") the builder keeps hand edits to walls,
+  columns and railings on a rebuild: it writes what it made to Assets/Art/Environment/Floor2/F2BuiltPoses.json
+  and puts back any piece that was moved by hand, unless its own rule for that piece changed. Tested: rebuild
+  kept all 9 of Kerem's hand edits (0 pieces changed); a test move of 0.3 m survived a rebuild, then undone.
+- 12 Dec Floor 2 (Kerem: "çıkıntılar"): the wall-end columns stuck out 0.2 m past the walls' outer face. They are
+  now 0.55 m in on the wall side (was 0.35): face flush with the wall, measured 0.00 m on all 54 column/wall pairs.
+  Hand edits kept (9), all paths complete, no errors. Scene before: scratchpad Floor2_before_flush_1212.unity.
+- 12 Dec Floor 2 (Kerem): the blue ghost portals in the south and far right rooms are gone (BuildPortals no longer
+  called). The 6 enemy spawn points stay where they were. Play-tested: first wave came (3 skeleton archers),
+  walking to the player; only the known missing-music warning.
+- 12 Dec Tutorial v5 (Kerem: make it nice, not too busy, a colour no other floor has): dawn pink / dusky rose
+  (Boss blue, F2 teal, F3 red-purple, F4 green, F1 grey). Fog (0.12/0.07/0.09), rose glow from below, rose fog
+  banks, peach torch light, soft dawn sunlight. A few plain props pushed against the walls (2 benches on the north
+  wall, barrels and a floor candlestick on each side, a table on the east wall); the middle and the goblin spawns
+  stay clear. Columns placed like Floor 2 (flush with walls/edge). Rising wisps kept under the floor.
+  Tested: lesson 1 starts, paths to all goblin spawns and corners complete, no errors.
+- 12 Dec Tutorial v6 (Kerem did not like the props; torches pink): benches/barrels/candlesticks out. A scribe's
+  hall instead (it is the Scribe's memory): two tall bookcases on the north wall, a reading lectern (candle) on
+  the west wall, a writing table on the east wall, a small shelf on each side; all stood on the floor and pushed
+  against their wall. Torch and lectern light pink (1/0.45/0.7), flames tinted pink. Paths to all goblin spawns
+  and corners complete. One run showed NullReferenceExceptions from GameHUD.cs:382 / TrainingDummy.cs:110 (not
+  this change's code); a second clean run (8 s, screenshot, stop) had none.
+- 12 Dec Tutorial (Kerem): props taken out again, the room stays bare (BuildProps no longer called). Pink torches stay.
+
+13 Dec - Sounds in (Kerem)
+- 32 sound effects (skeletons, Warden, Soul Heart, exit book, warning circle) and 2 tracks
+  (Music_Floor2_HauntedCells, Music_Boss_Warden) copied into Assets/Audio with Tala's IDs; library rebuilt.
+- Hooked up: EnemyAudio (ours) plays skeleton alert/swing/hurt/death. One sound line each (marked "// sound",
+  nothing else changed) in SkeletonEnemy, WardenBoss, WardenEncounter, SoulHeart, LevelExit, AttackTelegraph,
+  EnemyProjectile (Kerem OK'd adding lines to these).
+- Tested in play: every new sound fired once in the Boss / Floor2 scenes, no errors.
+- Still missing files: SFX_Warden_Beam_Loop (hooked, silent until the file exists), SFX_ExitBook_Read,
+  SFX_Skeleton_Step, Ambience_Floor4_Abyss, Warden voice lines, Floor3/Floor4 music.
+
+14 Dec - Warden voice and the last sounds (Kerem)
+- 25 Warden voice lines in Assets/Audio/Voice/Warden (named in the order they were made; sizes match the lines).
+- New WardenVoice.cs (ours): plays one line at a time, picks the exact take (the library groups _01/_02 as takes).
+  Talk lines follow the dialogue; battle barks are by chance with a 7 s gap; phase 2, his death and yours always.
+  One line each (marked "// voice" / "// sound") in WardenUI, WardenBoss, SoulHeart.
+- SFX_Warden_Beam_Loop, SFX_ExitBook_Read (LevelExit), SFX_Skeleton_Step (EnemyAudio) added.
+- Music_Floor3_KnightsHall = take-1, Music_Floor4_TortureChambers = take-2 (both 30 s).
+- Tested in play: all 7 talk lines in order, Ink bark, phase 2, player low, Warden death, player death;
+  Floor3/Floor4 music plays. No errors.
+- 14 Dec (later): Warden voice pitched down (0.88) with echo (170 ms) and a stone-room reverb; music dips to
+  33% while he talks (was 60%, too loud) and comes back after (numbers at the top of WardenVoice.cs). Tested: music 0.39 -> 0.23 -> back.
