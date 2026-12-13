@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "UnityMCP": {
+      "type": "stdio",
+      "command": "C:/Users/pc/.local/bin/uvx.exe",
+      "args": ["--python", "3.13", "--from", "mcpforunityserver==10.3.0", "mcp-for-unity", "--transport", "stdio"]
+    }
+  }
+}

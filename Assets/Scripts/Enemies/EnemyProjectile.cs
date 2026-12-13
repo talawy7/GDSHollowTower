@@ -1,6 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // Week 4: Claude added optional particle visuals.
+// 13 Dec (Kerem, sound only): a skeleton archer's arrow plays SFX_Arrow_Impact where it lands.
 //
 // Slow magic bolt shot by enemies (Ghost). Hurts the player, stops at walls.
 // Passes through the player while she is dodging (Health.Invulnerable),
@@ -76,6 +77,8 @@ namespace HollowTower.Enemies
                 Vector3 at = hit.distance <= 0f ? pos : hit.point;
                 if (hitVfx != null) SpellVfx.Spawn(hitVfx, at, Quaternion.LookRotation(-direction), vfxScale);
                 else SpellVisuals.Burst(at, color, 0.8f);
+                var archer = owner != null ? owner.GetComponent<SkeletonEnemy>() : null; // sound
+                if (archer != null && archer.kind == SkeletonKind.Archer) HollowTower.Audio.Sound.Play("SFX_Arrow_Impact", 0.6f, 0.1f, 0.08f); // sound
                 End();
                 return;
             }

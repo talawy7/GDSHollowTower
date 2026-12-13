@@ -10,6 +10,7 @@
 // 10 Dec (Tala): NextFloor shows the book instead of the blue pillar: the lectern with the book (Resources/ExitBook,
 //   made by Hollow Tower > Make Exit Book from the Cell's Rostrum_Preset_01) rises from the floor when the floor is
 //   cleared. Walk up and press F to climb higher. No ExitBook prefab -> the old pillar, so nothing breaks.
+// 13 Dec (Kerem, sound only): the book rising plays SFX_ExitBook_Rise, reading it SFX_ExitBook_Read (lines marked "// sound").
 
 using HollowTower.Core;
 using HollowTower.Environment;
@@ -121,6 +122,7 @@ namespace HollowTower.Run
                 {
                     rise = 0f;
                     bookRoot.gameObject.SetActive(true);
+                    HollowTower.Audio.Sound.Play("SFX_ExitBook_Rise", 0.9f, 0f, 0.5f); // sound
                     glow.enabled = true;
                 }
                 return;
@@ -182,6 +184,7 @@ namespace HollowTower.Run
             if (!near || used || !IsOpen || GameInput.MenuOpen || !GameInput.Interact.WasPressedThisFrame()) return;
             used = true;
             if (prompt != null) prompt.Visible = false;
+            if (UsesBook) HollowTower.Audio.Sound.Play("SFX_ExitBook_Read", 0.9f, 0f, 0.5f); // sound
             SpellFX.Flash(transform.position + Vector3.up * 1.5f, openColor, 6f, 8f, 0.5f);
             RunManager.Instance.CompleteFloor();
         }

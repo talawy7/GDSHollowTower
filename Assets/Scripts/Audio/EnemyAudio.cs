@@ -1,5 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 13 Dec (Kerem): skeletons too - spotting the witch, melee swing, hurt, death (their special attacks play
+// their own sounds in SkeletonEnemy). 14 Dec: skeleton footsteps too.
 //
 // Sounds of one enemy: spotting the witch, attacking, getting hurt, dying,
 // being frozen or stunned, knight footsteps, the ghost's moaning, and the
@@ -17,7 +19,7 @@ namespace HollowTower.Audio
 {
     public class EnemyAudio : MonoBehaviour
     {
-        private enum Kind { Goblin, Knight, Ghost, Other }
+        private enum Kind { Goblin, Knight, Ghost, Skeleton, Other }
 
         private EnemyBase enemy;
         private Health health;
@@ -38,6 +40,7 @@ namespace HollowTower.Audio
             kind = enemy is GoblinEnemy ? Kind.Goblin
                  : enemy is KnightEnemy ? Kind.Knight
                  : enemy is GhostEnemy ? Kind.Ghost
+                 : enemy is SkeletonEnemy ? Kind.Skeleton
                  : Kind.Other;
         }
 
@@ -69,6 +72,8 @@ namespace HollowTower.Audio
             {
                 if (lastState == EnemyState.Idle && state == EnemyState.Chase && kind == Kind.Goblin)
                     Sound.Play("SFX_Goblin_Alert", 0.7f, 0.08f, 1.5f); // a goblin spots the witch
+                if (lastState == EnemyState.Idle && state == EnemyState.Chase && kind == Kind.Skeleton)
+                    Sound.Play("SFX_Skeleton_Alert", 0.7f, 0.08f, 1.5f);
                 if (state == EnemyState.Attack) Attack();
                 lastState = state;
             }
@@ -82,7 +87,8 @@ namespace HollowTower.Audio
                 wasStunned = status.IsStunned;
             }
 
-            if (kind == Kind.Knight) KnightSteps();
+            if (kind == Kind.Knight) KnightSteps("SFX_Knight_Step");
+            if (kind == Kind.Skeleton) KnightSteps("SFX_Skeleton_Step"); // 14 Dec: skeleton footsteps
         }
 
         private void Attack()
@@ -92,6 +98,10 @@ namespace HollowTower.Audio
                 case Kind.Goblin: Sound.Play("SFX_Goblin_Attack", 0.7f, 0.08f, 0.1f); break;
                 case Kind.Knight: Sound.Play("SFX_Knight_Attack", 0.85f, 0.05f, 0.1f); break;
                 case Kind.Ghost: Sound.Play("SFX_Ghost_Attack", 0.7f, 0.06f, 0.1f); break;
+                case Kind.Skeleton: // archers and mages play their own shooting sound
+                    var sk = (SkeletonEnemy)enemy;
+                    if (sk.kind != SkeletonKind.Archer && sk.kind != SkeletonKind.Mage) Sound.Play("SFX_Skeleton_Attack", 0.75f, 0.06f, 0.1f);
+                    break;
             }
         }
 
@@ -104,6 +114,7 @@ namespace HollowTower.Audio
                 case Kind.Goblin: Sound.Play("SFX_Goblin_Hurt", 0.6f, 0.1f, 0.08f); break;
                 case Kind.Knight: Sound.Play("SFX_Knight_ArmorHit", 0.6f, 0.08f, 0.08f); break;
                 case Kind.Ghost: Sound.Play("SFX_Ghost_Hurt", 0.6f, 0.08f, 0.08f); break;
+                case Kind.Skeleton: Sound.Play("SFX_Skeleton_Hurt", 0.6f, 0.08f, 0.08f); break;
             }
         }
 
@@ -114,11 +125,12 @@ namespace HollowTower.Audio
                 case Kind.Goblin: Sound.Play("SFX_Goblin_Death", 0.8f, 0.08f, 0.08f); break;
                 case Kind.Knight: Sound.Play("SFX_Knight_Death", 0.9f, 0.05f, 0.08f); break;
                 case Kind.Ghost: Sound.Play("SFX_Ghost_Death", 0.8f, 0.06f, 0.08f); break;
+                case Kind.Skeleton: Sound.Play("SFX_Skeleton_Death", 0.8f, 0.06f, 0.08f); break;
             }
             foreach (var loop in GetComponentsInChildren<LoopEmitter>()) Destroy(loop.gameObject);
         }
 
-        private void KnightSteps()
+        private void KnightSteps(string stepId)
         {
             Vector3 moved = transform.position - lastPos;
             moved.y = 0f;
@@ -131,7 +143,7 @@ namespace HollowTower.Audio
 
             // Only knights near the witch clank, so a big group doesn't sound like a factory.
             if (Vector3.Distance(transform.position, GameAudio.ListenerPosition) < 12f)
-                Sound.Play("SFX_Knight_Step", 0.35f, 0.08f, 0.15f);
+                Sound.Play(stepId, 0.35f, 0.08f, 0.15f);
         }
     }
 }

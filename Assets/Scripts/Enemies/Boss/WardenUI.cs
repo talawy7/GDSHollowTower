@@ -12,6 +12,7 @@
 //   Resources/UI/Warden/WardenDialogFrame.png (ash parchment, crimson vines, "The Warden" banner, no photo
 //   window). His line types across the left part; your two answers are dark red buttons on the right
 //   (WardenButton.png). Without the art it falls back to subtitles at the bottom.
+// 14 Dec (Kerem, sound only): each line of the talk is spoken (WardenVoice, line marked "// sound").
 
 using System;
 using HollowTower.Core;
@@ -206,6 +207,7 @@ namespace HollowTower.Enemies.Boss
             full = text ?? "";
             typed = 0f;
             lineText.text = "";
+            HollowTower.Audio.WardenVoice.Talk(script, full); // sound
         }
 
         private bool Typing => typed < full.Length;
