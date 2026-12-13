@@ -5,8 +5,8 @@ A dark fantasy roguelite where a witch locked in a cursed prison tower fights he
 ## Team
 | Name | Student No | GitHub | Role |
 |------|------------|--------|------|
-| Tala Alsayed | **(add your student number)** | [talawy7](https://github.com/talawy7) | Game design, programming, level design (Cell, Floors 1, 3, 4, Boss), UI art, Unity integration |
-| Kerem Yaşar | 230404019 | **(add Kerem's GitHub username)** | Sound design (all sound effects, music and the Warden's voice), audio integration in Unity, Floor 2 and Tutorial level design |
+| Tala Alsayed | 2404040036 | [talawy7](https://github.com/talawy7) | Game design, programming, level design (Cell, Floors 1, 3, 4, Boss), UI art, Unity integration |
+| Kerem Yaşar | 230404019 | [KeremYasar-DotKent](https://github.com/KeremYasar-DotKent) | Sound design (all sound effects, music and the Warden's voice), audio integration in Unity, Floor 2 and Tutorial level design |
 
 Repository: https://github.com/talawy7/GDSHollowTower · Engine: Unity 6 (6000.6.11f1), URP
 
