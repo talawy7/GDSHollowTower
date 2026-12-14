@@ -10,6 +10,13 @@
 // 10 Dec (Tala): NextFloor shows the book instead of the blue pillar: the lectern with the book (Resources/ExitBook,
 //   made by Hollow Tower > Make Exit Book from the Cell's Rostrum_Preset_01) rises from the floor when the floor is
 //   cleared. Walk up and press F to climb higher. No ExitBook prefab -> the old pillar, so nothing breaks.
+// 14 Dec (Tala: "there is no exit book in the new scene"): Floor 1 and Floor 4 still had their exit at the old
+//   default spot, outside the new levels. Now, when the floor is cleared, the book checks it stands on walkable
+//   ground you can reach; if not, it moves itself to the reachable spot farthest from where you started (enemy
+//   spawn points and the NavMesh are used to find it) and rises there. Scenes are not changed.
+// 14 Dec (Tala: "we can't see the book"): the lectern inside Resources/ExitBook kept its position from the Cell
+//   (about 165 m away and 11 m down), so only the prompt and the glow were at the exit. The book now moves itself
+//   so the lectern stands exactly on the exit point (CenterBookOnExit). The prefab is not changed.
 // 13 Dec (Kerem, sound only): the book rising plays SFX_ExitBook_Rise, reading it SFX_ExitBook_Read (lines marked "// sound").
 
 using HollowTower.Core;
@@ -17,6 +24,7 @@ using HollowTower.Environment;
 using HollowTower.Player;
 using HollowTower.Spells;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace HollowTower.Run
 {
@@ -32,6 +40,8 @@ namespace HollowTower.Run
         private static readonly Color ClosedColor = new Color(0.35f, 0.05f, 0.05f);
 
         private Transform player;
+        private Vector3 playerStart;
+        private bool hasPlayerStart;
         private bool used;
         private Renderer disc;
         private GameObject beam;
@@ -57,6 +67,8 @@ namespace HollowTower.Run
                 {
                     bookRoot = Instantiate(prefab, transform).transform;
                     bookRoot.name = "ExitBook";
+                    bookRoot.localPosition = Vector3.zero;
+                    CenterBookOnExit(); // 14 Dec
                     bookRoot.localPosition = Vector3.down * SinkDepth;
                     bookRoot.localRotation = Quaternion.identity;
                     foreach (var c in bookRoot.GetComponentsInChildren<Collider>()) c.enabled = false; // nothing to bump into while it rises
@@ -107,7 +119,7 @@ namespace HollowTower.Run
         private void Start()
         {
             var pc = FindAnyObjectByType<PlayerController>();
-            if (pc != null) player = pc.transform;
+            if (pc != null) { player = pc.transform; playerStart = player.position; hasPlayerStart = true; }
             if (UsesBook) { prompt = new WorldPrompt(transform, "ExitBookPrompt", "F   Read the Book  -  Climb Higher"); prompt.Visible = false; }
         }
 
@@ -120,6 +132,7 @@ namespace HollowTower.Run
                 IsOpen = open;
                 if (open && rise < 0f)
                 {
+                    MoveToReachableSpot(); // 14 Dec
                     rise = 0f;
                     bookRoot.gameObject.SetActive(true);
                     HollowTower.Audio.Sound.Play("SFX_ExitBook_Rise", 0.9f, 0f, 0.5f); // sound
@@ -187,6 +200,58 @@ namespace HollowTower.Run
             if (UsesBook) HollowTower.Audio.Sound.Play("SFX_ExitBook_Read", 0.9f, 0f, 0.5f); // sound
             SpellFX.Flash(transform.position + Vector3.up * 1.5f, openColor, 6f, 8f, 0.5f);
             RunManager.Instance.CompleteFloor();
+        }
+
+        /// <summary>14 Dec: moves the lectern (the book's children) so it stands on this exit: centred on it,
+        /// with its base on the exit's height. Call while bookRoot sits at local (0, 0, 0) and is active.</summary>
+        private void CenterBookOnExit()
+        {
+            var rs = bookRoot.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return;
+            Bounds b = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            Vector3 p = transform.position;
+            Vector3 delta = new Vector3(p.x - b.center.x, p.y - b.min.y, p.z - b.center.z);
+            if (delta.sqrMagnitude < 0.0025f) return;
+            foreach (Transform child in bookRoot) child.position += delta;
+        }
+
+        // ---------- 14 Dec: make sure the book can be reached ----------
+
+        /// <summary>Keeps the book where it is if you can walk to it; otherwise moves it to the reachable
+        /// spot farthest from where you started (enemy spawn points first, then the NavMesh around them).</summary>
+        private void MoveToReachableSpot()
+        {
+            if (player == null) { var pc = FindAnyObjectByType<PlayerController>(); if (pc != null) player = pc.transform; }
+            if (player == null) return;
+            Vector3 from = player.position;
+            if (!hasPlayerStart) { playerStart = from; hasPlayerStart = true; }
+            if (!NavMesh.SamplePosition(from, out var me, 3f, NavMesh.AllAreas)) return; // no NavMesh: leave it alone
+            if (Reachable(me.position, transform.position, out _)) return;
+
+            Vector3 best = Vector3.zero; float bestScore = -1f;
+            foreach (var sp in FindObjectsByType<EnemySpawnPoint>())
+            {
+                if (!Reachable(me.position, sp.transform.position, out var spot)) continue;
+                if (Mathf.Abs(spot.y - me.position.y) > 1.2f) continue;           // stay on the main floor (no high ledges)
+                if (NavMesh.FindClosestEdge(spot, out var edge, NavMesh.AllAreas) && edge.distance < 1.2f)
+                    spot += (spot - edge.position).normalized * (1.2f - edge.distance); // a little room for the lectern
+                float score = Vector3.Distance(spot, playerStart);
+                if (score > bestScore) { bestScore = score; best = spot; }
+            }
+            if (bestScore < 0f) return;
+            transform.position = best;
+            Vector3 face = playerStart - best; face.y = 0f;
+            if (face.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(face.normalized, Vector3.up);
+        }
+
+        private static bool Reachable(Vector3 from, Vector3 target, out Vector3 spot)
+        {
+            spot = target;
+            if (!NavMesh.SamplePosition(target, out var hit, 2.5f, NavMesh.AllAreas)) return false;
+            spot = hit.position;
+            var path = new NavMeshPath();
+            return NavMesh.CalculatePath(from, hit.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
         }
 
         private void OnDrawGizmos()

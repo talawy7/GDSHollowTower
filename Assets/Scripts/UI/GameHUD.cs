@@ -4,6 +4,11 @@
 // 10 Dec: Claude: during the Warden fight the floor line says "The Warden", not "Cleared".
 // 11 Dec: Claude: removed the Dodge (Space) icon next to the skill icons (Tala asked). Dodge itself is unchanged.
 // 12 Dec: Claude: no health bar in the tutorial room (Tala: the player doesn't need it there; you can't die there).
+// 14 Dec: Claude: Soul Ink shows your real total (saved ink + this run's ink). Before, the Cell still showed the last
+//   run's ink (Tala: "it says 20 but the upgrade page says 30").
+// 14 Dec: Claude: top-right uses Tala's new plates (UITheme.hudInkPlate / hudFloorPlate): the Soul Ink plate with the
+//   star and the teal soul flame, and a small plate under it for The Cell / floor / wave that grows with the text.
+// 14 Dec: on the Boss level "Cleared" only shows once the Warden is dead (not after the waves).
 //
 // The in-game HUD (GDD 5.x), built with Unity UI and Tala's icons. It creates itself
 // in any scene that has a player — nothing to place.
@@ -47,6 +52,7 @@ namespace HollowTower.UI
         private RectTransform root;
         private Image hpFill, hpTrail;
         private Text hpText, inkText, floorText;
+        private RectTransform floorPlate; // 14 Dec: the small plate behind floorText (art version)
         private readonly Slot[] elementSlots = new Slot[2];
         private Slot normalSlot, deliverySlot, chainSlot;
         private RectTransform chooser, qChooser;
@@ -221,6 +227,7 @@ namespace HollowTower.UI
 
         private void BuildTopRight(UITheme theme)
         {
+            if (theme.hudInkPlate != null && theme.hudFloorPlate != null) { BuildTopRightArt(theme); return; }
             var box = UIFactory.Rect(root, "TopRight");
             box.anchorMin = box.anchorMax = box.pivot = new Vector2(1, 1);
             box.anchoredPosition = new Vector2(-36, -26);
@@ -245,6 +252,40 @@ namespace HollowTower.UI
             floorText.rectTransform.anchorMax = new Vector2(1, 0.5f);
             floorText.rectTransform.offsetMin = Vector2.zero;
             floorText.rectTransform.offsetMax = new Vector2(-6, 0);
+        }
+
+        /// <summary>14 Dec: Tala's new top-right plates.</summary>
+        private void BuildTopRightArt(UITheme theme)
+        {
+            Color cream = theme.dialogTextOnDark;
+            var plate = UIFactory.Image(root, "SoulInkPlate", Color.white, theme.hudInkPlate);
+            plate.type = Image.Type.Simple;
+            plate.raycastTarget = false;
+            var pr = plate.rectTransform;
+            pr.anchorMin = pr.anchorMax = pr.pivot = new Vector2(1, 1);
+            pr.anchoredPosition = new Vector2(-22, -18);
+            pr.sizeDelta = new Vector2(392, 78);
+            plate.gameObject.AddComponent<InkFlamePulse>();
+
+            inkText = UIFactory.Label(pr, "", 31, cream, TextAnchor.MiddleCenter);
+            var ir = inkText.rectTransform;
+            ir.anchorMin = new Vector2(80f / 392f, 0.18f);
+            ir.anchorMax = new Vector2(318f / 392f, 0.86f);
+            ir.offsetMin = ir.offsetMax = Vector2.zero;
+            inkText.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.8f);
+
+            var small = UIFactory.Image(root, "FloorPlate", Color.white, theme.hudFloorPlate);
+            small.type = Image.Type.Sliced;
+            small.raycastTarget = false;
+            floorPlate = small.rectTransform;
+            floorPlate.anchorMin = floorPlate.anchorMax = floorPlate.pivot = new Vector2(1, 1);
+            floorPlate.anchoredPosition = new Vector2(-58, -98);
+            floorPlate.sizeDelta = new Vector2(180, 40);
+            small.pixelsPerUnitMultiplier = 2f; // the plate is drawn at 2x
+
+            floorText = UIFactory.Label(floorPlate, "", 22, new Color(cream.r, cream.g, cream.b, 0.92f), TextAnchor.MiddleCenter);
+            UIFactory.Stretch(floorText.rectTransform);
+            floorText.horizontalOverflow = HorizontalWrapMode.Overflow;
         }
 
         private void BuildBottom(UITheme theme)
@@ -476,7 +517,9 @@ namespace HollowTower.UI
         private void UpdateTopRight()
         {
             var run = RunManager.Exists ? RunManager.Instance : null;
-            inkText.text = $"Soul Ink  {(run != null ? run.SoulInkThisRun : 0)}";
+            // Saved ink + what this run has picked up (it is added to the save when the run ends).
+            int ink = SaveSystem.Data.soulInk + (run != null && run.InRun ? run.SoulInkThisRun : 0);
+            inkText.text = $"Soul Ink  {ink}";
 
             if (waves == null) waves = FindAnyObjectByType<WaveSpawner>();
             string where;
@@ -493,10 +536,11 @@ namespace HollowTower.UI
                     wardenLookAt = Time.unscaledTime + 1f;
                 }
                 if (warden != null && warden.Started && !warden.Done) where += "  ·  The Warden";
-                else if (waves.Cleared) where += "  ·  Cleared";
+                else if (waves.Cleared && (warden == null || warden.Done)) where += "  ·  Cleared";
                 else if (waves.CurrentWave > 0) where += $"  ·  Wave {waves.CurrentWave}/{waves.WaveCount}";
             }
             floorText.text = where;
+            if (floorPlate != null) floorPlate.sizeDelta = new Vector2(Mathf.Max(170f, floorText.preferredWidth + 70f), 40f);
         }
 
         private static void SetGlow(Slot s, Color c, float a)
@@ -510,6 +554,31 @@ namespace HollowTower.UI
             var c = g.color;
             c.a = a;
             g.color = c;
+        }
+    }
+    /// <summary>14 Dec: a soft teal glow that breathes over the soul flame on the Soul Ink plate.</summary>
+    public class InkFlamePulse : MonoBehaviour
+    {
+        private Image glow;
+
+        private void Start()
+        {
+            glow = UIFactory.Image(transform, "FlameGlow", new Color(0.35f, 1f, 0.9f, 0.4f), MainMenuAnimator.Soft);
+            glow.type = Image.Type.Simple;
+            glow.raycastTarget = false;
+            var r = glow.rectTransform;
+            r.anchorMin = r.anchorMax = new Vector2(352f / 392f, 0.5f);
+            r.sizeDelta = new Vector2(84, 84);
+            r.anchoredPosition = Vector2.zero;
+        }
+
+        private void Update()
+        {
+            if (glow == null) return;
+            float t = Time.unscaledTime;
+            var c = glow.color;
+            c.a = 0.28f + 0.14f * Mathf.Sin(t * 2.2f) + 0.05f * Mathf.Sin(t * 7.3f);
+            glow.color = c;
         }
     }
 }

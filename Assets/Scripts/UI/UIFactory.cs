@@ -1,5 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 14 Dec: Claude: the yes/no box uses Tala's new art when UITheme has it: a dark box (main menu) or a parchment
+//   box (pause menu). The first line of the message is the title, the rest the small text under the line.
 //
 // Builds Unity UI (uGUI) elements from code: canvas, panels, labels, buttons,
 // sliders, toggles, "< option >" selectors and a yes/no dialog.
@@ -271,8 +273,11 @@ namespace HollowTower.UI
         }
 
         /// <summary>Yes / No popup on top of everything in 'parent'.</summary>
-        public static GameObject Confirm(Transform parent, string message, string yes, string no, Action onYes, Action onNo = null)
+        public static GameObject Confirm(Transform parent, string message, string yes, string no, Action onYes, Action onNo = null, bool dark = false)
         {
+            var art = dark ? Theme.confirmDark : Theme.confirmLight;
+            if (art != null) return ConfirmArt(parent, art, dark, message, yes, no, onYes, onNo);
+
             var root = Rect(parent, "ConfirmDialog");
             Stretch(root);
             Dim(root);
@@ -294,6 +299,87 @@ namespace HollowTower.UI
             yesB.GetComponentInChildren<Text>().color = Theme.danger;
             Size(Button(row, no, () => { UnityEngine.Object.Destroy(root.gameObject); onNo?.Invoke(); }), 260, 70);
             return root.gameObject;
+        }
+
+        // 14 Dec: Tala's yes/no box art. Places are 0-1 of the picture (x, y = center, 0,0 = bottom-left).
+        private static readonly Rect[] DarkPlaces =
+        {
+            new Rect(0.508f, 0.651f, 0.80f, 0.10f),  // title
+            new Rect(0.500f, 0.452f, 0.78f, 0.19f),  // text
+            new Rect(0.304f, 0.200f, 0.392f, 0.126f), // yes button
+            new Rect(0.715f, 0.200f, 0.344f, 0.126f), // no button
+        };
+        private static readonly Rect[] LightPlaces =
+        {
+            new Rect(0.502f, 0.6145f, 0.72f, 0.10f),
+            new Rect(0.500f, 0.405f, 0.74f, 0.17f),
+            new Rect(0.303f, 0.2405f, 0.373f, 0.115f),
+            new Rect(0.705f, 0.2405f, 0.360f, 0.115f),
+        };
+
+        private static GameObject ConfirmArt(Transform parent, Sprite art, bool dark, string message, string yes, string no, Action onYes, Action onNo)
+        {
+            var root = Rect(parent, "ConfirmDialog");
+            Stretch(root);
+            Dim(root);
+            var frame = Image(root, "Frame", Color.white, art);
+            frame.type = UnityEngine.UI.Image.Type.Simple;
+            float width = dark ? 880f : 900f;
+            Center(frame.rectTransform, new Vector2(width, width * art.rect.height / art.rect.width));
+            var places = dark ? DarkPlaces : LightPlaces;
+
+            // "Title?\n<size=24>small text</size>" -> title + text (the size tags are dropped: the box sets the size)
+            string title = message, body = "";
+            int nl = message.IndexOf('\n');
+            if (nl >= 0) { title = message.Substring(0, nl); body = message.Substring(nl + 1); }
+            body = System.Text.RegularExpressions.Regex.Replace(body, "</?size[^>]*>", "").Trim();
+            if (title.Length > 0) title = char.ToUpper(title[0]) + title.Substring(1);
+
+            Color ink = dark ? Theme.dialogTextOnDark : Theme.dialogTextOnParchment;
+            var t = Label(frame.transform, title, 46, ink);
+            PlaceIn(t.rectTransform, places[0]);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 28; t.resizeTextMaxSize = 46;
+            if (body.Length > 0)
+            {
+                var b = Label(frame.transform, body, 27, new Color(ink.r, ink.g, ink.b, 0.92f));
+                PlaceIn(b.rectTransform, places[1]);
+                b.lineSpacing = 1.05f;
+                b.verticalOverflow = VerticalWrapMode.Truncate;
+                b.resizeTextForBestFit = true; b.resizeTextMinSize = 18; b.resizeTextMaxSize = 27;
+            }
+            ArtButton(frame.transform, places[2], yes, () => { UnityEngine.Object.Destroy(root.gameObject); onYes?.Invoke(); });
+            ArtButton(frame.transform, places[3], no, () => { UnityEngine.Object.Destroy(root.gameObject); onNo?.Invoke(); });
+            frame.gameObject.AddComponent<CanvasGroup>();
+            return root.gameObject;
+        }
+
+        /// <summary>Invisible button over a button drawn in the art: its word on top, a soft light on hover.</summary>
+        private static Button ArtButton(Transform parent, Rect place, string label, Action onClick)
+        {
+            var glow = Image(parent, "Button_" + label, new Color(1f, 0.85f, 0.6f, 1f), MainMenuAnimator.Soft);
+            glow.type = UnityEngine.UI.Image.Type.Simple;
+            PlaceIn(glow.rectTransform, place);
+            var b = glow.gameObject.AddComponent<Button>();
+            b.targetGraphic = glow;
+            var c = b.colors;
+            c.normalColor = new Color(1, 1, 1, 0f);
+            c.highlightedColor = new Color(1, 1, 1, 0.28f);
+            c.selectedColor = new Color(1, 1, 1, 0f);
+            c.pressedColor = new Color(1, 1, 1, 0.5f);
+            c.fadeDuration = 0.12f;
+            b.colors = c;
+            b.onClick.AddListener(() => onClick());
+            var t = Label(glow.transform, label, 32, Theme.dialogTextOnDark);
+            Stretch(t.rectTransform, 6f);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 20; t.resizeTextMaxSize = 32;
+            return b;
+        }
+
+        private static void PlaceIn(RectTransform rt, Rect r)
+        {
+            rt.anchorMin = new Vector2(r.x - r.width * 0.5f, r.y - r.height * 0.5f);
+            rt.anchorMax = new Vector2(r.x + r.width * 0.5f, r.y + r.height * 0.5f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
     }
 }

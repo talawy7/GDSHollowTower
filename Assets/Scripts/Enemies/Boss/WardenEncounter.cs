@@ -12,6 +12,7 @@
 // Test: in Play mode, Hollow Tower > Debug > Start Warden Fight Now (skips the waves), or press K to kill waves.
 // 10 Dec: when the fight starts it adds WardenHealthDrops (Soul Hearts that heal the player, Tala).
 // 13 Dec (Kerem, sound only): his landing plays SFX_Warden_Arrive (line marked "// sound").
+// 14 Dec (Tala): the level plays normal fight music; his boss music starts here, when his fight begins.
 // 14 Dec (Tala): when he dies, the souls-like "WARDEN FELLED" screen plays, then you wake in the Cell (HollowTower.UI.WinScreen).
 
 using System;
@@ -53,6 +54,7 @@ namespace HollowTower.Enemies.Boss
         {
             if (Started) return;
             Started = true;
+            HollowTower.Audio.Sound.Music("Music_Boss_Warden", 2f); // 14 Dec: the boss music starts with his fight
             StartCoroutine(Run(onDefeated));
         }
 

@@ -5,6 +5,8 @@
 // 14 Dec: Hollow Tower > Debug > Start Run Now (Play mode, in the Cell) starts a run like the book does.
 // 14 Dec: Hollow Tower > Debug > Next Floor Now (Play mode, floor cleared) does what the exit book does.
 // 14 Dec: Hollow Tower > Debug > Player Can't Die (Test) gives the witch 99999 health on every floor until Play stops.
+// 14 Dec: Hollow Tower > Debug > Go To Exit Book (Test) (floor cleared) says if you could walk to the book from where
+//   you stand, then puts the witch next to it, so F can be tested on every floor quickly.
 
 using UnityEditor;
 using UnityEngine;
@@ -64,6 +66,34 @@ namespace HollowTower.EditorTools
             if (php != null) php.Invulnerable = true; // test only: she can't die while the ending plays
             hp.Invulnerable = false;
             hp.TakeDamage(hp.Max * 10f, null);
+        }
+
+        [MenuItem("Hollow Tower/Debug/Go To Exit Book (Test)")]
+        public static void GoToBook()
+        {
+            if (!Application.isPlaying) { Debug.Log("[Hollow Tower] Press Play first."); return; }
+            HollowTower.Run.LevelExit exit = null;
+            foreach (var e in Object.FindObjectsByType<HollowTower.Run.LevelExit>())
+                if (e.Type == HollowTower.Run.ExitType.NextFloor) exit = e;
+            if (exit == null || !exit.IsOpen) { Debug.Log("[Hollow Tower] No open exit book here yet (clear the floor first, K)."); return; }
+            var player = Object.FindAnyObjectByType<HollowTower.Player.PlayerController>();
+            if (player == null) return;
+            Vector3 from = player.transform.position, to = exit.transform.position;
+            bool reachable = false;
+            if (UnityEngine.AI.NavMesh.SamplePosition(from, out var a, 3f, UnityEngine.AI.NavMesh.AllAreas) &&
+                UnityEngine.AI.NavMesh.SamplePosition(to, out var b, 2.5f, UnityEngine.AI.NavMesh.AllAreas))
+            {
+                var path = new UnityEngine.AI.NavMeshPath();
+                reachable = UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, UnityEngine.AI.NavMesh.AllAreas, path)
+                            && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+            }
+            Debug.Log($"[Hollow Tower] Exit book at {to} in {exit.gameObject.scene.name}: walkable from the witch = {(reachable ? "yes" : "NO")}.");
+            var cc = player.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            Vector3 front = exit.transform.forward; front.y = 0f;
+            if (front.sqrMagnitude < 0.01f) front = Vector3.forward;
+            player.transform.position = to + front.normalized * 1.6f + Vector3.up * 0.3f;
+            if (cc != null) cc.enabled = true;
         }
     }
 }

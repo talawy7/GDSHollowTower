@@ -1,6 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // 27 Nov: Claude added Tala's menu art (title + buttons drawn in the picture) with animation.
+// 14 Dec: Claude: the New Game question uses Tala's new dark yes/no box (UIFactory.Confirm, dark).
 //
 // Title screen (scene Assets/LevelScenes/MainMenu, first in Build Settings).
 //   Continue  - goes back to your saved run (start of the floor you were on),
@@ -210,7 +211,7 @@ namespace HollowTower.UI
             {
                 UIFactory.Confirm(canvas.transform,
                     "Start a new game?\n<size=24>Your saved progress (Soul Ink, unlocks, current run) will be erased. Settings are kept.</size>",
-                    "Erase & start", "Cancel", StartNew);
+                    "Erase & Start", "Cancel", StartNew, null, dark: true);
             }
             else StartNew();
         }

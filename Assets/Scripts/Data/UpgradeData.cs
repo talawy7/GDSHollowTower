@@ -1,5 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 14 Dec: Claude added OrbDamage (Tala: "each element has no orb attack to upgrade"). Added at the end of the
+//   list so the numbers saved in the old upgrade assets stay the same.
 //
 // One permanent upgrade bought with Soul Ink at the Soul Altar (in the Cell).
 // Upgrades are kept between runs (saved). Each level costs more than the last.
@@ -25,6 +27,7 @@ namespace HollowTower.Data
         DeliveryCooldown,   // -% E cooldown
         ChainCharge,        // +% Q charge gained
         SoulInkGain,        // +% Soul Ink from enemies
+        OrbDamage,          // +% damage of the category's element Orb (E) only
     }
 
     [CreateAssetMenu(fileName = "Upgrade", menuName = "Hollow Tower/Upgrade")]

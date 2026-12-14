@@ -12,6 +12,8 @@
 // game never breaks because a file isn't made yet.
 // Volumes follow the Music / Effects sliders in Settings (Master is global).
 // The manager creates itself before the first scene loads; nothing to place in scenes.
+// 14 Dec (Tala): the Boss level starts with a normal fight track (Knights' Hall); the Warden's music only starts
+//   when his fight begins (WardenEncounter.Begin).
 
 using System.Collections.Generic;
 using HollowTower.Core;
@@ -53,7 +55,7 @@ namespace HollowTower.Audio
             { "Floor2", "Music_Floor2_HauntedCells" },
             { "Floor3", "Music_Floor3_KnightsHall" },
             { "Floor4", "Music_Floor4_TortureChambers" },
-            { "Boss", "Music_Boss_Warden" },
+            { "Boss", "Music_Floor3_KnightsHall" }, // 14 Dec: the waves first; Music_Boss_Warden starts with his fight
         };
 
         private const int VoiceCount = 24;

@@ -1,6 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // 29 Nov: Claude added Soul Altar (permanent upgrade) bonuses.
+// 14 Dec: Claude added Orb damage per element (Soul Altar: Fire / Ice / Lightning Orb, the Orb only).
 //
 // Bonuses from the rewards picked during the current run (GDD: run rewards
 // are lost when you die). The RunManager rebuilds this from the list of
@@ -27,6 +28,7 @@ namespace HollowTower.Core
         public float firePotency = 1f, icePotency = 1f, lightningPotency = 1f; // effect strength & duration
         public float shatterDamage = 1f, overloadDamage = 1f, chargedFreezeDamage = 1f;
         public float soulInkGain = 1f;
+        public float fireOrb = 1f, iceOrb = 1f, lightningOrb = 1f;           // Orb (E) damage only
 
         // From the Scribe's boon (this run only).
         public string boonEnemy = "";
@@ -34,6 +36,9 @@ namespace HollowTower.Core
 
         public float Potency(ElementType element) =>
             element == ElementType.Fire ? firePotency : element == ElementType.Ice ? icePotency : lightningPotency;
+
+        public float OrbMultiplier(ElementType element) =>
+            element == ElementType.Fire ? fireOrb : element == ElementType.Ice ? iceOrb : lightningOrb;
 
         /// <summary>Adds a permanent Soul Altar upgrade. Percent values are fractions.</summary>
         public void ApplyUpgrade(UpgradeStat stat, UpgradeCategory category, float value)
@@ -60,6 +65,11 @@ namespace HollowTower.Core
                 case UpgradeStat.DeliveryCooldown:    deliveryCooldown *= 1f - value; break;
                 case UpgradeStat.ChainCharge:         chainCharge *= 1f + value; break;
                 case UpgradeStat.SoulInkGain:         soulInkGain *= 1f + value; break;
+                case UpgradeStat.OrbDamage:
+                    if (category == UpgradeCategory.Fire) fireOrb *= 1f + value;
+                    else if (category == UpgradeCategory.Ice) iceOrb *= 1f + value;
+                    else if (category == UpgradeCategory.Lightning) lightningOrb *= 1f + value;
+                    break;
             }
         }
 

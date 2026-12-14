@@ -10,8 +10,12 @@
 //             C = fill Q,  K = kill all enemies,  R = back to the Cell after dying / winning.
 // Week 4: Claude added floor / wave info and the win message.
 // The real HUD (week 5) will replace this.
+// 14 Dec (Tala): K also kills the Warden once his fight is on (not during his cutscene), and on the Boss level
+//   "Floor Cleared / Find the exit book" only shows after the Warden is dead, not after the waves.
 // 14 Dec: hidden while the win screen shows (no "Floor cleared" over "WARDEN FELLED").
 // 14 Dec (Tala): the element change moved from Z to 1 (SpellLoadout.OnSlotPressedAgain).
+// 14 Dec (Tala: "change the font when it says floor cleared"): it now uses the game font (EB Garamond, from
+//   UITheme), warm gold with a soft shadow, "Floor Cleared" with "Find the exit book" under it.
 // 10 Dec: no "Floor cleared — find the exit" while the Warden fight is on (it starts after the last wave).
 
 using System.Collections.Generic;
@@ -43,7 +47,7 @@ namespace HollowTower.Testing
         private string lastKiller = "";
         private WaveSpawner waves;
         private bool won;
-        private GUIStyle box, label, small, big;
+        private GUIStyle box, label, small, big, cleared;
 
         private static readonly Dictionary<ReactionType, (string, Color)> ReactionLabels = new Dictionary<ReactionType, (string, Color)>
         {
@@ -121,6 +125,13 @@ namespace HollowTower.Testing
             {
                 var h = e.GetComponent<Health>();
                 if (h != null && !h.IsDead) h.TakeDamage(99999f, null);
+            }
+            // 14 Dec: the Warden too, but only during the fight itself (his cutscene and talk must play out).
+            var boss = FindAnyObjectByType<HollowTower.Enemies.Boss.WardenBoss>();
+            if (boss != null && boss.Fighting && !boss.Defeated)
+            {
+                var bh = boss.GetComponent<Health>();
+                if (bh != null && !bh.IsDead) { bh.Invulnerable = false; bh.TakeDamage(bh.Max * 10f, null); }
             }
         }
 
@@ -246,10 +257,20 @@ namespace HollowTower.Testing
                 var w = new Rect(0, Screen.height * 0.35f, Screen.width, 80);
                 GUI.Label(w, "<color=#FFD966>YOU ESCAPED THE LOWER CELLS</color>\n<size=18><color=#F2F2F2>press R to return to the Cell</color></size>", big);
             }
-            else if (waves != null && waves.Cleared && waves.WaveCount > 0 && !BossFightOn())
+            else if (waves != null && waves.Cleared && waves.WaveCount > 0 && !BossNotBeaten())
             {
-                var c = new Rect(0, 60, Screen.width, 40);
-                GUI.Label(c, "<size=22><color=#7FE0FF>Floor cleared — find the exit</color></size>", big);
+                if (cleared == null)
+                {
+                    cleared = new GUIStyle(WhiteLabel(44)) { alignment = TextAnchor.MiddleCenter, richText = true };
+                    var theme = HollowTower.UI.UIFactory.Theme;
+                    if (theme != null && theme.font != null) cleared.font = theme.font;
+                }
+                float s = Screen.height / 1080f; // same size at any resolution
+                cleared.fontSize = Mathf.RoundToInt(44 * s);
+                string text = $"Floor Cleared\n<size={Mathf.RoundToInt(24 * s)}>Find the exit book</size>";
+                var c = new Rect(0, 70 * s, Screen.width, 110 * s);
+                GUI.Label(new Rect(c.x + 2 * s, c.y + 3 * s, c.width, c.height), $"<color=#000000B0>{text}</color>", cleared); // shadow
+                GUI.Label(c, $"<color=#F3D9A0>{text}</color>", cleared);
             }
 
             if (health != null && health.IsDead && !HollowTower.UI.DeathScreen.Showing && !RunManager.Exists)
@@ -262,6 +283,13 @@ namespace HollowTower.Testing
         /// <summary>10 Dec: the Warden is here and not beaten yet.</summary>
         private static HollowTower.Enemies.Boss.WardenEncounter warden;
         private static float wardenLookAt;
+        /// <summary>14 Dec: the Boss level has a Warden who isn't dead yet (his fight comes after the waves).</summary>
+        private static bool BossNotBeaten()
+        {
+            BossFightOn(); // finds the encounter
+            return warden != null && !warden.Done;
+        }
+
         private static bool BossFightOn()
         {
             if (warden == null && Time.unscaledTime >= wardenLookAt) // look again once a second at most

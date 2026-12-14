@@ -16,6 +16,8 @@
 //   in the Cell plays OpenEnding(): she writes your name, you ask her to come, she refuses (her sister's soul),
 //   then you choose "Leave the tower." (WinScreen.ShowEscaped, then the main menu) or "Stay with Morgana."
 //   (no escape screen, you stay in the Cell). Esc keeps the ending for the next talk.
+// 14 Dec (Tala's new UI): the boon card uses her card art (UITheme.boonCard): "Morgana's Boon" and the text
+//   are written on the parchment. Without the art it is the old plain card.
 
 using HollowTower.Core;
 using HollowTower.UI;
@@ -387,6 +389,7 @@ namespace HollowTower.Scribe
         private void BuildBoonCard(string text)
         {
             var theme = UIFactory.Theme;
+            if (theme.boonCard != null) { BuildBoonCardArt(text, theme); return; }
             var glow = UIFactory.Image(transform, "BoonGlow", Teal, null);
             glow.sprite = MainMenuAnimator.Soft;
             glow.raycastTarget = false;
@@ -407,6 +410,41 @@ namespace HollowTower.Scribe
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -32), new Vector2(600, 40));
             var body = UIFactory.Label(inner.transform, text, 26, theme.settingsText);
             Place(body.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(600, 70));
+        }
+
+        /// <summary>14 Dec: Tala's boon card picture, with the title and text written on it.</summary>
+        private void BuildBoonCardArt(string text, UITheme theme)
+        {
+            var glow = UIFactory.Image(transform, "BoonGlow", new Color(1f, 0.75f, 0.45f, 0.35f), null);
+            glow.sprite = MainMenuAnimator.Soft;
+            glow.raycastTarget = false;
+            var gr = glow.rectTransform;
+            gr.anchorMin = gr.anchorMax = gr.pivot = new Vector2(0.5f, 0f);
+            gr.anchoredPosition = new Vector2(0, 430);
+            gr.sizeDelta = new Vector2(900, 380);
+
+            var card = UIFactory.Image(transform, "BoonCard", Color.white, theme.boonCard);
+            card.type = Image.Type.Simple;
+            card.raycastTarget = false;
+            var cr = card.rectTransform;
+            cr.anchorMin = cr.anchorMax = cr.pivot = new Vector2(0.5f, 0f);
+            cr.anchoredPosition = new Vector2(0, 440);
+            float w = 680f;
+            cr.sizeDelta = new Vector2(w, w * theme.boonCard.rect.height / theme.boonCard.rect.width);
+            card.gameObject.AddComponent<PopIn>();
+
+            var title = UIFactory.Label(card.transform, "Morgana's Boon", 40, theme.dialogTextOnParchment);
+            Anchor(title.rectTransform, 0.499f, 0.594f, 0.62f, 0.17f);
+            var body = UIFactory.Label(card.transform, text, 26, new Color(0.18f, 0.09f, 0.07f, 1f));
+            Anchor(body.rectTransform, 0.5f, 0.285f, 0.80f, 0.30f);
+            body.resizeTextForBestFit = true; body.resizeTextMinSize = 18; body.resizeTextMaxSize = 26;
+        }
+
+        private static void Anchor(RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = new Vector2(x - w * 0.5f, y - h * 0.5f);
+            rt.anchorMax = new Vector2(x + w * 0.5f, y + h * 0.5f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
 
         private void ShowChoices()

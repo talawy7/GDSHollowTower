@@ -1,5 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 14 Dec (Tala's new UI pictures): fields for the two yes/no boxes, Morgana's boon card and the Soul Ink / floor
+//   plates on the HUD. Empty = the old plain look, so nothing breaks.
 //
 // The look of all menus (main menu, settings, pause, rewards) in one asset:
 // Assets/Resources/UITheme. Drop in your own font and sprites (e.g. made from
@@ -130,6 +132,20 @@ namespace HollowTower.UI
         public Material menuArtMaterial;
         public Color menuGlow = new Color(0.85f, 0.75f, 1f, 1f);
         public Color menuFlame = new Color(1f, 0.42f, 0.35f, 1f);
+
+        [Header("New UI (14 Dec): yes/no boxes, boon card, HUD plates (empty = plain style)")]
+        [Tooltip("Dark yes/no box (main menu: New Game). Title, text and the 2 buttons are drawn on top.")]
+        public Sprite confirmDark;
+        [Tooltip("Parchment yes/no box (pause menu: Main Menu, Give up).")]
+        public Sprite confirmLight;
+        [Tooltip("Morgana's boon card (title and text are drawn on top).")]
+        public Sprite boonCard;
+        [Tooltip("Top-right HUD: the Soul Ink plate with the star and the soul flame.")]
+        public Sprite hudInkPlate;
+        [Tooltip("Top-right HUD: the small plate under it (The Cell / Floor 2/4 ...). Set left/right borders so it stretches.")]
+        public Sprite hudFloorPlate;
+        public Color dialogTextOnDark = new Color(0.94f, 0.87f, 0.76f, 1f);
+        public Color dialogTextOnParchment = new Color(0.22f, 0.06f, 0.06f, 1f);
 
         [Header("Colors")]
         public Color screenDim = new Color(0f, 0f, 0f, 0.7f);

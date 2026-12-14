@@ -1,6 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // 29 Nov: Claude added Soul Altar potency upgrades.
+// 14 Dec: Claude: the Soul Altar Orb upgrades add damage to the Orb (E) of that element only.
 // Week 4: Claude added run-reward damage bonuses.
 // Week 2: Claude rewrote it for the new GDD combat (section 5).
 //
@@ -98,6 +99,7 @@ namespace HollowTower.Player
             // Run rewards (e.g. "+30% fire damage") scale the hit and its damage over time.
             HitEffect hit = attack.hit;
             float mult = RunBuffs.Current.DamageMultiplier(e.type);
+            if (delivery == DeliveryType.Orb) mult *= RunBuffs.Current.OrbMultiplier(e.type); // Soul Altar Orb upgrade
             hit.damage *= mult;
             hit.burnDps *= mult;
             hit.shockDps *= mult;

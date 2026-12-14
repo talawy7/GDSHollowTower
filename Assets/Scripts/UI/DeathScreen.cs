@@ -1,6 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // 5 Dec: Claude added sound calls (see Scripts/Audio).
+// 14 Dec: Claude: Tala's new death picture (red star) has no "Press SPACE" line drawn in, so the game writes it.
 //
 // "YOU DIED" screen (art: UITheme.deathScreen — the words are drawn in the picture).
 // RunManager calls DeathScreen.Show when the witch dies in a run.
@@ -53,11 +54,19 @@ namespace HollowTower.UI
                 UIFactory.Center(hint.rectTransform, new Vector2(1200, 60), new Vector2(0, -230));
             }
 
+            else
+            {
+                // 14 Dec: the new picture only has YOU DIED and the star.
+                var hint = UIFactory.Label(transform, "Press SPACE to return to the cell.", 32, new Color(0.78f, 0.68f, 0.64f, 0.95f));
+                UIFactory.Center(hint.rectTransform, new Vector2(1200, 60), new Vector2(0, -300));
+                hint.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.9f);
+            }
+
             // Small line under the picture's text.
             string by = string.IsNullOrEmpty(killer) ? "" : $"Slain by {killer}   ·   ";
             string where = floor >= 5 ? "the Warden's floor" : $"Floor {floor}";
             var stats = UIFactory.Label(transform, $"{by}{where}   ·   +{soulInk} Soul Ink kept", 26, new Color(0.62f, 0.5f, 0.48f, 0.9f));
-            UIFactory.Center(stats.rectTransform, new Vector2(1400, 50), new Vector2(0, -360));
+            UIFactory.Center(stats.rectTransform, new Vector2(1400, 50), new Vector2(0, -370));
 
             StartCoroutine(FadeInRoutine());
         }

@@ -1,4 +1,5 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
+// 14 Dec: Claude: the new Orb upgrades use the element's Orb icon.
 // 1 Dec: art version (UITheme.altarFrame): tabs, title, Soul Ink, details and the Upgrade button sit on the drawn plates.
 // Team changes: (none yet)
 //
@@ -539,7 +540,7 @@ namespace HollowTower.UI
         {
             if (u.icon != null) return u.icon;
             var e = ElementFor(u.category);
-            if (e != null) return u.stat == UpgradeStat.ElementPotency ? e.novaIcon : e.normalAttackIcon;
+            if (e != null) return u.stat == UpgradeStat.ElementPotency ? e.novaIcon : u.stat == UpgradeStat.OrbDamage ? e.orbIcon : e.normalAttackIcon;
             var fire = ElementFor(UpgradeCategory.Fire);
             var ice = ElementFor(UpgradeCategory.Ice);
             var lightning = ElementFor(UpgradeCategory.Lightning);
