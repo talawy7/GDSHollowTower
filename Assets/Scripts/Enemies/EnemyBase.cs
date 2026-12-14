@@ -10,6 +10,7 @@
 //
 // GoblinEnemy, KnightEnemy and GhostEnemy override how they move and how they attack.
 // Numbers come from an EnemyData asset.
+// 14 Dec (Tala): Configure() also takes a damage multiplier (harder later floors, CombatSettings Difficulty).
 
 using System;
 using HollowTower.Core;
@@ -51,7 +52,7 @@ namespace HollowTower.Enemies
         public EnemyData Data => data;
         public bool IsElite => isElite;
 
-        protected float Damage => data.attackDamage * (isElite ? data.eliteDamageMultiplier : 1f);
+        protected float Damage => data.attackDamage * (isElite ? data.eliteDamageMultiplier : 1f) * damageMultiplier;
         protected bool AgentReady => agent != null && agent.enabled && agent.isOnNavMesh;
 
         protected virtual void Awake()
@@ -79,6 +80,7 @@ namespace HollowTower.Enemies
 
         private Vector3 baseScale;
         private float healthMultiplier = 1f;
+        private float damageMultiplier = 1f;
 
         private void ApplyStats()
         {
@@ -90,11 +92,12 @@ namespace HollowTower.Enemies
         /// Called by the WaveSpawner right after spawning: elite or not, and extra health
         /// for floors that come later in the run.
         /// </summary>
-        public void Configure(bool elite, float extraHealthMultiplier)
+        public void Configure(bool elite, float extraHealthMultiplier, float extraDamageMultiplier = 1f)
         {
             if (data == null) return;
             isElite = elite;
             healthMultiplier = Mathf.Max(0.1f, extraHealthMultiplier);
+            damageMultiplier = Mathf.Max(0.1f, extraDamageMultiplier);
             ApplyStats();
             if (elite) name += " (Elite)";
         }

@@ -15,6 +15,7 @@
 //   Hold E        the 3 delivery styles pop up above the E slot; the picked one is big
 // Icons come from each ElementData (Hollow Tower > Use Skill Icons).
 // The old text panel is still there for testing: F1.
+// 14 Dec (Tala): the tutorial room is called "Morgana's Memory".
 
 using HollowTower.Core;
 using HollowTower.Data;
@@ -479,7 +480,7 @@ namespace HollowTower.UI
 
             if (waves == null) waves = FindAnyObjectByType<WaveSpawner>();
             string where;
-            if (waves == null) where = FindAnyObjectByType<HollowTower.Tutorial.TutorialManager>() != null ? "The Scribe's Memory" : "The Cell";
+            if (waves == null) where = FindAnyObjectByType<HollowTower.Tutorial.TutorialManager>() != null ? "Morgana's Memory" : "The Cell";
             else if (run != null && run.InBoss) where = "Boss";
             else if (run != null && run.FloorCount > 0) where = $"Floor {run.CurrentFloorNumber}/{run.FloorCount}";
             else where = "Test floor";

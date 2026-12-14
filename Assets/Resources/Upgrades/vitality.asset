@@ -17,7 +17,7 @@ MonoBehaviour:
   description: +{0} max health.
   category: 4
   stat: 5
-  valuePerLevel: 10
+  valuePerLevel: 15
   isPercent: 0
   maxLevel: 5
   baseCost: 40

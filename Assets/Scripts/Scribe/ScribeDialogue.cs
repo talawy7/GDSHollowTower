@@ -12,6 +12,10 @@
 // 29 Nov: art version (UITheme.scribeFrame/scribeButton/scribeFaces): the drawn box, and her face
 // changes with her mood, what you say and what she says (15 faces, see FaceFor).
 // 1 Dec: 15 faces (Scribe_<Face>.png), shown in the box's own ornate window.
+// 14 Dec (Tala): she is now called Morgana (name and boon title). Her ending: after a win, talking to her
+//   in the Cell plays OpenEnding(): she writes your name, you ask her to come, she refuses (her sister's soul),
+//   then you choose "Leave the tower." (WinScreen.ShowEscaped, then the main menu) or "Stay with Morgana."
+//   (no escape screen, you stay in the Cell). Esc keeps the ending for the next talk.
 
 using HollowTower.Core;
 using HollowTower.UI;
@@ -62,6 +66,56 @@ namespace HollowTower.Scribe
         };
         private static readonly string[] IntroFaces = { "Neutral", "Wary", "Concerned", "Interested" };
         private int introIndex = -1;
+
+        // ---------- the ending (after the Warden) ----------
+        private static readonly string[] EndingLines =
+        {
+            "You've come back... and the Warden's key rests in your hand. I had stopped believing in such endings.",
+            "Then let the ink remember. Your name, beneath hers, and beside it the one word this book has never held: Free.",
+            "No. Somewhere above these cells her soul still drifts, a candle no one came to carry home.",
+            "Her page lies open, the last line unwritten. I will not close this book until I find her.",
+            "So go. Walk into the light and do not look back. One of us should feel the wind again.",
+            "You would stay... in the dark, with me? Then we will search together, floor by floor and stone by stone, until her name is finished.",
+        };
+        private static readonly string[] EndingFaces = { "Surprised", "Proud", "Sad", "Determined", "Relieved", "Happy" };
+        private const int EndingChoiceStep = 4;
+        private int endingIndex = -1;
+
+        /// <summary>Her last talk after a win (SaveData.endingPending).</summary>
+        public static void OpenEnding()
+        {
+            if (IsOpen) return;
+            var canvas = UIFactory.CreateCanvas("ScribeDialogue", 56);
+            var d = canvas.gameObject.AddComponent<ScribeDialogue>();
+            IsOpen = true;
+            GameInput.PushMenu();
+            d.openTime = Time.unscaledTime;
+            d.endingIndex = 0;
+            d.Build(new ScribeReply { text = EndingLines[0] });
+            d.SetEndingFace();
+        }
+
+        private void SetEndingFace()
+        {
+            if (art) SetFace(System.Array.IndexOf(FaceNames, EndingFaces[Mathf.Clamp(endingIndex, 0, EndingFaces.Length - 1)]));
+        }
+
+        private void EndingNext()
+        {
+            endingIndex++;
+            SetLine(EndingLines[endingIndex]);
+            SetEndingFace();
+            ShowChoices();
+        }
+
+        private void EndingDone(bool escaped)
+        {
+            SaveSystem.Data.endingPending = false;
+            SaveSystem.Save();
+            endingIndex = -1;
+            Close();
+            if (escaped) WinScreen.ShowEscaped();
+        }
 
         /// <summary>The Scribe speaks first, the first time you wake in the Cell.</summary>
         public static void OpenIntro()
@@ -153,7 +207,7 @@ namespace HollowTower.Scribe
             }
 
             // Name and mood.
-            var name = UIFactory.Label(box, "The Scribe", 40, theme.settingsText, TextAnchor.MiddleLeft);
+            var name = UIFactory.Label(box, "Morgana", 40, theme.settingsText, TextAnchor.MiddleLeft);
             Place(name.rectTransform, new Vector2(0, 1), new Vector2(510, -42), new Vector2(400, 50));
             moodText = UIFactory.Label(box, MoodLabel(ScribeBrain.Mood), 24, MoodColor(ScribeBrain.Mood), TextAnchor.MiddleLeft);
             Place(moodText.rectTransform, new Vector2(0, 1), new Vector2(790, -44), new Vector2(300, 40));
@@ -223,7 +277,7 @@ namespace HollowTower.Scribe
             // Her line.
             lineText = UIFactory.Label(box, "", 42, theme.settingsText, TextAnchor.UpperLeft);
             ArtPlace(lineText.rectTransform, 566, 250, 730, 200);
-            lineText.resizeTextForBestFit = true; lineText.resizeTextMinSize = 28; lineText.resizeTextMaxSize = 42;
+            lineText.resizeTextForBestFit = true; lineText.resizeTextMinSize = 22; lineText.resizeTextMaxSize = 42; // 14 Dec: 22 so long lines fit
             SetLine(reply.text);
 
             // Answers on the right.
@@ -349,7 +403,7 @@ namespace HollowTower.Scribe
             card.gameObject.AddComponent<PopIn>();
             var inner = UIFactory.Image(card.transform, "Inner", Parchment, null);
             UIFactory.Stretch(inner.rectTransform, 6f);
-            var title = UIFactory.Label(inner.transform, "The Scribe's boon", 30, Plum);
+            var title = UIFactory.Label(inner.transform, "Morgana's boon", 30, Plum);
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -32), new Vector2(600, 40));
             var body = UIFactory.Label(inner.transform, text, 26, theme.settingsText);
             Place(body.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(600, 70));
@@ -358,6 +412,18 @@ namespace HollowTower.Scribe
         private void ShowChoices()
         {
             for (int i = answers.childCount - 1; i >= 0; i--) Destroy(answers.GetChild(i).gameObject);
+            if (endingIndex >= 0)
+            {
+                if (endingIndex == 1) Answer("Come with me.", EndingNext, false);
+                else if (endingIndex == EndingChoiceStep)
+                {
+                    Answer("Leave the tower.", () => EndingDone(true), false);
+                    Answer("Stay with Morgana.", EndingNext, false);
+                }
+                else if (endingIndex >= EndingLines.Length - 1) Answer("(Leave)", () => EndingDone(false), false);
+                else Answer("Continue.", EndingNext, false);
+                return;
+            }
             if (introIndex >= 0)
             {
                 if (introIndex < IntroLines.Length - 1) Answer("Continue.", IntroNext, false);
@@ -432,6 +498,7 @@ namespace HollowTower.Scribe
             if (GameInput.Pause.WasPressedThisFrame())
             {
                 if (introIndex >= 0) { SaveSystem.Data.introDone = true; SaveSystem.Save(); }
+                else if (endingIndex >= 0) { } // the ending waits for the next talk
                 else if (!answered) ScribeBrain.LeaveSilently();
                 Close();
             }

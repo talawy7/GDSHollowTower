@@ -4,6 +4,8 @@
 // Global combat numbers: E cooldown, Q charge, and elemental reactions (GDD 5.4).
 // Lives at Assets/Resources/CombatSettings.asset so any script can read it
 // through CombatSettings.Current. If the asset is missing, defaults are used.
+// 14 Dec (Tala: "make the enemies harder, so the player needs the upgrades"): the Difficulty numbers below
+//   (enemy health / damage, extra per floor cleared, Soul Ink drops). Tune them in Resources/CombatSettings.
 
 using UnityEngine;
 
@@ -40,6 +42,18 @@ namespace HollowTower.Data
         [Tooltip("Seconds between each charge going off.")]
         public float chargedFreezeInterval = 0.6f;
         public float chargedFreezeFreeze = 1.5f;
+
+        [Header("Difficulty (14 Dec): floors only, not the tutorial or the Warden")]
+        [Tooltip("Enemy health on the floors (1 = the EnemyData numbers).")]
+        public float enemyHealthMultiplier = 1.6f;
+        [Tooltip("Enemy damage on the floors (1 = the EnemyData numbers).")]
+        public float enemyDamageMultiplier = 1.5f;
+        [Tooltip("Extra enemy health for each floor already cleared this run (0.3 = +30%).")]
+        public float enemyHealthPerFloorCleared = 0.3f;
+        [Tooltip("Extra enemy damage for each floor already cleared this run (0.12 = +12%).")]
+        public float enemyDamagePerFloorCleared = 0.12f;
+        [Tooltip("Soul Ink dropped by enemies (2 = twice the EnemyData numbers), so every run buys upgrades.")]
+        public float soulInkMultiplier = 2f;
 
         private static CombatSettings cached;
 

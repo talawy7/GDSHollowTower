@@ -6,6 +6,7 @@
 // 3 Dec: near clip at least 1 m and far clip at most 300 m, so close surfaces don't flicker (better depth precision).
 // 3 Dec: the walk-back turn-around was tried and removed (Tala: not needed).
 // 3 Dec: turns are eased (SmoothDampAngle) and orbit around her (the follow point is smoothed, not the camera).
+// 14 Dec (Tala): adds CameraWallFade (walls and pillars between the camera and her are hidden, shadows stay).
 // Week 4: Claude made it find the player automatically if no target is set,
 //         and added zoom (Ctrl + mouse wheel / touchpad pinch, Page Up / Page Down).
 //
@@ -67,6 +68,7 @@ namespace HollowTower.CameraSystem
             startDistance = HollowTower.Core.GameSettings.Current.cameraDistance;
             targetDistance = distance = Mathf.Clamp(startDistance, minDistance, maxDistance);
             HollowTower.Core.GameSettings.OnChanged += HandleSettingsChanged;
+            if (GetComponent<CameraWallFade>() == null) gameObject.AddComponent<CameraWallFade>(); // 14 Dec: walls in the way turn see-through
             // The camera is always 7+ m from her, so a 1 m near plane costs nothing and makes the depth
             // buffer far more precise: surfaces a few millimetres apart stop flickering through each other.
             var cam = GetComponent<Camera>();

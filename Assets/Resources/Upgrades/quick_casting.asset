@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Delivery style (E) cooldown {0} shorter.
   category: 4
   stat: 8
-  valuePerLevel: 0.06
+  valuePerLevel: 0.08
   isPercent: 1
   maxLevel: 3
   baseCost: 60

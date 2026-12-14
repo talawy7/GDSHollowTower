@@ -12,6 +12,7 @@
 // Test: in Play mode, Hollow Tower > Debug > Start Warden Fight Now (skips the waves), or press K to kill waves.
 // 10 Dec: when the fight starts it adds WardenHealthDrops (Soul Hearts that heal the player, Tala).
 // 13 Dec (Kerem, sound only): his landing plays SFX_Warden_Arrive (line marked "// sound").
+// 14 Dec (Tala): when he dies, the souls-like "WARDEN FELLED" screen plays, then you wake in the Cell (HollowTower.UI.WinScreen).
 
 using System;
 using System.Collections;
@@ -211,6 +212,7 @@ namespace HollowTower.Enemies.Boss
             RenderSettings.fogDensity = fogDensity0;
             Done = true;
             onDefeated?.Invoke();
+            HollowTower.UI.WinScreen.ShowFelled(); // 14 Dec: win screen, then the Cell
         }
 
         /// <summary>0 = the level's own colours, 1 = his red (fog, light, background, abyss lights).</summary>

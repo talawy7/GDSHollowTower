@@ -10,6 +10,7 @@
 //   - Broken file   -> it's kept as save.broken.json and a fresh save is used
 //                      (GDD 5.6 fallback: the game never crashes on a bad save).
 // Writes go to a temp file first, so a crash mid-save can't corrupt the save.
+// 14 Dec (Tala): endingPending: you beat the Warden; Morgana's ending talk waits in the Cell.
 
 using System;
 using System.Collections.Generic;
@@ -60,6 +61,7 @@ namespace HollowTower.Core
         [Header("First time")]
         public bool introDone;     // the Scribe told you where you are
         public bool tutorialDone;  // finished (or skipped) the Scribe's lessons
+        public bool endingPending; // beat the Warden: Morgana's ending talk waits in the Cell
 
         [Header("Soul Altar: permanent upgrade levels (id + level)")]
         public List<KillCount> upgrades = new List<KillCount>();

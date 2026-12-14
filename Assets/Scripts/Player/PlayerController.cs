@@ -6,6 +6,7 @@
 // GDD 4.1: the witch moves in 8 directions, always faces the mouse, and
 // dashes a short distance with Space. She can't be hit during the dash,
 // and the dash has a cooldown.
+// 14 Dec (Tala): DodgeDirection is public so PlayerAnimator can turn her to match the dodge animation.
 
 using System;
 using HollowTower.Core;
@@ -43,6 +44,7 @@ namespace HollowTower.Player
         /// <summary>Flat direction from the witch to the mouse.</summary>
         public Vector3 AimDirection => aimDirection;
         public bool IsDodging => isDodging;
+        public Vector3 DodgeDirection => dodgeDirection;
         /// <summary>0 = ready, 1 = just used. For the HUD.</summary>
         public float DodgeCooldown01 => stats == null || stats.dodgeCooldown <= 0f ? 0f : Mathf.Clamp01(dodgeCooldownTimer / (stats.dodgeCooldown * RunBuffs.Current.dodgeCooldown));
         /// <summary>Set false to freeze the player (dialogue, workbench, pause, death).</summary>

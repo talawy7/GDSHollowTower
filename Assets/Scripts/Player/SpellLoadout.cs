@@ -6,6 +6,9 @@
 // Scroll the mouse wheel (without holding E) to switch between them.
 // Two different elements = you can set up elemental reactions (GDD 5.4).
 // The workbench (week 5) will call SetSlot() to change them.
+// 14 Dec (Tala: "change element on 1 instead of Z, the skills stay on the scroll wheel"): pressing 1 raises
+//   OnSlotPressedAgain for the current skill; the HUD script then changes that skill's element.
+//   1 and 2 no longer pick a skill (the mouse wheel does).
 
 using System;
 using System.Collections.Generic;
@@ -32,6 +35,7 @@ namespace HollowTower.Player
         public event Action<int> OnSlotSelected;
         /// <summary>(slot index) — fired when a slot's element changes.</summary>
         public event Action<int> OnSlotChanged;
+        public event Action<int> OnSlotPressedAgain;
 
         private void Awake()
         {
@@ -49,7 +53,8 @@ namespace HollowTower.Player
         private void Update()
         {
             int pressed = input.SlotPressed;
-            if (pressed >= 0) Select(pressed);
+            // 1 = change the current skill's element (was Z). Skills are switched with the mouse wheel only.
+            if (pressed == 0) OnSlotPressedAgain?.Invoke(current);
 
             // While E or Q is held the wheel picks the delivery style / Q skill instead.
             if (!input.DeliveryHeld && !input.ChainReactionHeld && input.Scroll != 0) Select((current + 1) % SlotCount);

@@ -18,6 +18,8 @@
 //
 // The room is a placeholder: redesign it freely. Keep the Player, the dummies (any TrainingDummy)
 // and the "GoblinSpawn" points; the tasks find them on their own.
+// 14 Dec (Tala): the Scribe's name shows as "Morgana". Tutorial text: the lesson block moved in from the
+//   screen edge, no fake bold (it blurred the letters), slightly bigger text. The goblins are skeletons now ("Defeat the skeletons").
 
 using System.Collections;
 using System.Collections.Generic;
@@ -164,7 +166,7 @@ namespace HollowTower.Tutorial
                 case Step.Fight:
                     HideDummies();
                     SpawnGoblins();
-                    Show("Final test", $"Defeat the goblins ({goblinsLeft} left).", "Determined",
+                    Show("Final test", $"Defeat the skeletons ({goblinsLeft} left).", "Determined",
                          "Dummies don't bite. These do. Use everything I showed you.");
                     break;
                 case Step.Done:
@@ -231,7 +233,7 @@ namespace HollowTower.Tutorial
         {
             if (step != Step.Fight) return;
             goblinsLeft = Mathf.Max(0, goblinsLeft - 1);
-            taskText.text = $"Defeat the goblins ({goblinsLeft} left).";
+            taskText.text = $"Defeat the skeletons ({goblinsLeft} left).";
             if (goblinsLeft == 0) Next();
         }
 
@@ -342,7 +344,7 @@ namespace HollowTower.Tutorial
             fr.anchorMin = new Vector2(0, 0); fr.anchorMax = new Vector2(0, 1);
             fr.pivot = new Vector2(0, 0.5f);
             fr.offsetMin = new Vector2(8, 8); fr.offsetMax = new Vector2(100, -8);
-            var name = UIFactory.Label(bubble.transform, "The Scribe", 24, new Color(0.85f, 0.45f, 0.45f), TextAnchor.UpperLeft);
+            var name = UIFactory.Label(bubble.transform, "Morgana", 24, new Color(0.85f, 0.45f, 0.45f), TextAnchor.UpperLeft);
             var nr = name.rectTransform;
             nr.anchorMin = new Vector2(0, 1); nr.anchorMax = new Vector2(1, 1); nr.pivot = new Vector2(0, 1);
             nr.offsetMin = new Vector2(112, -40); nr.offsetMax = new Vector2(-16, -12);
@@ -373,12 +375,12 @@ namespace HollowTower.Tutorial
             top.anchorMin = top.anchorMax = top.pivot = new Vector2(0.5f, 1f);
             top.anchoredPosition = new Vector2(0f, -28f);
             top.sizeDelta = new Vector2(860f, 170f);
-            var name = UIFactory.Label(top, "The Scribe", 26, Rose, TextAnchor.UpperCenter, FontStyle.Italic);
+            var name = UIFactory.Label(top, "Morgana", 26, Rose, TextAnchor.UpperCenter, FontStyle.Italic);
             Soft(name);
             var nr = name.rectTransform;
             nr.anchorMin = new Vector2(0f, 1f); nr.anchorMax = new Vector2(1f, 1f); nr.pivot = new Vector2(0.5f, 1f);
             nr.sizeDelta = new Vector2(0f, 34f); nr.anchoredPosition = Vector2.zero;
-            scribeText = UIFactory.Label(top, "", 34, Cream, TextAnchor.UpperCenter);
+            scribeText = UIFactory.Label(top, "", 36, Cream, TextAnchor.UpperCenter);
             Soft(scribeText);
             var sr = scribeText.rectTransform;
             sr.anchorMin = Vector2.zero; sr.anchorMax = Vector2.one;
@@ -387,9 +389,9 @@ namespace HollowTower.Tutorial
             // What to do: left side, middle.
             var left = UIFactory.Rect(t, "Lesson");
             left.anchorMin = left.anchorMax = left.pivot = new Vector2(0f, 0.5f);
-            left.anchoredPosition = new Vector2(48f, 40f);
-            left.sizeDelta = new Vector2(440f, 190f);
-            taskTitle = UIFactory.Label(left, "", 22, Rose, TextAnchor.LowerLeft, FontStyle.Bold);
+            left.anchoredPosition = new Vector2(96f, 40f); // 14 Dec: away from the screen edge
+            left.sizeDelta = new Vector2(500f, 200f);
+            taskTitle = UIFactory.Label(left, "", 24, Rose, TextAnchor.LowerLeft); // 14 Dec: no fake bold (blurry)
             Soft(taskTitle);
             var tr = taskTitle.rectTransform;
             tr.anchorMin = new Vector2(0f, 1f); tr.anchorMax = new Vector2(1f, 1f); tr.pivot = new Vector2(0f, 1f);
@@ -398,7 +400,7 @@ namespace HollowTower.Tutorial
             var rr = rule.rectTransform;
             rr.anchorMin = rr.anchorMax = rr.pivot = new Vector2(0f, 1f);
             rr.sizeDelta = new Vector2(180f, 2f); rr.anchoredPosition = new Vector2(0f, -38f);
-            taskText = UIFactory.Label(left, "", 34, Cream, TextAnchor.UpperLeft, FontStyle.Bold);
+            taskText = UIFactory.Label(left, "", 38, Cream, TextAnchor.UpperLeft);
             Soft(taskText);
             var kt = taskText.rectTransform;
             kt.anchorMin = Vector2.zero; kt.anchorMax = Vector2.one;

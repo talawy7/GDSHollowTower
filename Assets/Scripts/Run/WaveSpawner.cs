@@ -9,6 +9,9 @@
 //   3. When the wave is (almost) dead, waits a little and sends the next one.
 //   4. After the last wave: the floor is cleared and the exit opens.
 // The waves themselves are set in a FloorData asset.
+// 14 Dec (Tala): Archers and Mages spawn on "High Ground" spawn points when there are any (one per point per wave)
+//   and stay there, shooting down (SkeletonEnemy.Perch). Melee enemies never spawn on high ground.
+// 14 Dec (Tala): harder floors: enemy health and damage use CombatSettings Difficulty (base x per floor cleared).
 
 using System;
 using System.Collections;
@@ -84,23 +87,34 @@ namespace HollowTower.Run
 
         private void SpawnWave(Wave wave)
         {
-            float healthMultiplier = 1f + floor.healthBonusPerFloorCleared * RunManager.Instance.FloorsCleared;
+            var cs = HollowTower.Data.CombatSettings.Current;
+            int cleared = RunManager.Instance.FloorsCleared;
+            float perFloor = Mathf.Max(floor.healthBonusPerFloorCleared, cs.enemyHealthPerFloorCleared);
+            float healthMultiplier = cs.enemyHealthMultiplier * (1f + perFloor * cleared);
+            float damageMultiplier = cs.enemyDamageMultiplier * (1f + cs.enemyDamagePerFloorCleared * cleared);
 
+            usedHigh.Clear();
             foreach (var entry in wave.enemies)
             {
                 if (entry.enemyPrefab == null) continue;
+                var skel = entry.enemyPrefab.GetComponent<HollowTower.Enemies.SkeletonEnemy>();
+                bool ranged = skel != null && skel.IsRanged;
                 for (int i = 0; i < entry.count; i++)
                 {
-                    Vector3 pos = PickSpawnPosition();
+                    bool high = false;
+                    Vector3 pos;
+                    if (ranged && TryHighSpot(out Vector3 hp)) { pos = hp; high = true; }
+                    else pos = PickSpawnPosition();
                     Vector3 look = player != null ? player.position - pos : Vector3.back;
                     look.y = 0f;
                     var go = Instantiate(entry.enemyPrefab, pos,
                         look.sqrMagnitude > 0.01f ? Quaternion.LookRotation(look) : Quaternion.identity);
 
                     var enemy = go.GetComponent<EnemyBase>();
+                    if (high && enemy is HollowTower.Enemies.SkeletonEnemy perched) perched.Perch();
                     if (enemy != null)
                     {
-                        enemy.Configure(UnityEngine.Random.value < entry.eliteChance, healthMultiplier);
+                        enemy.Configure(UnityEngine.Random.value < entry.eliteChance, healthMultiplier, damageMultiplier);
                         enemy.Alert();
                     }
                     var h = go.GetComponent<Health>();
@@ -111,6 +125,21 @@ namespace HollowTower.Run
             }
         }
 
+        private readonly HashSet<EnemySpawnPoint> usedHigh = new HashSet<EnemySpawnPoint>();
+
+        /// <summary>A free high-ground point for an Archer or Mage (one per point each wave).</summary>
+        private bool TryHighSpot(out Vector3 pos)
+        {
+            pos = default;
+            var free = points.FindAll(p => p != null && p.highGround && !usedHigh.Contains(p));
+            if (free.Count == 0) return false;
+            var point = free[UnityEngine.Random.Range(0, free.Count)];
+            usedHigh.Add(point);
+            pos = point.transform.position;
+            if (NavMesh.SamplePosition(pos, out NavMeshHit hit, 1f, NavMesh.AllAreas)) pos = hit.position;
+            return true;
+        }
+
         private Vector3 PickSpawnPosition()
         {
             Vector3 center = transform.position;
@@ -119,9 +148,11 @@ namespace HollowTower.Run
             if (points.Count > 0)
             {
                 // Prefer points away from the player so enemies don't appear on top of her.
-                var far = points.FindAll(p => player == null ||
+                var ground = points.FindAll(p => p != null && !p.highGround);
+                if (ground.Count == 0) ground = points;
+                var far = ground.FindAll(p => player == null ||
                     Vector3.Distance(p.transform.position, player.position) >= minDistanceFromPlayer);
-                var pool = far.Count > 0 ? far : points;
+                var pool = far.Count > 0 ? far : ground;
                 var point = pool[UnityEngine.Random.Range(0, pool.Count)];
                 center = point.transform.position;
                 radius = point.radius;

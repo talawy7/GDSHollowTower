@@ -17,7 +17,7 @@ MonoBehaviour:
   description: +{0} damage with Lightning spells.
   category: 2
   stat: 0
-  valuePerLevel: 0.08
+  valuePerLevel: 0.12
   isPercent: 1
   maxLevel: 5
   baseCost: 40

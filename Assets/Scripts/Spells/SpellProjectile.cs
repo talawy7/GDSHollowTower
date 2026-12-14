@@ -9,6 +9,7 @@
 //   Orb:                 passes through enemies (each hit once)
 //   Nova:                explodes on impact and hits everything around it
 // Uses sphere casts every frame so fast shots can't pass through thin walls.
+// 14 Dec (Tala): aiming roughly at an Archer or Mage on high ground tilts your shot up to hit it (HighGroundAim).
 
 using System.Collections.Generic;
 using HollowTower.Core;
@@ -36,6 +37,7 @@ namespace HollowTower.Spells
             var proj = go.AddComponent<SpellProjectile>();
             proj.payload = p;
             proj.direction = Flat(dir);
+            if (p.casterTeam == Team.Player) proj.direction = HighGroundAim(origin, proj.direction);
             proj.speed = p.attack.speed;
             bool orb = p.delivery == DeliveryType.Orb;
             bool mine = p.casterTeam == Team.Player;
@@ -141,6 +143,25 @@ namespace HollowTower.Spells
             SpellVfx.DetachAndFade(visual); // trails and smoke fade out instead of vanishing
             SpellVfx.DetachAndFade(extraVisual);
             Destroy(gameObject);
+        }
+
+        /// <summary>If a perched enemy is close to where you aim (within ~12 degrees), aim at its chest instead.</summary>
+        private static Vector3 HighGroundAim(Vector3 origin, Vector3 flatDir)
+        {
+            HollowTower.Enemies.SkeletonEnemy best = null;
+            float bestAngle = 12f;
+            foreach (var e in HollowTower.Enemies.SkeletonEnemy.Perched)
+            {
+                Vector3 to = e.transform.position - origin;
+                if (to.y < 0.8f) continue; // not above you
+                Vector3 flat = to; flat.y = 0f;
+                if (flat.magnitude > 32f || flat.sqrMagnitude < 0.01f) continue;
+                float a = Vector3.Angle(flatDir, flat);
+                if (a < bestAngle) { bestAngle = a; best = e; }
+            }
+            if (best == null) return flatDir;
+            Vector3 aim = best.transform.position + Vector3.up * 1.1f - origin;
+            return aim.normalized;
         }
 
         private static Vector3 Flat(Vector3 v)

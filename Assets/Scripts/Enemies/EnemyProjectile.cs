@@ -6,6 +6,7 @@
 // Slow magic bolt shot by enemies (Ghost). Hurts the player, stops at walls.
 // Passes through the player while she is dodging (Health.Invulnerable),
 // so dodging through a bolt feels good.
+// 14 Dec (Tala): keepHeight = true lets a shot fly up or down (archers on high ground shoot down at you).
 
 using HollowTower.Core;
 using HollowTower.Spells;
@@ -28,12 +29,12 @@ namespace HollowTower.Enemies
 
         public static EnemyProjectile Spawn(Vector3 origin, Vector3 dir, float speed, float radius,
                                             float damage, Color color, GameObject owner,
-                                            GameObject vfx = null, GameObject hitVfx = null, float vfxScale = 1f)
+                                            GameObject vfx = null, GameObject hitVfx = null, float vfxScale = 1f, bool keepHeight = false)
         {
             var go = new GameObject("EnemyBolt");
             go.transform.position = origin;
             var p = go.AddComponent<EnemyProjectile>();
-            dir.y = 0f;
+            if (!keepHeight) dir.y = 0f;
             p.direction = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector3.forward;
             p.speed = speed;
             p.radius = radius;

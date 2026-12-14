@@ -6,10 +6,12 @@
 // TEST ONLY. On-screen readout for the combat test scene:
 // health, the 2 element skills, delivery style (E) + cooldown, Q charge,
 // Soul Ink from kills, and the controls.
-// Test keys:  Z = change the current skill's element,  T = enemy AI on/off,
+// Test keys:  1 = change the current skill's element (was Z),  T = enemy AI on/off,
 //             C = fill Q,  K = kill all enemies,  R = back to the Cell after dying / winning.
 // Week 4: Claude added floor / wave info and the win message.
 // The real HUD (week 5) will replace this.
+// 14 Dec: hidden while the win screen shows (no "Floor cleared" over "WARDEN FELLED").
+// 14 Dec (Tala): the element change moved from Z to 1 (SpellLoadout.OnSlotPressedAgain).
 // 10 Dec: no "Floor cleared — find the exit" while the Warden fight is on (it starts after the last wave).
 
 using System.Collections.Generic;
@@ -65,6 +67,7 @@ namespace HollowTower.Testing
                 health = player.GetComponent<Health>();
                 controller = player.GetComponent<PlayerController>();
                 loadout = player.GetComponent<SpellLoadout>();
+                if (loadout != null) loadout.OnSlotPressedAgain += HandlePressedAgain;
                 delivery = player.GetComponent<DeliveryAbility>();
                 chain = player.GetComponent<ChainReactionAbility>();
                 caster = player.GetComponent<SpellCaster>();
@@ -83,6 +86,7 @@ namespace HollowTower.Testing
             ElementalReactions.OnReaction -= ShowReaction;
             Health.OnAnyDamaged -= ShowDamage;
             if (RunManager.Exists) RunManager.Instance.OnRunWon -= HandleWon;
+            if (loadout != null) loadout.OnSlotPressedAgain -= HandlePressedAgain;
         }
 
         private void ShowReaction(ReactionType type, Vector3 pos)
@@ -104,7 +108,6 @@ namespace HollowTower.Testing
             var kb = Keyboard.current;
             if (kb == null || HollowTower.Core.GameInput.MenuOpen) return;
             if (kb.f1Key.wasPressedThisFrame) ShowDebugPanel = !ShowDebugPanel;
-            if (kb.zKey.wasPressedThisFrame) CycleElement();
             if (kb.tKey.wasPressedThisFrame) EnemyBase.AIEnabled = !EnemyBase.AIEnabled;
             if (kb.cKey.wasPressedThisFrame && chain != null) chain.FillCharge();
             if (kb.kKey.wasPressedThisFrame) KillAllEnemies();
@@ -120,6 +123,8 @@ namespace HollowTower.Testing
                 if (h != null && !h.IsDead) h.TakeDamage(99999f, null);
             }
         }
+
+        private void HandlePressedAgain(int slot) { if (!HollowTower.Core.GameInput.MenuOpen) CycleElement(); }
 
         private void CycleElement()
         {
@@ -169,6 +174,7 @@ namespace HollowTower.Testing
 
         private void OnGUI()
         {
+            if (HollowTower.UI.WinScreen.Showing) return; // 14 Dec: nothing over the win screen
             if (player == null || loadout == null) return;
             if (HollowTower.Core.GameInput.MenuOpen) return; // menus (pause, rewards) cover the HUD
 
@@ -230,7 +236,7 @@ namespace HollowTower.Testing
             GUILayout.Space(2);
             Line($"Last cast: {lastCast}", small);
             string ai = EnemyBase.AIEnabled ? "<color=#7CFC00>on</color>" : "<color=#FF6060>off</color>";
-            Line($"<color=#AAAAAA>Z = element   C = fill Q   K = kill all   T = enemy AI ({ai}<color=#AAAAAA>)</color></color>", small);
+            Line($"<color=#AAAAAA>1 = element   C = fill Q   K = kill all   T = enemy AI ({ai}<color=#AAAAAA>)</color></color>", small);
             Line("<color=#AAAAAA>Hold E + scroll = pick delivery, tap E = cast   F1 = hide</color>", small);
             GUILayout.EndArea();
             }

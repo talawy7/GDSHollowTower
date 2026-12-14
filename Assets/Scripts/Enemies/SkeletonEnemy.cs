@@ -23,6 +23,8 @@
 // the pack's arrow model (arrowVfx) with a short pale streak.
 // 13 Dec (Kerem, sound only - nothing else changed): each special attack and each shot plays its sound
 // (lines marked "// sound"). Alert, swing, hurt and death sounds are in EnemyAudio.
+// 14 Dec (Tala): Perch(): an Archer or Mage spawned on high ground stays there, looks for you from above and shoots
+//   down at your chest (it can see further from up there). IsRanged and Perched are read by WaveSpawner and SpellProjectile.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -64,6 +66,14 @@ namespace HollowTower.Enemies
         private AttackTelegraph swingTelegraph;
 
         private bool Ranged => kind == SkeletonKind.Archer || kind == SkeletonKind.Mage;
+        public bool IsRanged => Ranged;
+
+        // 14 Dec: high ground
+        private bool perched;
+        public bool IsPerched => perched && health != null && !health.IsDead;
+        public static IEnumerable<SkeletonEnemy> Perched { get { foreach (var s in All) if (s != null && s.IsPerched) yield return s; } }
+        public void Perch() { if (Ranged) perched = true; }
+        private Vector3 PlayerChest => player.position + Vector3.up * 1.1f;
         private bool BigSwing => kind == SkeletonKind.Knight || kind == SkeletonKind.King;
         private Vector3 SwingCenter => transform.position + transform.forward * (data.attackAreaRadius * 0.8f);
 
@@ -119,6 +129,20 @@ namespace HollowTower.Enemies
             if (kind == SkeletonKind.Knight && cryLeft <= 0f && TryWarCry()) return;
 
             if (!Ranged) { base.UpdateChase(); return; }
+
+            if (perched)
+            {
+                // On the ledge: stay, turn to you, shoot when it can see you (further than on the floor).
+                StopMoving();
+                Vector3 flat = player.position - transform.position; flat.y = 0f;
+                FaceDirection(flat);
+                if (d <= data.preferredDistance + 10f && attackCooldownLeft <= 0f && CanSeePlayer())
+                {
+                    shootNext = true;
+                    BeginAttack();
+                }
+                return;
+            }
 
             // Archer / Mage: keep their distance, step back when you come close, hit you if you stick to them.
             Vector3 toPlayer = player.position - transform.position; toPlayer.y = 0f;
@@ -445,9 +469,10 @@ namespace HollowTower.Enemies
             if (player == null) return;
             Vector3 origin = transform.position + Vector3.up * 1.3f + transform.forward * 0.6f;
             Vector3 target = player.position; target.y = origin.y;
+            if (perched) target = PlayerChest; // shoot down at you
             Vector3 dir = Quaternion.Euler(0f, angle, 0f) * (target - origin);
             // 10 Dec: a real arrow model (not a glowing ball), with a short pale streak behind it.
-            var arrow = EnemyProjectile.Spawn(origin, dir, 16f, 0.15f, Damage * damageScale, ArrowColor, gameObject, arrowVfx, null, 1f);
+            var arrow = EnemyProjectile.Spawn(origin, dir, 16f, 0.15f, Damage * damageScale, ArrowColor, gameObject, arrowVfx, null, 1f, perched);
             if (arrow != null)
             {
                 var tr = arrow.gameObject.AddComponent<TrailRenderer>();
@@ -466,11 +491,12 @@ namespace HollowTower.Enemies
             if (player == null) return;
             Vector3 origin = transform.position + Vector3.up * 1.4f + transform.forward * 0.7f;
             Vector3 target = player.position; target.y = origin.y;
+            if (perched) target = PlayerChest; // shoot down at you
             Vector3 dir = Quaternion.Euler(0f, angle, 0f) * (target - origin);
             var boltVfx = data.projectileVfx != null ? data.projectileVfx : magicBoltVfx;
             var boltHit = data.projectileHitVfx != null ? data.projectileHitVfx : magicBoltHitVfx;
             EnemyProjectile.Spawn(origin, dir, data.projectileSpeed, data.projectileRadius, Damage, magicColor, gameObject,
-                                  boltVfx, boltHit, data.projectileVfx != null ? data.projectileVfxScale : 0.8f);
+                                  boltVfx, boltHit, data.projectileVfx != null ? data.projectileVfxScale : 0.8f, perched);
             SpellFX.Flash(origin, magicColor, 2f, 3f, 0.15f);
         }
 
@@ -506,6 +532,7 @@ namespace HollowTower.Enemies
         {
             Vector3 from = transform.position + Vector3.up * 1.3f;
             Vector3 to = player.position; to.y = from.y;
+            if (perched) { from += transform.forward * 0.5f; to = PlayerChest; } // looking down from the ledge
             if (!Physics.Linecast(from, to, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)) return true;
             if (HollowTower.Run.PlayerOnlyWall.ShotsPassThrough(hit.collider)) return true; // railings
             return hit.collider.GetComponentInParent<HollowTower.Core.Health>() != null;

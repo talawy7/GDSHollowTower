@@ -14,6 +14,7 @@
 //     walk/idle. The little sway is only used if her model has no Animator.
 //     She walks through the middle of the room/hall (not along the walls) and sometimes stops to look at
 //     the window or the bookshelves (objects named Window, Shelf, Cupboard or Book in her walk areas).
+// 14 Dec (Tala): the prompt says "Talk to Morgana". After a win, talking to her opens her ending (ScribeDialogue.OpenEnding).
 
 using HollowTower.Core;
 using HollowTower.Player;
@@ -346,7 +347,7 @@ namespace HollowTower.Scribe
         {
             promptCanvas = HollowTower.UI.UIFactory.CreateCanvas("ScribePrompt", 15);
             promptCanvas.transform.SetParent(transform, false);
-            prompt = HollowTower.UI.UIFactory.Label(promptCanvas.transform, "F   Talk to the Scribe", 30, HollowTower.UI.UIFactory.Theme.text);
+            prompt = HollowTower.UI.UIFactory.Label(promptCanvas.transform, "F   Talk to Morgana", 30, HollowTower.UI.UIFactory.Theme.text);
             prompt.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.9f);
             var rt = prompt.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f);
@@ -389,7 +390,10 @@ namespace HollowTower.Scribe
             bool near = dist < talkDistance;
             prompt.enabled = near && !GameInput.MenuOpen;
             if (near && !GameInput.MenuOpen && GameInput.Interact.WasPressedThisFrame())
-                ScribeDialogue.Open();
+            {
+                if (SaveSystem.Data.endingPending) ScribeDialogue.OpenEnding();
+                else ScribeDialogue.Open();
+            }
         }
 
         /// <summary>Gentle floating for the book.</summary>

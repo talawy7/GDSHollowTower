@@ -17,6 +17,9 @@
 // Facing (3 Dec): the model turns to face the way she walks (smooth, no sideways sliding), and turns
 // back to the aim for castFaceTime seconds whenever she casts. Standing still = keeps her last direction.
 // When you press a new direction she turns in place first and only then walks (PlayerController.MoveScale).
+// 14 Dec (Tala: "when the player dashes she leans left"): the dodge clip is Mixamo "Dodging Right", a sidestep.
+//   While dodging her body is turned so that her right side points where she dashes, so the step goes
+//   the way she moves instead of leaning sideways. Afterwards she faces the dash direction.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -139,6 +142,19 @@ namespace HollowTower.Player
             bool casting = Time.time - lastCastTime < castFaceTime ||
                            (delivery != null && delivery.IsChoosing) || (chain != null && chain.IsChoosing);
             Vector3 wish = player != null ? player.MoveWish : Vector3.zero; wish.y = 0f;
+
+            if (player != null && player.IsDodging)
+            {
+                Vector3 d = player.DodgeDirection; d.y = 0f;
+                if (d.sqrMagnitude > 0.001f)
+                {
+                    faceDir = d.normalized; // after the dash she faces where she went
+                    Vector3 body = Quaternion.Euler(0f, -90f, 0f) * faceDir; // her right side = the dash
+                    visual.rotation = Quaternion.LookRotation(body, Vector3.up) * Quaternion.Euler(0f, 180f, 0f);
+                    player.MoveScale = 1f;
+                    return;
+                }
+            }
 
             Vector3 want;
             if (casting) want = transform.forward;              // casting: face the aim

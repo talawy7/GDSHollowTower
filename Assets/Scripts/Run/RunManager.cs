@@ -16,6 +16,8 @@
 // You never place this in a scene: it creates itself the first time it's used.
 // Playing a floor scene directly (for level design) also works: the exit then
 // sends you to the Cell instead of the next floor.
+// 14 Dec (Tala): enemies drop CombatSettings.soulInkMultiplier x Soul Ink (2x), so every run buys upgrades.
+// 14 Dec (Tala): a win also marks Morgana's ending talk as waiting (SaveData.endingPending).
 
 using System;
 using System.Collections.Generic;
@@ -330,6 +332,7 @@ namespace HollowTower.Run
         /// <summary>Called by the exit in the Boss scene.</summary>
         public void WinRun()
         {
+            SaveSystem.Data.endingPending = true; // Morgana's ending waits in the Cell
             EndRun(won: true, killer: null);
             Debug.Log("[RunManager] The witch escaped!");
             OnRunWon?.Invoke();
@@ -407,7 +410,7 @@ namespace HollowTower.Run
 
         private void HandleEnemyKilled(EnemyBase enemy, GameObject killer)
         {
-            if (InRun && enemy.Data != null) SoulInkThisRun += Mathf.RoundToInt(enemy.Data.soulInk * RunBuffs.Current.soulInkGain);
+            if (InRun && enemy.Data != null) SoulInkThisRun += Mathf.RoundToInt(enemy.Data.soulInk * RunBuffs.Current.soulInkGain * HollowTower.Data.CombatSettings.Current.soulInkMultiplier);
             if (RunBuffs.Current.healPerKill > 0f)
             {
                 var h = PlayerHealth();
