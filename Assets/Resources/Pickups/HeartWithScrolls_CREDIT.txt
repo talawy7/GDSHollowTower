@@ -1,0 +1,3 @@
+This work is based on "Heart with Scrolls" (https://sketchfab.com/3d-models/heart-with-scrolls-fa36c600ba0240799561edf4a23e8e1c)
+by streamshow (https://sketchfab.com/streamshow), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+Converted from glTF to OBJ for The Hollow Tower (18 Dec). Used as the Soul Heart health pickup (SoulHeart.cs).

@@ -4,6 +4,8 @@
 // Shared "a spell touched an enemy" logic used by every attack:
 // damage (with Weaken), the hit's status effects, elemental reactions,
 // and the OnDamageDealt event that charges the player's Q.
+// 18 Dec (Tala: better hit feel and damage numbers): HitColor is the element colour of the hit being applied
+//   (the damage numbers use it), and a spell hit pushes the enemy back a little (Knockback).
 
 using System;
 using System.Collections.Generic;
@@ -20,6 +22,9 @@ namespace HollowTower.Spells
         /// <summary>(source, amount) — every bit of damage actually dealt. The Q charge listens to this.</summary>
         public static event Action<GameObject, float> OnDamageDealt;
 
+        /// <summary>18 Dec: the element colour of the hit being dealt right now (null = no element, e.g. a burn tick).</summary>
+        public static Color? HitColor { get; private set; }
+
         /// <summary>One spell hit on one target.</summary>
         public static void Hit(SpellPayload p, Health target)
         {
@@ -35,7 +40,13 @@ namespace HollowTower.Spells
             if (!IsEnemy(target, casterTeam)) return;
 
             var status = StatusEffects.GetOrAdd(target);
-            if (hit.damage > 0f) DealDamage(target, hit.damage, caster);
+            if (hit.damage > 0f)
+            {
+                HitColor = element != null ? element.color : (Color?)null;
+                try { DealDamage(target, hit.damage, caster); }
+                finally { HitColor = null; }
+                if (casterTeam == Team.Player) Knockback.Push(target, caster); // 18 Dec
+            }
             if (target.IsDead) return;
 
             status.ApplyHitEffect(hit, caster);

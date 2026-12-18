@@ -10,6 +10,8 @@
 //             C = fill Q,  K = kill all enemies,  R = back to the Cell after dying / winning.
 // Week 4: Claude added floor / wave info and the win message.
 // The real HUD (week 5) will replace this.
+// 18 Dec (Tala): damage numbers use the colour of the element that hit; big hits and killing blows are big;
+//   damage the witch takes shows in red over her.
 // 14 Dec (Tala): K also kills the Warden once his fight is on (not during his cutscene), and on the Boss level
 //   "Floor Cleared / Find the exit book" only shows after the Warden is dead, not after the waves.
 // 14 Dec: hidden while the win screen shows (no "Floor cleared" over "WARDEN FELLED").
@@ -101,8 +103,16 @@ namespace HollowTower.Testing
 
         private void ShowDamage(Health target, float amount)
         {
-            if (target == null || target.GetComponent<EnemyBase>() == null) return; // dummies show their own
-            DamageNumbers.Show(target.transform.position + Vector3.up * 2.2f, amount, Color.white);
+            if (target == null) return;
+            if (target.Team == Team.Player)
+            {
+                DamageNumbers.Show(target.transform.position + Vector3.up * 2.1f, amount, new Color(1f, 0.25f, 0.2f), DamageNumbers.Kind.Player);
+                return;
+            }
+            if (target.GetComponent<EnemyBase>() == null) return; // dummies show their own
+            Color c = HollowTower.Spells.SpellHit.HitColor ?? new Color(1f, 0.85f, 0.7f); // no element (burn tick, Q): warm white
+            bool big = target.IsDead || amount >= target.Max * 0.25f;
+            DamageNumbers.Show(target.transform.position + Vector3.up * 2.2f, amount, c, big ? DamageNumbers.Kind.Big : DamageNumbers.Kind.Normal);
         }
 
         private void HandleWon() => won = true;

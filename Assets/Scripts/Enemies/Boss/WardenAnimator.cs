@@ -1,5 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 18 Dec (Tala: "in the cutscene we see his side, not his face"): VisualForward (the way his chest really faces,
+//   from his shoulders) and HeadPosition, so the cutscene camera can stay in front of his face.
 //
 // 9 Dec: Moves the Warden's rig in code (the model came rigged but with no animations).
 //   - Floats up and down, the tentacles and robe sway, the head looks around a little.
@@ -52,6 +54,21 @@ namespace HollowTower.Enemies.Boss
         private bool talking;
         private Transform handR, handL;
         private Quaternion handRRest, handLRest;
+
+        /// <summary>18 Dec: the way his chest really faces (from his upper arms), flat. Falls back to transform.forward.</summary>
+        public Vector3 VisualForward
+        {
+            get
+            {
+                if (upperR == null || upperL == null) return transform.forward;
+                Vector3 f = Vector3.Cross(upperR.position - upperL.position, Vector3.up);
+                f.y = 0f;
+                return f.sqrMagnitude > 0.0001f ? f.normalized : transform.forward;
+            }
+        }
+
+        /// <summary>18 Dec: where his head really is (or a guess above his feet).</summary>
+        public Vector3 HeadPosition => head != null ? head.position : transform.position + Vector3.up * 3.2f;
 
         /// <summary>Talking gestures in the cutscene: his hands move and his head nods as he speaks.</summary>
         public void SetTalking(bool on)

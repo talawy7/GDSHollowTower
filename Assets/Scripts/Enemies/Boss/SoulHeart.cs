@@ -8,6 +8,10 @@
 //   code, glossy deep crimson that glows) that spins and bobs, wrapped in the Hovl fire-orb particles recoloured
 //   crimson-pink (auraVfx, from the Warden's fire bolt effect). No flat circle on the floor, just a soft light.
 // 13 Dec (Kerem, sound only): appear, a soft heartbeat loop, and pickup sounds (lines marked "// sound").
+// 18 Dec (Tala: "use this as pickable health"): the heart is now her "Heart with Scrolls" model
+//   (Resources/Pickups/HeartWithScrolls.obj; streamshow, Sketchfab, CC-BY-4.0, credit needed). It gets glossy
+//   glowing materials: red heart, pink and purple scrolls. Spin, bob, heartbeat, healing and blinking are the same.
+//   If the model is missing, the old heart made in code is used.
 
 using HollowTower.Core;
 using HollowTower.Player;
@@ -28,6 +32,9 @@ namespace HollowTower.Enemies.Boss
         private static readonly Color Pink = new Color(1f, 0.45f, 0.6f);
         private static Mesh heartMesh;
         private static Material heartMat;
+        private static GameObject heartModel;               // 18 Dec
+        private static bool modelLooked;
+        private static Material redMat, pinkMat, purpleMat;
 
         private Transform holder, heart;
         private Renderer[] renderers;
@@ -58,12 +65,16 @@ namespace HollowTower.Enemies.Boss
             holder.SetParent(transform, false);
             holder.localPosition = Vector3.up * 1.2f;
 
-            var hg = new GameObject("Heart");
-            hg.transform.SetParent(holder, false);
-            hg.AddComponent<MeshFilter>().sharedMesh = HeartMesh();
-            var mr = hg.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = HeartMaterial();
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var hg = MakeModelHeart(); // 18 Dec: her model; null = not found
+            if (hg == null)
+            {
+                hg = new GameObject("Heart");
+                hg.transform.SetParent(holder, false);
+                hg.AddComponent<MeshFilter>().sharedMesh = HeartMesh();
+                var mr = hg.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = HeartMaterial();
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
             hg.transform.localScale = Vector3.one * 0.55f;
             heart = hg.transform;
 
@@ -148,6 +159,52 @@ namespace HollowTower.Enemies.Boss
         public static void ClearAll()
         {
             foreach (var h in FindObjectsByType<SoulHeart>()) if (h != null) h.Vanish();
+        }
+
+        // ---------- 18 Dec: the "Heart with Scrolls" model ----------
+
+        private GameObject MakeModelHeart()
+        {
+            if (!modelLooked) { modelLooked = true; heartModel = Resources.Load<GameObject>("Pickups/HeartWithScrolls"); }
+            if (heartModel == null) return null;
+
+            var hg = Instantiate(heartModel, holder, false);
+            hg.name = "Heart";
+            hg.transform.localPosition = Vector3.zero;
+            hg.transform.localRotation = Quaternion.identity;
+            foreach (var col in hg.GetComponentsInChildren<Collider>()) Destroy(col);
+            foreach (var r in hg.GetComponentsInChildren<Renderer>())
+            {
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var mats = r.sharedMaterials;
+                string mesh = r.TryGetComponent<MeshFilter>(out var mf) && mf.sharedMesh != null ? mf.sharedMesh.name : "";
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    string key = ((mats[i] != null ? mats[i].name : "") + " " + r.name + " " + mesh).ToLowerInvariant();
+                    mats[i] = key.Contains("appended2_4") ? Glossy(ref purpleMat, "SoulHeart Scroll Purple", new Color(0.43f, 0.02f, 0.72f), 0.7f)
+                            : key.Contains("appended2_1") ? Glossy(ref pinkMat, "SoulHeart Scroll Pink", new Color(0.82f, 0.05f, 0.33f), 0.7f)
+                            : Glossy(ref redMat, "SoulHeart Red", new Color(0.6f, 0.02f, 0.06f), 1.6f);
+                }
+                r.sharedMaterials = mats;
+            }
+            return hg;
+        }
+
+        /// <summary>Glossy URP material that glows a little in its own colour (made once, shared by all hearts).</summary>
+        private static Material Glossy(ref Material m, string name, Color c, float glow)
+        {
+            if (m != null) return m;
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            m = new Material(shader) { name = name };
+            m.color = c;
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.85f);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.25f);
+            if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f); // both sides (the scroll ribbons are thin)
+            m.doubleSidedGI = true;
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", new Color(Mathf.Min(1f, c.r * 1.4f), c.g * 1.4f, Mathf.Min(1f, c.b * 1.4f)) * glow);
+            return m;
         }
 
         // ---------- the heart shape ----------

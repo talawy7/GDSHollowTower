@@ -7,6 +7,7 @@
 // dashes a short distance with Space. She can't be hit during the dash,
 // and the dash has a cooldown.
 // 14 Dec (Tala): DodgeDirection is public so PlayerAnimator can turn her to match the dodge animation.
+// 18 Dec (Tala: "don't make the dodge work when she is in the Cell"): Space does nothing in the Cell scene.
 
 using System;
 using HollowTower.Core;
@@ -45,6 +46,9 @@ namespace HollowTower.Player
         public Vector3 AimDirection => aimDirection;
         public bool IsDodging => isDodging;
         public Vector3 DodgeDirection => dodgeDirection;
+
+        // 18 Dec: the Cell is a calm room: no dodging there.
+        private static bool InCell => UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Cell";
         /// <summary>0 = ready, 1 = just used. For the HUD.</summary>
         public float DodgeCooldown01 => stats == null || stats.dodgeCooldown <= 0f ? 0f : Mathf.Clamp01(dodgeCooldownTimer / (stats.dodgeCooldown * RunBuffs.Current.dodgeCooldown));
         /// <summary>Set false to freeze the player (dialogue, workbench, pause, death).</summary>
@@ -89,7 +93,7 @@ namespace HollowTower.Player
             if (isDodging) UpdateDodge();
             else
             {
-                if (input.DodgePressed && dodgeCooldownTimer <= 0f) StartDodge();
+                if (input.DodgePressed && dodgeCooldownTimer <= 0f && !InCell) StartDodge(); // 18 Dec: no dodge in the Cell
                 else UpdateMovement();
             }
 

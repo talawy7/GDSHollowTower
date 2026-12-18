@@ -14,6 +14,8 @@
 //   float "Speed", triggers "Attack", "Hit", "Die".
 // 10 Dec: Claude: with a real Animator (the skeletons) the body is not leaned, lunged or tipped over in code
 //   any more (their clips do that); only hover, the sink after death and the hit/frozen tint stay.
+// 18 Dec (Tala: better hit feel): the hit flash starts bright white and fades through red (0.22 s instead of
+//   0.15 s), so every hit reads clearly.
 
 using UnityEngine;
 
@@ -33,6 +35,7 @@ namespace HollowTower.Enemies
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly Color HitTint = new Color(1f, 0.35f, 0.35f);
         private static readonly Color FrozenTint = new Color(0.55f, 0.8f, 1f);
+        private static readonly Color HitFlash = new Color(3f, 3f, 3f); // 18 Dec: bright white for a moment
 
         private Animator animator;
         private bool useAnimator;
@@ -170,7 +173,7 @@ namespace HollowTower.Enemies
             float dt = Time.deltaTime;
             if (windingUp) windupT = Mathf.Min(1f, windupT + dt / windupDuration);
             strikeT = Mathf.Min(1f, strikeT + dt / 0.25f);
-            hitT = Mathf.Min(1f, hitT + dt / 0.15f);
+            hitT = Mathf.Min(1f, hitT + dt / 0.22f); // 18 Dec: a little longer for the white flash
             if (deathT >= 0f) deathT += dt;
             if (!frozen && deathT < 0f) walkPhase += dt * stepSpeed * moveSpeed01;
 
@@ -257,7 +260,11 @@ namespace HollowTower.Enemies
         {
             Color c = Color.white;
             if (frozen) c = FrozenTint;
-            if (hitT < 1f) c = Color.Lerp(HitTint, c, hitT);
+            if (hitT < 1f)
+            {
+                // 18 Dec: white flash first, then red, then back to normal.
+                c = hitT < 0.3f ? Color.Lerp(HitFlash, HitTint, hitT / 0.3f) : Color.Lerp(HitTint, c, (hitT - 0.3f) / 0.7f);
+            }
             for (int i = 0; i < renderers.Length; i++)
             {
                 var r = renderers[i];

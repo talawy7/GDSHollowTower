@@ -5,6 +5,8 @@
 //   WardenHazardZone : burning ground left by Fire slams (hurts while you stand in it).
 //   WardenInkFlood   : "Rising Ink". Glowing safe circles appear first, then dark ink rises over the
 //                      arena and hurts you unless you stand in a safe circle; then it drains away.
+// 18 Dec (Tala, Hovl "Acid Puddle" look): both hazards get WardenPuddleFx: glowing streaks, bubbles that swell
+//   and pop, and drifting flecks. Rising Ink uses his element's colour, fire patches orange. Damage unchanged.
 
 using System.Collections.Generic;
 using HollowTower.Spells;
@@ -22,6 +24,7 @@ namespace HollowTower.Enemies.Boss
         private Transform disc;
         private ParticleSystem flames;
         private Light glow;
+        private WardenPuddleFx puddle; // 18 Dec
 
         public void Init(WardenBoss owner, float r, float seconds, float damagePerSecond, Color c, Kind kind)
         {
@@ -68,6 +71,8 @@ namespace HollowTower.Enemies.Boss
             lg.transform.localPosition = Vector3.up * 0.8f;
             glow = lg.AddComponent<Light>();
             glow.type = LightType.Point; glow.color = c; glow.range = r * 2.5f; glow.intensity = 2.5f; glow.shadows = LightShadows.None;
+
+            puddle = WardenPuddleFx.Create(transform, transform.position + Vector3.up * 0.05f, r, c); // 18 Dec
         }
 
         private void Update()
@@ -77,6 +82,7 @@ namespace HollowTower.Enemies.Boss
             float k = Mathf.Clamp01(life / Mathf.Min(1f, maxLife));
             if (glow != null) glow.intensity = 2.5f * k * (0.8f + 0.2f * Mathf.PerlinNoise(Time.time * 8f, radius));
             if (disc != null) disc.localScale = new Vector3(radius * 2f * (0.6f + 0.4f * k), 0.01f, radius * 2f * (0.6f + 0.4f * k));
+            if (puddle != null) puddle.SetLevel(life > 0f ? k : 0f); // 18 Dec
             if (life <= 0f)
             {
                 if (flames != null) flames.Stop();
@@ -97,6 +103,7 @@ namespace HollowTower.Enemies.Boss
         private readonly List<Transform> safeDiscs = new List<Transform>();
         private readonly List<Light> safeLights = new List<Light>();
         private ParticleSystem bubbles;
+        private WardenPuddleFx puddle; // 18 Dec
 
         private static readonly Color InkColor = new Color(0.07f, 0.02f, 0.09f);
         private static readonly Color SafeColor = new Color(0.35f, 1f, 0.85f);
@@ -116,6 +123,10 @@ namespace HollowTower.Enemies.Boss
             mr.sharedMaterial = SpellVisuals.UnlitMaterial(InkColor);
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             ink = d.transform;
+
+            // 18 Dec: the bubbling, glowing pool look on top of the ink, in his element's colour.
+            puddle = WardenPuddleFx.Create(transform, d.transform.position, radius, element);
+            puddle.SetLevel(0f);
 
             // Safe circles: bright rings that sit above the ink.
             foreach (var s in spots)
@@ -178,6 +189,7 @@ namespace HollowTower.Enemies.Boss
             else level = Mathf.Lerp(1f, 0f, (t - warnTime - floodTime) / drain);
 
             if (ink != null) ink.localPosition = Vector3.up * Mathf.Lerp(-0.3f, 0.05f, level);
+            if (puddle != null && ink != null) { puddle.SetHeight(ink.position.y + 0.02f); puddle.SetLevel(level); } // 18 Dec
             var em = bubbles.emission; em.rateOverTime = level * radius * 12f;
 
             if (level >= 0.99f && boss != null) boss.InkTick(spots, safeRadius, Time.deltaTime);

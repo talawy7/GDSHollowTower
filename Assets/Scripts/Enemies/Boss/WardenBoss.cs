@@ -31,6 +31,9 @@
 // teleport, ink and death play their sounds (lines marked "// sound").
 // 14 Dec (Kerem, sound only): his voice lines (WardenVoice): a bark now and then on slams, beam, ink, teleport
 // and hits, always on phase 2, his death and yours, and once when the witch is low (lines marked "// voice").
+// 18 Dec (Tala, Hovl "Acid Laser" look): each beam gets WardenBeamFx (swirling flame body, core, twisting
+//   ribbons, an orb with claw spikes at his staff), coloured by his element. The old glow line is hidden.
+//   Aiming, hit checks and damage are unchanged.
 
 using System;
 using System.Collections;
@@ -497,6 +500,7 @@ namespace HollowTower.Enemies.Boss
                 hazards.Add(go);
                 lines.Add(SpellVisuals.CreateLine(go, c, 0.08f));
                 lines[b].positionCount = 2;
+                go.AddComponent<WardenBeamFx>().Init(lines[b], c); // 18 Dec: Hovl "Acid Laser" style look
                 var glowGo = new GameObject("Beam Glow");
                 glowGo.transform.SetParent(go.transform, false);
                 var glow = glowGo.AddComponent<LineRenderer>();
@@ -504,6 +508,7 @@ namespace HollowTower.Enemies.Boss
                 glow.startColor = glow.endColor = new Color(c.r, c.g, c.b, 0.6f);
                 glow.positionCount = 2; glow.useWorldSpace = true;
                 glow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                glow.enabled = false; // 18 Dec: WardenBeamFx draws the glow now
                 glows.Add(glow);
             }
             float warn = 1.1f * Tempo;

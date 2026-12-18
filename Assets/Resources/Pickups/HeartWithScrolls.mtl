@@ -1,0 +1,10 @@
+# Colours from the original model (Heart with Scrolls by streamshow, CC-BY-4.0)
+newmtl scroll_Appended1
+Kd 1.0 0.0003 0.0167
+Ns 300
+newmtl scroll_Appended2_1
+Kd 0.819 0.0084 0.263
+Ns 200
+newmtl scroll_Appended2_4
+Kd 0.4265 0.0033 0.724
+Ns 200

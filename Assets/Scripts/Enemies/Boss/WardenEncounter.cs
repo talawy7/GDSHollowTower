@@ -12,6 +12,9 @@
 // Test: in Play mode, Hollow Tower > Debug > Start Warden Fight Now (skips the waves), or press K to kill waves.
 // 10 Dec: when the fight starts it adds WardenHealthDrops (Soul Hearts that heal the player, Tala).
 // 13 Dec (Kerem, sound only): his landing plays SFX_Warden_Arrive (line marked "// sound").
+// 18 Dec (Tala: "we see his side, not his face"): during the talk the camera follows the way his chest really
+//   faces (WardenAnimator.VisualForward, smoothed) and aims at his real head, so it stays in front of his face even
+//   when his talking animation turns him.
 // 14 Dec (Tala): the level plays normal fight music; his boss music starts here, when his fight begins.
 // 14 Dec (Tala): when he dies, the souls-like "WARDEN FELLED" screen plays, then you wake in the Cell (HollowTower.UI.WinScreen).
 
@@ -153,6 +156,7 @@ namespace HollowTower.Enemies.Boss
             Vector3 closeFrom = cam != null ? cam.transform.position : Vector3.zero;
             Quaternion closeRot = cam != null ? cam.transform.rotation : Quaternion.identity;
             bool opened = false;
+            Vector3 faceCam = face; // 18 Dec: smoothed direction his face really points
             while (!talked)
             {
                 float dt = Time.unscaledDeltaTime;
@@ -160,12 +164,21 @@ namespace HollowTower.Enemies.Boss
                 if (cam != null)
                 {
                     float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(talkTime / 1.2f));
+                    // 18 Dec: follow his real facing (his talking animation can turn him) and his real head.
+                    if (bossAnim != null)
+                    {
+                        faceCam = Vector3.Slerp(faceCam, bossAnim.VisualForward, Mathf.Clamp01(dt * 4f));
+                        faceCam.y = 0f;
+                        if (faceCam.sqrMagnitude < 0.0001f) faceCam = face;
+                        faceCam.Normalize();
+                    }
+                    Vector3 sideCam = Vector3.Cross(Vector3.up, faceCam);
                     // Face to face: right in front of him, looking at his head.
                     // Aim a bit below his head so his face sits in the top half, above the dialogue box.
-                    Vector3 head = land + Vector3.up * 3.2f;
+                    Vector3 head = bossAnim != null ? bossAnim.HeadPosition - Vector3.up * 0.4f : land + Vector3.up * 3.2f;
                     // Slow push-in with a gentle sideways sway and a little rise and fall (no circling).
                     float push = Mathf.Min(2f, talkTime * 0.12f);
-                    Vector3 close = land + face * (9.5f - push) + side * Mathf.Sin(talkTime * 0.35f) * 1.2f
+                    Vector3 close = land + faceCam * (9.5f - push) + sideCam * Mathf.Sin(talkTime * 0.35f) * 1.2f
                                   + Vector3.up * (4.2f + Mathf.Sin(talkTime * 0.5f) * 0.25f);
                     cam.transform.position = Vector3.Lerp(closeFrom, close, k);
                     cam.transform.rotation = Quaternion.Slerp(closeRot, Quaternion.LookRotation(head - cam.transform.position), k);

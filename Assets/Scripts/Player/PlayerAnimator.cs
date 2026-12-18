@@ -20,6 +20,9 @@
 // 14 Dec (Tala: "when the player dashes she leans left"): the dodge clip is Mixamo "Dodging Right", a sidestep.
 //   While dodging her body is turned so that her right side points where she dashes, so the step goes
 //   the way she moves instead of leaning sideways. Afterwards she faces the dash direction.
+// 18 Dec (Tala: "change the dodge animation to this"): the dodge clip is now Tala's Mixamo "Dodging" (it replaced
+//   the file Dodging_Right.fbx, same name in the Animator). It faces the way she dashes, so the sideways turn
+//   is gone (DodgeBodyTurn = 0).
 
 using System.Collections;
 using System.Collections.Generic;
@@ -56,6 +59,8 @@ namespace HollowTower.Player
         private static readonly int SpeedId = Animator.StringToHash("Speed");
         private static readonly int ForwardId = Animator.StringToHash("Forward");
         private static readonly int DodgeId = Animator.StringToHash("Dodge");
+        // 18 Dec: how much her body turns away from the dash direction while dodging (was -90 for the old sidestep).
+        private const float DodgeBodyTurn = 0f;
         private static readonly int HitId = Animator.StringToHash("Hit");
         private static readonly int DieId = Animator.StringToHash("Die");
         private static readonly int GetUpId = Animator.StringToHash("GetUp");
@@ -149,7 +154,7 @@ namespace HollowTower.Player
                 if (d.sqrMagnitude > 0.001f)
                 {
                     faceDir = d.normalized; // after the dash she faces where she went
-                    Vector3 body = Quaternion.Euler(0f, -90f, 0f) * faceDir; // her right side = the dash
+                    Vector3 body = Quaternion.Euler(0f, DodgeBodyTurn, 0f) * faceDir; // 18 Dec: 0 = she faces the dash
                     visual.rotation = Quaternion.LookRotation(body, Vector3.up) * Quaternion.Euler(0f, 180f, 0f);
                     player.MoveScale = 1f;
                     return;
