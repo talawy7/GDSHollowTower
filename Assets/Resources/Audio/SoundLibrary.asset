@@ -45,6 +45,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 10a1ed27ef06c884ea9c37838e43d6ba, type: 3}
     volume: 1
+  - id: SFX_Abyss_Voice_Loop
+    clips:
+    - {fileID: 8300000, guid: 14aa6e4b8c6362741927dbf60bb2f5f2, type: 3}
+    volume: 1
   - id: SFX_Arrow_Impact
     clips:
     - {fileID: 8300000, guid: 16a45190ae1c24c45b0484a4c7e58640, type: 3}
@@ -255,6 +259,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: af3e97b87ab846f499049a2bd901de1b, type: 3}
     volume: 1
+  - id: SFX_RunBook_Open
+    clips:
+    - {fileID: 8300000, guid: 68ec22432051e1943996b2da27ad3ea9, type: 3}
+    volume: 1
   - id: SFX_RunStart_Light
     clips:
     - {fileID: 8300000, guid: f7674d009dec98345a4be27c360ce8b4, type: 3}
@@ -351,6 +359,8 @@ MonoBehaviour:
   - id: SFX_SoulInk_Gain
     clips:
     - {fileID: 8300000, guid: 2327badb57081f14eb716549c03e4860, type: 3}
+    - {fileID: 8300000, guid: e507540376161824abc88f0668ade6d8, type: 3}
+    - {fileID: 8300000, guid: b26d4f81123cdc94d84ccc664c863c0d, type: 3}
     volume: 1
   - id: SFX_Telegraph_Warning
     clips:
@@ -453,6 +463,10 @@ MonoBehaviour:
   - id: SFX_Wave_Start
     clips:
     - {fileID: 8300000, guid: 88797ac0dfe847546998b11dc89e9306, type: 3}
+    volume: 1
+  - id: VO_Morgana_Hum_Loop
+    clips:
+    - {fileID: 8300000, guid: 64861044d3e4d0045b20daa8e6f05387, type: 3}
     volume: 1
   - id: VO_Warden_Attack
     clips:

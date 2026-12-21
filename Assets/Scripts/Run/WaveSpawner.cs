@@ -12,6 +12,9 @@
 // 14 Dec (Tala): Archers and Mages spawn on "High Ground" spawn points when there are any (one per point per wave)
 //   and stay there, shooting down (SkeletonEnemy.Perch). Melee enemies never spawn on high ground.
 // 14 Dec (Tala): harder floors: enemy health and damage use CombatSettings Difficulty (base x per floor cleared).
+// 21 Dec (Tala: "more alive, like Hades"): a turning rune circle glows on the floor where each enemy will appear,
+//   ~0.8 s before it does (HadesFeel.SummonCircle), then the enemy pops out with a flash. The wave waits for the
+//   circles, so "wave cleared" still counts the new enemies.
 
 using System;
 using System.Collections;
@@ -72,7 +75,7 @@ namespace HollowTower.Run
             {
                 Wave wave = floor.waves[w];
                 CurrentWave = w + 1;
-                SpawnWave(wave);
+                yield return SpawnWave(wave); // 21 Dec: waits for the summon circles
                 OnWaveStarted?.Invoke(CurrentWave);
 
                 bool last = w == floor.waves.Count - 1;
@@ -85,7 +88,9 @@ namespace HollowTower.Run
             FinishFloor();
         }
 
-        private void SpawnWave(Wave wave)
+        private static readonly Color SummonColor = new Color(0.9f, 0.18f, 0.22f); // 21 Dec
+
+        private IEnumerator SpawnWave(Wave wave)
         {
             var cs = HollowTower.Data.CombatSettings.Current;
             int cleared = RunManager.Instance.FloorsCleared;
@@ -94,6 +99,8 @@ namespace HollowTower.Run
             float damageMultiplier = cs.enemyDamageMultiplier * (1f + cs.enemyDamagePerFloorCleared * cleared);
 
             usedHigh.Clear();
+            // 21 Dec: pick every spot first and show a summon circle there
+            var plan = new List<(WaveEntry entry, Vector3 pos, bool high)>();
             foreach (var entry in wave.enemies)
             {
                 if (entry.enemyPrefab == null) continue;
@@ -105,6 +112,15 @@ namespace HollowTower.Run
                     Vector3 pos;
                     if (ranged && TryHighSpot(out Vector3 hp)) { pos = hp; high = true; }
                     else pos = PickSpawnPosition();
+                    plan.Add((entry, pos, high));
+                    HadesFeel.SummonCircle(pos, SummonColor, HadesFeel.SummonTime);
+                }
+            }
+            if (plan.Count > 0) yield return new WaitForSeconds(HadesFeel.SummonTime);
+
+            foreach (var (entry, pos, high) in plan)
+            {
+                {
                     Vector3 look = player != null ? player.position - pos : Vector3.back;
                     look.y = 0f;
                     var go = Instantiate(entry.enemyPrefab, pos,
@@ -120,7 +136,8 @@ namespace HollowTower.Run
                     var h = go.GetComponent<Health>();
                     if (h != null) alive.Add(h);
 
-                    SpellVisuals.Ring(pos, new Color(0.6f, 0.1f, 0.15f), 1.2f);
+                    HadesFeel.SummonPop(pos, SummonColor); // 21 Dec (was a plain ring)
+                    if (enemy != null) HadesFeel.AddSoulGlow(enemy); // 21 Dec: soft soul-colour glow under it
                 }
             }
         }

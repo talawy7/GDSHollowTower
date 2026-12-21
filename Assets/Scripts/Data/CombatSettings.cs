@@ -2,6 +2,7 @@
 // Team changes: (none yet)
 //
 // Global combat numbers: E cooldown, Q charge, and elemental reactions (GDD 5.4).
+// 21 Dec (Tala: "the ult comes so fast, make the requirement more"): Q now needs 150 damage to charge (was 60).
 // Lives at Assets/Resources/CombatSettings.asset so any script can read it
 // through CombatSettings.Current. If the asset is missing, defaults are used.
 // 14 Dec (Tala: "make the enemies harder, so the player needs the upgrades"): the Difficulty numbers below
@@ -20,7 +21,7 @@ namespace HollowTower.Data
 
         [Header("Chain Reaction (Q)")]
         [Tooltip("Damage the player must deal to fully charge Q (GDD 5.1).")]
-        public float chainChargeRequired = 60f;
+        public float chainChargeRequired = 150f; // 21 Dec: was 60
 
         [Header("Elemental reactions (GDD 5.4)")]
         [Tooltip("How long an element stays 'on' an enemy, waiting for a second element.")]

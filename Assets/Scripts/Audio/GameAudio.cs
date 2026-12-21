@@ -9,9 +9,20 @@
 //
 // Which file plays when is written here and in PlayerAudio / EnemyAudio, so
 // it's easy to find and change.
+// 21 Dec (Tala: "this is the torch sound, add it but not too loud, and Morgana's voice humming, let her sing"):
+//   SFX_Torch_Loop is Tala's new torch recording (made to loop smoothly), quieter (0.3, was 0.5);
+//   Morgana (the Scribe) hums VO_Morgana_Hum_Loop, heard within about 10 m of her.
+// 21 Dec (Tala recorded SFX_SoulInk_Gain herself with a penny): each gain that comes within 1.2 s of the last one
+//   plays a little higher (up to 6 steps), so collecting a lot sounds like a rising jingle.
+// 21 Dec (Tala): Morgana doesn't hum in a brand-new game, only after you have died at least once
+//   (SaveSystem deaths > 0), and she stops humming while you talk to her (ScribeDialogue.IsOpen).
+// 21 Dec (Tala: "add this as the abyss voice but not too loud"): SFX_Abyss_Voice_Loop. On floors with "Hole Lights"
+//   (Floor 1, 2, 4) it comes from the nearest hole / empty edge, so it swells softly near the drop; on other floors
+//   with an abyss (AbyssBackdrop) it is a very soft steady background.
 
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using HollowTower.Data;
 using HollowTower.Enemies;
 using HollowTower.Player;
@@ -43,6 +54,9 @@ namespace HollowTower.Audio
         private WaveSpawner boundSpawner;
         private RunManager boundRun;
         private int lastSoulInk = -1;
+        private int inkStreak; private float lastInkTime = -10f; // 21 Dec
+        private LoopEmitter morganaHum; // 21 Dec
+        private Transform abyssVoice; private Transform[] abyssPoints; // 21 Dec
         private readonly Dictionary<LevelExit, bool> exits = new Dictionary<LevelExit, bool>();
         private readonly HashSet<Object> looped = new HashSet<Object>();
         private Coroutine ambience;
@@ -102,6 +116,28 @@ namespace HollowTower.Audio
 
         private void Update()
         {
+            // 21 Dec: Morgana hums only after your first death, and not while you talk to her
+            if (morganaHum != null)
+                morganaHum.Gain = HollowTower.Core.SaveSystem.Data.deaths > 0 && !ScribeDialogue.IsOpen ? 1f : 0f;
+
+            // 21 Dec: the abyss voice drifts to the nearest hole / edge (or stays on you if there are none)
+            if (abyssVoice != null)
+            {
+                Vector3 ear = ListenerPosition, best = ear;
+                if (abyssPoints != null && abyssPoints.Length > 0)
+                {
+                    float bd = float.MaxValue;
+                    foreach (var p in abyssPoints)
+                    {
+                        if (p == null) continue;
+                        float d = (p.position - ear).sqrMagnitude;
+                        if (d < bd) { bd = d; best = p.position; }
+                    }
+                    abyssVoice.position = Vector3.Lerp(abyssVoice.position, best, Time.unscaledDeltaTime * 1.5f);
+                }
+                else abyssVoice.position = ear;
+            }
+
             scanTimer -= Time.unscaledDeltaTime;
             if (scanTimer <= 0f)
             {
@@ -121,13 +157,34 @@ namespace HollowTower.Audio
             if (RunManager.Exists)
             {
                 int ink = RunManager.Instance.SoulInkThisRun;
-                if (lastSoulInk >= 0 && ink > lastSoulInk) Sound.Play("SFX_SoulInk_Gain", 0.5f, 0.06f, 0.25f);
+                if (lastSoulInk >= 0 && ink > lastSoulInk)
+                {
+                    float now = Time.unscaledTime;
+                    inkStreak = now - lastInkTime < 1.2f ? Mathf.Min(inkStreak + 1, 6) : 0;
+                    lastInkTime = now;
+                    Sound.PlayPitched("SFX_SoulInk_Gain", 0.5f, 1f + 0.06f * inkStreak, 0.1f); // 21 Dec: rising jingle
+                }
                 lastSoulInk = ink;
             }
         }
 
         private void Scan()
         {
+            // 21 Dec: the abyss voice, once per scene that has an abyss
+            if (abyssVoice == null)
+            {
+                var holes = GameObject.Find("Hole Lights");
+                if (holes != null || FindAnyObjectByType<AbyssBackdrop>() != null)
+                {
+                    var go = new GameObject("Abyss Voice");
+                    abyssVoice = go.transform;
+                    abyssPoints = holes != null ? holes.GetComponentsInChildren<Light>(true).Select(l => l.transform).ToArray() : new Transform[0];
+                    abyssVoice.position = ListenerPosition;
+                    bool near = abyssPoints.Length > 0;
+                    Sound.Loop("SFX_Abyss_Voice_Loop", abyssVoice, near ? 16f : 1000f, near ? 0.4f : 0.18f);
+                }
+            }
+
             foreach (var p in FindObjectsByType<PlayerController>())
                 if (p.GetComponent<PlayerAudio>() == null) p.gameObject.AddComponent<PlayerAudio>();
 
@@ -141,11 +198,16 @@ namespace HollowTower.Audio
                 if (!exits.ContainsKey(x)) exits[x] = x.IsOpen;
 
             foreach (var s in FindObjectsByType<ScribeNPC>())
-                if (looped.Add(s)) Sound.Loop("SFX_Scribe_Quill_Loop", s.transform, 7f, 0.45f);
+                if (looped.Add(s))
+                {
+                    Sound.Loop("SFX_Scribe_Quill_Loop", s.transform, 7f, 0.45f);
+                    morganaHum = Sound.Loop("VO_Morgana_Hum_Loop", s.transform, 10f, 0.55f); // 21 Dec: Morgana sings
+                    if (morganaHum != null) morganaHum.Gain = 0f; // set every frame in Update
+                }
 
             foreach (var t in FindObjectsByType<Light>())
                 if (t.name.IndexOf("Torch", System.StringComparison.OrdinalIgnoreCase) >= 0 && looped.Add(t))
-                    Sound.Loop("SFX_Torch_Loop", t.transform, 9f, 0.5f);
+                    Sound.Loop("SFX_Torch_Loop", t.transform, 9f, 0.3f); // 21 Dec: was 0.5
 
             var spawner = FindAnyObjectByType<WaveSpawner>();
             if (spawner != null && spawner != boundSpawner)

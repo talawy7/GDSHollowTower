@@ -23,6 +23,10 @@
 // 18 Dec (Tala: "change the dodge animation to this"): the dodge clip is now Tala's Mixamo "Dodging" (it replaced
 //   the file Dodging_Right.fbx, same name in the Animator). It faces the way she dashes, so the sideways turn
 //   is gone (DodgeBodyTurn = 0).
+// 21 Dec (Tala: "the dodge animation is playing late"): the dash lasts 0.18 s but the Dodge state played almost
+//   the whole 2.2 s clip, and the clip's sideways lunge only comes ~0.5 s in. In Yennefer.controller the Dodge
+//   state now starts 15% into the clip (at the lunge), plays at 2.8x (was 2.4x) and leaves after the first
+//   lunge (exit time 0.45, was 0.9; blend out 0.12 s). No code change here.
 
 using System.Collections;
 using System.Collections.Generic;

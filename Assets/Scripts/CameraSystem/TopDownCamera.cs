@@ -15,6 +15,7 @@
 // GDD 2: top-down 2.5D, fixed camera. The camera keeps a fixed angle and
 // smoothly follows the witch. Put this on the Main Camera.
 // The plain mouse wheel switches skills, so zoom uses Ctrl + wheel.
+// 21 Dec (Tala: "more alive, like Hades"): kills and big hits lean the camera in a little (HadesFeel.ZoomOffset).
 
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -163,7 +164,8 @@ namespace HollowTower.CameraSystem
                 : Vector3.SmoothDamp(focus, wantFocus, ref currentVelocity, smoothTime);
             hasBase = true;
             basePosition = OrbitPosition(focus);
-            transform.position = basePosition + HollowTower.Spells.CameraShake.Offset; // spell shake (SpellFX)
+            transform.position = basePosition + HollowTower.Spells.CameraShake.Offset // spell shake (SpellFX)
+                                 + transform.forward * HollowTower.Spells.HadesFeel.ZoomOffset; // 21 Dec: zoom punch
         }
 
         private void ApplyRotation()

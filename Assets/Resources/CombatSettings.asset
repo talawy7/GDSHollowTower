@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CombatSettings
   m_EditorClassIdentifier: Assembly-CSharp::HollowTower.Data.CombatSettings
   deliveryCooldown: 10
-  chainChargeRequired: 60
+  chainChargeRequired: 150
   auraDuration: 4
   shatterDamage: 20
   overloadDamage: 8

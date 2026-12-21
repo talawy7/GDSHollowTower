@@ -16,6 +16,7 @@
 //   faces (WardenAnimator.VisualForward, smoothed) and aims at his real head, so it stays in front of his face even
 //   when his talking animation turns him.
 // 14 Dec (Tala): the level plays normal fight music; his boss music starts here, when his fight begins.
+// 21 Dec (Tala): when he lands, his name card shows (BossTitleCard); the talk opens after it fades.
 // 14 Dec (Tala): when he dies, the souls-like "WARDEN FELLED" screen plays, then you wake in the Cell (HollowTower.UI.WinScreen).
 
 using System;
@@ -145,6 +146,7 @@ namespace HollowTower.Enemies.Boss
             SpellFX.Shake(0.7f);
             Boss.enabled = true;
             Boss.Init(center, arenaRadius);
+            BossTitleCard.Show("THE WARDEN", "Keeper of the Hollow Tower"); // 21 Dec
 
             // He keeps breathing, swaying and glowing while the game is paused for the talk.
             var bossAnim = Boss.GetComponent<WardenAnimator>();
@@ -184,7 +186,7 @@ namespace HollowTower.Enemies.Boss
                     cam.transform.rotation = Quaternion.Slerp(closeRot, Quaternion.LookRotation(head - cam.transform.position), k);
                     cam.fieldOfView = Mathf.Lerp(50f, 42f, k);
                 }
-                if (!opened && talkTime > 1.1f)
+                if (!opened && talkTime > BossTitleCard.Duration + 0.2f)
                 {
                     opened = true;
                     WardenDialogue.Open(script, () => talked = true);

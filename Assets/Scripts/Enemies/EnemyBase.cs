@@ -1,6 +1,7 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
 // Week 4: Claude added Configure() and Alert() for the wave spawner.
+// 21 Dec (Tala: "more VFX"): OnAnyAttackStart is raised when an enemy starts an attack (HadesFeel flashes it).
 //
 // Base enemy with a finite state machine (GDD Part A: "Enemy AI: state machines + NavMesh").
 //
@@ -37,6 +38,8 @@ namespace HollowTower.Enemies
 
         /// <summary>(enemy, killer) — for Soul Ink and the Scribe's memory.</summary>
         public static event Action<EnemyBase, GameObject> OnAnyEnemyKilled;
+        /// <summary>21 Dec: an enemy starts an attack (HadesFeel flashes it so you see it coming).</summary>
+        public static event Action<EnemyBase> OnAnyAttackStart;
 
         protected Health health;
         protected NavMeshAgent agent;
@@ -207,6 +210,7 @@ namespace HollowTower.Enemies
             StopMoving();
             OnAttackWindup();
             if (anim != null) anim.PlayWindup(data.attackWindup);
+            OnAnyAttackStart?.Invoke(this); // 21 Dec
         }
 
         protected virtual void UpdateAttack()

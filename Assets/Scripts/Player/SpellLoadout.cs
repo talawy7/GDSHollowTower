@@ -9,6 +9,8 @@
 // 14 Dec (Tala: "change element on 1 instead of Z, the skills stay on the scroll wheel"): pressing 1 raises
 //   OnSlotPressedAgain for the current skill; the HUD script then changes that skill's element.
 //   1 and 2 no longer pick a skill (the mouse wheel does).
+// 21 Dec (Tala: "there are 2 elements down, make them 3"): 3 skill slots. An empty slot is filled at Start with
+//   an element she doesn't have yet (so the player prefab's old 2-slot list gets Lightning as the third).
 
 using System;
 using System.Collections.Generic;
@@ -20,7 +22,7 @@ namespace HollowTower.Player
     [RequireComponent(typeof(PlayerInputReader))]
     public class SpellLoadout : MonoBehaviour
     {
-        public const int SlotCount = 2;
+        public const int SlotCount = 3; // 21 Dec: was 2
 
         [SerializeField] private ElementData[] slots = new ElementData[SlotCount];
 
@@ -44,6 +46,19 @@ namespace HollowTower.Player
         }
 
         private void OnValidate() => FixSlotArray();
+
+        // 21 Dec: fill empty slots with elements not already equipped (Fire, Ice, Lightning order).
+        private void Start()
+        {
+            var all = Resources.FindObjectsOfTypeAll<ElementData>();
+            Array.Sort(all, (a, b) => a.type.CompareTo(b.type));
+            for (int i = 0; i < SlotCount; i++)
+            {
+                if (slots[i] != null) continue;
+                foreach (var e in all)
+                    if (e != null && Array.IndexOf(slots, e) < 0) { slots[i] = e; OnSlotChanged?.Invoke(i); break; }
+            }
+        }
 
         private void FixSlotArray()
         {

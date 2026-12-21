@@ -7,6 +7,10 @@
 // Passes through the player while she is dodging (Health.Invulnerable),
 // so dodging through a bolt feels good.
 // 14 Dec (Tala): keepHeight = true lets a shot fly up or down (archers on high ground shoot down at you).
+// 21 Dec (Tala: the high-ground archer couldn't hit her): a keepHeight shot ignores walls/floors for its first 1.5 m,
+//   so it doesn't break on the ledge it's fired over. It still hits the player, and walls further away.
+// 21 Dec ("more VFX"): every enemy shot gets a trail in its monster's soul colour and a Hovl hit where it lands
+//   (HadesFeel).
 
 using HollowTower.Core;
 using HollowTower.Spells;
@@ -19,7 +23,9 @@ namespace HollowTower.Enemies
         private const float MaxLifetime = 6f;
 
         private Vector3 direction;
-        private float speed, radius, damage, life;
+        private float speed, radius, damage, life, travelled;
+        private bool overLedge; // 21 Dec
+        private Color soul;
         private GameObject owner;
         private Color color;
         private readonly RaycastHit[] hits = new RaycastHit[16];
@@ -46,6 +52,11 @@ namespace HollowTower.Enemies
             p.vfxScale = vfxScale;
             if (vfx != null) p.visual = SpellVfx.Attach(go.transform, vfx, vfxScale);
             else SpellVisuals.AttachBall(go.transform, color, radius * 2f);
+            p.overLedge = keepHeight;
+            // 21 Dec: soul-colour glow and trail
+            var eb = owner != null ? owner.GetComponent<EnemyBase>() : null;
+            p.soul = eb != null ? HadesFeel.SoulColorOf(eb) : color;
+            HadesFeel.AddTrail(go, p.soul, false, false);
             return p;
         }
 
@@ -67,6 +78,7 @@ namespace HollowTower.Enemies
                 if (HollowTower.Run.PlayerOnlyWall.ShotsPassThrough(col)) continue; // 9 Dec: invisible pit walls
                 var h = col.GetComponentInParent<Health>();
                 if (h != null && (h.Team == Team.Enemy || h.IsDead || h.Invulnerable)) continue; // fly through allies / dodging player
+                if (h == null && overLedge && travelled + hits[i].distance < 1.5f) continue; // 21 Dec: the ledge it's fired over
                 if (hits[i].distance < nearest) { nearest = hits[i].distance; nearestIndex = i; }
             }
 
@@ -78,6 +90,7 @@ namespace HollowTower.Enemies
                 Vector3 at = hit.distance <= 0f ? pos : hit.point;
                 if (hitVfx != null) SpellVfx.Spawn(hitVfx, at, Quaternion.LookRotation(-direction), vfxScale);
                 else SpellVisuals.Burst(at, color, 0.8f);
+                HadesFeel.EnemyShotLand(at, soul); // 21 Dec
                 var archer = owner != null ? owner.GetComponent<SkeletonEnemy>() : null; // sound
                 if (archer != null && archer.kind == SkeletonKind.Archer) HollowTower.Audio.Sound.Play("SFX_Arrow_Impact", 0.6f, 0.1f, 0.08f); // sound
                 End();
@@ -85,6 +98,7 @@ namespace HollowTower.Enemies
             }
 
             transform.position = pos + direction * step;
+            travelled += step;
         }
 
         private void End()

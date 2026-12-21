@@ -13,6 +13,10 @@
 //   window). His line types across the left part; your two answers are dark red buttons on the right
 //   (WardenButton.png). Without the art it falls back to subtitles at the bottom.
 // 14 Dec (Kerem, sound only): each line of the talk is spoken (WardenVoice, line marked "// sound").
+// 21 Dec (Tala, from a reference photo): BossTitleCard, the big "THE WARDEN" (pale lavender) and
+//   "Keeper of the Hollow Tower" (warm gold) title on his landing. The subtitle line is lavender, not white.
+// 21 Dec, later (Tala: "remove the box where the boss talks", "make the fonts white"): no parchment box any more;
+//   his lines are white subtitles inside the bottom black bar, and the title card text is white too.
 
 using System;
 using HollowTower.Core;
@@ -67,8 +71,7 @@ namespace HollowTower.Enemies.Boss
             d.script = script ?? new WardenScript();
             d.onDone = onDone;
             d.openedAt = Time.unscaledTime;
-            var frameArt = Resources.Load<Sprite>("UI/Warden/WardenDialogFrame");
-            if (frameArt != null) d.BuildArt(frameArt); else d.Build();
+            d.Build(); // 21 Dec: always subtitles in the black bar (the parchment box is no longer used)
             d.SetLine(d.script.lines.Length > 0 ? d.script.lines[0] : "...");
         }
 
@@ -80,20 +83,21 @@ namespace HollowTower.Enemies.Boss
             // Subtitles: no box, no picture (12 Dec).
             var root = UIFactory.Rect(transform, "Subtitles");
             root.anchorMin = root.anchorMax = root.pivot = new Vector2(0.5f, 0f);
-            root.anchoredPosition = new Vector2(0f, 18f);
-            root.sizeDelta = new Vector2(1500f, 200f);
+            root.anchoredPosition = new Vector2(0f, 0f);
+            root.sizeDelta = new Vector2(1500f, 130f); // 21 Dec: fits the bottom black bar
 
             var name = UIFactory.Label(root, "THE WARDEN", 24, NameColor, TextAnchor.UpperCenter, FontStyle.Bold);
             Soft(name);
+            name.enabled = false; // 21 Dec: the title card names him; the bar shows only his line
             var nr = name.rectTransform;
             nr.anchorMin = new Vector2(0f, 1f); nr.anchorMax = new Vector2(1f, 1f); nr.pivot = new Vector2(0.5f, 1f);
             nr.sizeDelta = new Vector2(0f, 32f); nr.anchoredPosition = Vector2.zero;
 
-            lineText = UIFactory.Label(root, "", 38, Cream, TextAnchor.UpperCenter);
+            lineText = UIFactory.Label(root, "", 36, Color.white, TextAnchor.MiddleCenter); // 21 Dec: white, centred in the bar
             Soft(lineText);
             var lr = lineText.rectTransform;
             lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one;
-            lr.offsetMin = new Vector2(0f, 30f); lr.offsetMax = new Vector2(0f, -38f);
+            lr.offsetMin = new Vector2(0f, 26f); lr.offsetMax = new Vector2(0f, -8f); // 21 Dec
 
             hint = UIFactory.Label(root, "", 20, new Color(1f, 1f, 1f, 0.45f), TextAnchor.LowerCenter, FontStyle.Italic);
             var hr = hint.rectTransform;
@@ -391,6 +395,69 @@ namespace HollowTower.Enemies.Boss
             top.sizeDelta = new Vector2(0f, h);
             bottom.sizeDelta = new Vector2(0f, h);
             if (target <= 0f && k <= 0f) Destroy(gameObject);
+        }
+    }
+
+    /// <summary>21 Dec: the boss name card ("THE WARDEN" / "Keeper of the Hollow Tower") shown when he lands.
+    /// Fades and slides in, holds, then fades out. Runs on unscaled time.</summary>
+    public class BossTitleCard : MonoBehaviour
+    {
+        public static readonly Color Lavender = Color.white; // 21 Dec (Tala): white, not lavender
+        public static readonly Color Gold = Color.white;     // 21 Dec (Tala): white, not gold
+        public const float Duration = 3.2f; // fade in 0.5 + hold 2.1 + fade out 0.6
+
+        private CanvasGroup group;
+        private RectTransform box;
+        private float t;
+
+        public static BossTitleCard Show(string name, string title)
+        {
+            var canvas = UIFactory.CreateCanvas("BossTitleCard", 56);
+            var card = canvas.gameObject.AddComponent<BossTitleCard>();
+            card.group = canvas.gameObject.AddComponent<CanvasGroup>();
+            card.group.alpha = 0f;
+            card.group.blocksRaycasts = false;
+
+            card.box = UIFactory.Rect(canvas.transform, "Title");
+            card.box.anchorMin = new Vector2(0.09f, 0.26f);
+            card.box.anchorMax = new Vector2(0.75f, 0.5f);
+            card.box.offsetMin = card.box.offsetMax = Vector2.zero;
+
+            var n = UIFactory.Label(card.box, name, 112, Lavender, TextAnchor.LowerLeft, FontStyle.Bold);
+            Glow(n, new Color(0.16f, 0.02f, 0.22f, 0.95f));
+            var nr = n.rectTransform;
+            nr.anchorMin = new Vector2(0f, 0.36f); nr.anchorMax = Vector2.one;
+            nr.offsetMin = nr.offsetMax = Vector2.zero;
+            n.horizontalOverflow = HorizontalWrapMode.Overflow;
+
+            var s = UIFactory.Label(card.box, title, 46, Gold, TextAnchor.UpperLeft);
+            Glow(s, new Color(0.22f, 0.06f, 0f, 0.9f));
+            var sr = s.rectTransform;
+            sr.anchorMin = Vector2.zero; sr.anchorMax = new Vector2(1f, 0.36f);
+            sr.offsetMin = new Vector2(8f, 0f); sr.offsetMax = Vector2.zero;
+            s.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return card;
+        }
+
+        private static void Glow(Text text, Color edge)
+        {
+            var o = text.gameObject.AddComponent<Outline>();
+            o.effectColor = edge;
+            o.effectDistance = new Vector2(2f, -2f);
+            var sh = text.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.75f);
+            sh.effectDistance = new Vector2(4f, -5f);
+        }
+
+        private void Update()
+        {
+            t += Time.unscaledDeltaTime;
+            float a = t < 0.5f ? t / 0.5f : t > Duration - 0.6f ? (Duration - t) / 0.6f : 1f;
+            group.alpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(a));
+            float slide = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.7f));
+            box.anchoredPosition = new Vector2(Mathf.Lerp(-40f, 0f, slide), 0f);
+            box.localScale = Vector3.one * Mathf.Lerp(1.06f, 1f, slide);
+            if (t >= Duration) Destroy(gameObject);
         }
     }
 }

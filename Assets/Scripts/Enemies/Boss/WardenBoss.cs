@@ -34,6 +34,10 @@
 // 18 Dec (Tala, Hovl "Acid Laser" look): each beam gets WardenBeamFx (swirling flame body, core, twisting
 //   ribbons, an orb with claw spikes at his staff), coloured by his element. The old glow line is hidden.
 //   Aiming, hit checks and damage are unchanged.
+// 18 Dec (Tala: "for the boss teleport animation make him take one step back"): Teleport() first glides him
+//   one step backward (about 1.4 m, away from where his chest faces, with a small rise and dip) and he fades
+//   out during the second half of that step. No floor behind him = no step. The vanish is ~0.1 s longer.
+//   While he teleports, the follow/glide in Update leaves his position alone.
 
 using System;
 using System.Collections;
@@ -186,7 +190,8 @@ namespace HollowTower.Enemies.Boss
 
             // Glide toward the move target, always on the arena floor.
             Vector3 p = transform.position;
-            if (moveTarget.HasValue)
+            if (teleporting) { } // 18 Dec: Teleport() moves him itself (the step back)
+            else if (moveTarget.HasValue)
             {
                 Vector3 t = moveTarget.Value; t.y = groundY;
                 Vector3 next = Vector3.MoveTowards(p, t, moveSpeed / Tempo * Time.deltaTime);
@@ -651,7 +656,7 @@ namespace HollowTower.Enemies.Boss
             dest = NearestFloor(ClampToArena(dest));
             Vector3 g = Ground(dest);
             teleporting = true;
-            float vanishTime = 0.35f * Tempo, appearTime = 0.3f;
+            float vanishTime = 0.48f * Tempo, appearTime = 0.3f; // 18 Dec: a bit longer for the step back
             if (blast) AttackTelegraph.Show(g, 2.6f, vanishTime + 0.45f, transform);
             else SpellVisuals.Ring(g, c, 1.5f);
 
@@ -662,13 +667,23 @@ namespace HollowTower.Enemies.Boss
             SpellFX.Sparks(from + Vector3.up * 2.5f, c, 40, 7f, 0.25f, 0.7f);
             HollowTower.Audio.Sound.Play("SFX_Warden_Teleport", 0.8f, 0.05f, 0.2f); // sound
             if (Fighting) HollowTower.Audio.WardenVoice.Fight("VO_Warden_Teleport", blast ? 0.6f : 0.15f); // voice
+            // 18 Dec: one step back, fading out during the second half of it
+            Vector3 back = -(anim != null ? anim.VisualForward : transform.forward); back.y = 0f;
+            back = back.sqrMagnitude > 0.001f ? back.normalized : -transform.forward;
+            Vector3 stepTo = from + back * 1.4f;
+            if (!HasFloor(stepTo)) stepTo = from; // nothing to step onto
             for (float t = 0f; t < 1f; t += Time.deltaTime / vanishTime)
             {
-                if (anim != null) anim.SetVanish(t);
-                if (vfx != null) vfx.SetHidden(t);
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.75f));
+                transform.position = Vector3.Lerp(from, stepTo, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 0.18f);
+                float v = Mathf.Clamp01((t - 0.4f) / 0.6f);
+                if (anim != null) anim.SetVanish(v);
+                if (vfx != null) vfx.SetHidden(v);
                 yield return null;
             }
+            transform.position = stepTo;
             if (anim != null) anim.SetVanish(1f);
+            from = stepTo;
             SpellFX.Flash(from + Vector3.up * 2.5f, c, 8f, 12f, 0.35f);
             moveTarget = null;
             transform.position = new Vector3(dest.x, groundY, dest.z);

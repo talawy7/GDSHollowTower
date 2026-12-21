@@ -12,6 +12,10 @@
 // 10 Dec (Tala: the game lagged after the ice E): hit-stop can happen at most once every 0.4 s and never lasts
 //   longer than 0.08 s. Before, every one of the 4 fast ice shots froze the game again (and the frozen game
 //   made the next shots arrive later, freezing it again), so a burst felt like lag.
+// 21 Dec (Tala: "more alive, like Hades"): every spell gets a glowing ribbon trail (HadesFeel.AddTrail), and big
+//   player hits (E / Fusion) get a ring on the floor and a bloom punch (HadesFeel.ImpactRing / Punch).
+// 21 Dec (later): normal hits get a small ring and glow pulse too (HadesFeel.SmallHit); every shot gets a ring and
+//   spark cone at her hand (HadesFeel.Muzzle). (A pulsing head glow was tried and removed: it looked cheap.)
 
 using System.Collections;
 using HollowTower.Data;
@@ -54,6 +58,7 @@ namespace HollowTower.Spells
             l.intensity = orb ? 5f : 2.5f;
             l.shadows = LightShadows.None;
             aura.AddComponent<AuraLight>().Init(kind, l.intensity);
+            HadesFeel.AddTrail(spell, c, orb, playerSpell); // 21 Dec
 
             if (!playerSpell) return;
             var ps = aura.AddComponent<ParticleSystem>();
@@ -132,6 +137,7 @@ namespace HollowTower.Spells
             SpellFX.Flash(hand, c, orb ? 6f : eSpell ? 4.5f : 2.5f, orb ? 6f : 4f, 0.15f);
             SpellFX.Sparks(hand + dir * 0.3f, c, orb ? 26 : eSpell ? 18 : 8, eSpell ? 6f : 4f, 0.12f, 0.3f);
             if (eSpell) SpellFX.Shake(orb ? OrbCastKick : CastKick);
+            HadesFeel.Muzzle(hand, dir, c, eSpell); // 21 Dec: ring + spark cone at her hand
         }
 
         // ---------- impact ----------
@@ -157,6 +163,8 @@ namespace HollowTower.Spells
                     }
                     break;
             }
+            if (big) { HadesFeel.ImpactRing(point, c, 2.2f); HadesFeel.Punch(HadesFeel.BigHitPunch); } // 21 Dec
+            else HadesFeel.SmallHit(point, c); // 21 Dec: small ring + glow pulse on normal hits
             if (hitStop) HitStop.Do(big ? HitStopBig : HitStopSmall);
         }
 

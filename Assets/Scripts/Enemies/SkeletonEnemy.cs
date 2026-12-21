@@ -25,6 +25,11 @@
 // (lines marked "// sound"). Alert, swing, hurt and death sounds are in EnemyAudio.
 // 14 Dec (Tala): Perch(): an Archer or Mage spawned on high ground stays there, looks for you from above and shoots
 //   down at your chest (it can see further from up there). IsRanged and Perched are read by WaveSpawner and SpellProjectile.
+// 21 Dec (Tala: "on Floor 1 an archer on high ground can't hit the player when she is down"): any Archer / Mage
+//   standing more than 1.5 m above you now acts like a perched one (Elevated): stays on the ledge, aims down at your
+//   chest. Its line-of-sight check ignores the ledge edge right in front of it (first 1.5 m), and its shots start
+//   a little further out and can't break on that edge (EnemyProjectile keepHeight). The arrow trail now comes from
+//   HadesFeel (the archer's soul colour).
 
 using System.Collections;
 using System.Collections.Generic;
@@ -74,6 +79,8 @@ namespace HollowTower.Enemies
         public static IEnumerable<SkeletonEnemy> Perched { get { foreach (var s in All) if (s != null && s.IsPerched) yield return s; } }
         public void Perch() { if (Ranged) perched = true; }
         private Vector3 PlayerChest => player.position + Vector3.up * 1.1f;
+        /// <summary>21 Dec: on a ledge (perched) or simply standing well above the player.</summary>
+        private bool Elevated => perched || (player != null && transform.position.y - player.position.y > 1.5f);
         private bool BigSwing => kind == SkeletonKind.Knight || kind == SkeletonKind.King;
         private Vector3 SwingCenter => transform.position + transform.forward * (data.attackAreaRadius * 0.8f);
 
@@ -130,7 +137,7 @@ namespace HollowTower.Enemies
 
             if (!Ranged) { base.UpdateChase(); return; }
 
-            if (perched)
+            if (Elevated) // 21 Dec: was perched only
             {
                 // On the ledge: stay, turn to you, shoot when it can see you (further than on the floor).
                 StopMoving();
@@ -467,36 +474,25 @@ namespace HollowTower.Enemies
         private void Shoot(float angle, float damageScale)
         {
             if (player == null) return;
-            Vector3 origin = transform.position + Vector3.up * 1.3f + transform.forward * 0.6f;
+            Vector3 origin = transform.position + Vector3.up * 1.3f + transform.forward * (Elevated ? 1.1f : 0.6f);
             Vector3 target = player.position; target.y = origin.y;
-            if (perched) target = PlayerChest; // shoot down at you
+            if (Elevated) target = PlayerChest; // shoot down at you
             Vector3 dir = Quaternion.Euler(0f, angle, 0f) * (target - origin);
-            // 10 Dec: a real arrow model (not a glowing ball), with a short pale streak behind it.
-            var arrow = EnemyProjectile.Spawn(origin, dir, 16f, 0.15f, Damage * damageScale, ArrowColor, gameObject, arrowVfx, null, 1f, perched);
-            if (arrow != null)
-            {
-                var tr = arrow.gameObject.AddComponent<TrailRenderer>();
-                tr.time = 0.09f; tr.widthMultiplier = 0.035f; tr.material = SpellFX.Additive();
-                tr.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
-                var g = new Gradient();
-                g.SetKeys(new[] { new GradientColorKey(new Color(0.9f, 0.88f, 0.8f), 0f), new GradientColorKey(new Color(0.9f, 0.88f, 0.8f), 1f) },
-                          new[] { new GradientAlphaKey(0.35f, 0f), new GradientAlphaKey(0f, 1f) });
-                tr.colorGradient = g;
-                tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
+            // 10 Dec: a real arrow model (not a glowing ball). 21 Dec: its trail is added by EnemyProjectile (HadesFeel).
+            EnemyProjectile.Spawn(origin, dir, 16f, 0.15f, Damage * damageScale, ArrowColor, gameObject, arrowVfx, null, 1f, Elevated);
         }
 
         private void ShootBolt(float angle)
         {
             if (player == null) return;
-            Vector3 origin = transform.position + Vector3.up * 1.4f + transform.forward * 0.7f;
+            Vector3 origin = transform.position + Vector3.up * 1.4f + transform.forward * (Elevated ? 1.1f : 0.7f);
             Vector3 target = player.position; target.y = origin.y;
-            if (perched) target = PlayerChest; // shoot down at you
+            if (Elevated) target = PlayerChest; // shoot down at you
             Vector3 dir = Quaternion.Euler(0f, angle, 0f) * (target - origin);
             var boltVfx = data.projectileVfx != null ? data.projectileVfx : magicBoltVfx;
             var boltHit = data.projectileHitVfx != null ? data.projectileHitVfx : magicBoltHitVfx;
             EnemyProjectile.Spawn(origin, dir, data.projectileSpeed, data.projectileRadius, Damage, magicColor, gameObject,
-                                  boltVfx, boltHit, data.projectileVfx != null ? data.projectileVfxScale : 0.8f, perched);
+                                  boltVfx, boltHit, data.projectileVfx != null ? data.projectileVfxScale : 0.8f, Elevated);
             SpellFX.Flash(origin, magicColor, 2f, 3f, 0.15f);
         }
 
@@ -532,10 +528,25 @@ namespace HollowTower.Enemies
         {
             Vector3 from = transform.position + Vector3.up * 1.3f;
             Vector3 to = player.position; to.y = from.y;
-            if (perched) { from += transform.forward * 0.5f; to = PlayerChest; } // looking down from the ledge
-            if (!Physics.Linecast(from, to, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)) return true;
-            if (HollowTower.Run.PlayerOnlyWall.ShotsPassThrough(hit.collider)) return true; // railings
-            return hit.collider.GetComponentInParent<HollowTower.Core.Health>() != null;
+            if (!Elevated)
+            {
+                if (!Physics.Linecast(from, to, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)) return true;
+                if (HollowTower.Run.PlayerOnlyWall.ShotsPassThrough(hit.collider)) return true; // railings
+                return hit.collider.GetComponentInParent<HollowTower.Core.Health>() != null;
+            }
+            // 21 Dec: looking down from a ledge: ignore the ledge edge in front of it (first 1.5 m) and itself
+            from += transform.forward * 0.5f; to = PlayerChest;
+            Vector3 d = to - from; float len = d.magnitude;
+            if (len < 0.01f) return true;
+            foreach (var h in Physics.RaycastAll(from, d / len, len, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.distance < 1.5f) continue;
+                if (h.collider.transform.IsChildOf(transform)) continue;
+                if (HollowTower.Run.PlayerOnlyWall.ShotsPassThrough(h.collider)) continue;
+                if (h.collider.GetComponentInParent<HollowTower.Core.Health>() != null) continue;
+                return false; // a real wall in the way
+            }
+            return true;
         }
 
         /// <summary>Plays one of the states that Make Skeleton Monsters puts in the controller.</summary>

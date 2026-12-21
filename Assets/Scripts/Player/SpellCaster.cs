@@ -6,9 +6,12 @@
 // Week 2: Claude rewrote it for the new GDD combat (section 5).
 //
 // Left click: the current element's Normal Attack. No cooldown (GDD 5.1);
-// only a small fire interval so holding the button shoots a steady stream.
+// only a small fire interval between shots.
 // DeliveryAbility (E) calls CastDelivery() for the stronger
 // Projectile / Orb / Nova version.
+// 21 Dec (Tala: "the player can only shoot once every click"): one click = one shot. Holding the button no longer
+//   streams shots. A click made while the short fire interval is still running is kept for up to 0.25 s and fires
+//   as soon as it can, so fast clicking never loses shots.
 
 using System;
 using System.Collections;
@@ -34,6 +37,7 @@ namespace HollowTower.Player
         private Health health;
 
         private float normalCooldownLeft;
+        private float queuedClick = -1f; // 21 Dec: time left to fire a click made during the fire interval
 
         /// <summary>(payload of the first shot) — fired on every cast. Later: sounds, Scribe spell stats.</summary>
         public event Action<SpellPayload> OnCast;
@@ -52,10 +56,12 @@ namespace HollowTower.Player
         private void Update()
         {
             normalCooldownLeft -= Time.deltaTime;
-            if (!CanCast) return;
+            queuedClick -= Time.deltaTime;
+            if (!CanCast) { queuedClick = -1f; return; }
 
-            // CastPressed catches very quick clicks that start and end inside one frame.
-            if ((input.CastHeld || input.CastPressed) && normalCooldownLeft <= 0f) CastNormal();
+            // 21 Dec: one shot per click (no stream while held)
+            if (input.CastPressed) queuedClick = 0.25f;
+            if (queuedClick > 0f && normalCooldownLeft <= 0f) { CastNormal(); queuedClick = -1f; }
         }
 
         private void CastNormal()

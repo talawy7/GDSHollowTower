@@ -2,6 +2,12 @@
 // Team changes: (none yet)
 // 18 Dec (Tala: "in the cutscene we see his side, not his face"): VisualForward (the way his chest really faces,
 //   from his shoulders) and HeadPosition, so the cutscene camera can stay in front of his face.
+// 18 Dec (Tala: "when he fades and comes back he looks like a 2D character that got folded"): the teleport
+//   vanish no longer squeezes him flat. He stays 3D: shrinks evenly a little and sinks, dissolves into a burst
+//   of glowing smoke in his element colour, and is hidden once fully gone (and the same in reverse).
+// 21 Dec (Tala: "idle animations: the Warden breathes and looks around"): IdleLife() adds slow breathing and a
+//   little looking around on top of his clips when he isn't attacking or talking.
+//   (Fixed the same day: the head turn added up every frame and made his head spin; see Sway().)
 //
 // 9 Dec: Moves the Warden's rig in code (the model came rigged but with no animations).
 //   - Floats up and down, the tentacles and robe sway, the head looks around a little.
@@ -82,6 +88,9 @@ namespace HollowTower.Enemies.Boss
         private MaterialPropertyBlock mpb;
         private Light aura;
         private ParticleSystem auraSparks;
+        private ParticleSystem vanishSmoke; // 18 Dec
+        private float lastVanish;
+        private bool shown = true;
         private Color elementColor = Color.red;
 
         private void Awake()
@@ -173,6 +182,35 @@ namespace HollowTower.Enemies.Boss
             pr.sharedMaterial = SpellFX.Additive();
             pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             auraSparks.Play();
+
+            // 18 Dec: smoke he dissolves into (and comes back out of) when he teleports
+            var sg = new GameObject("Vanish Smoke");
+            sg.transform.SetParent(transform, false);
+            sg.transform.localPosition = new Vector3(0f, 3f, 0f);
+            vanishSmoke = sg.AddComponent<ParticleSystem>();
+            vanishSmoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var sm = vanishSmoke.main;
+            sm.loop = false; sm.playOnAwake = false;
+            sm.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 1.1f);
+            sm.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.6f);
+            sm.startSize = new ParticleSystem.MinMaxCurve(0.35f, 1.1f);
+            sm.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            sm.simulationSpace = ParticleSystemSimulationSpace.World;
+            sm.maxParticles = 300;
+            sm.gravityModifier = -0.12f;
+            var sem = vanishSmoke.emission; sem.rateOverTime = 0f;
+            var ssh = vanishSmoke.shape; ssh.shapeType = ParticleSystemShapeType.Sphere; ssh.radius = 1.4f;
+            ssh.scale = new Vector3(1f, 2f, 1f); // a body-tall cloud
+            var sol = vanishSmoke.sizeOverLifetime; sol.enabled = true;
+            sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.6f));
+            var scl = vanishSmoke.colorOverLifetime; scl.enabled = true;
+            var sgr = new Gradient();
+            sgr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                        new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.7f, 0.15f), new GradientAlphaKey(0f, 1f) });
+            scl.color = sgr;
+            var spr = sg.GetComponent<ParticleSystemRenderer>();
+            spr.sharedMaterial = SpellFX.Additive();
+            spr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             SetElementColor(elementColor);
         }
 
@@ -214,6 +252,11 @@ namespace HollowTower.Enemies.Boss
                 var main = auraSparks.main;
                 main.startColor = new ParticleSystem.MinMaxGradient(c, Color.Lerp(c, Color.white, 0.5f));
             }
+            if (vanishSmoke != null)
+            {
+                var sm = vanishSmoke.main;
+                sm.startColor = new ParticleSystem.MinMaxGradient(c * 0.8f, Color.Lerp(c, Color.white, 0.3f));
+            }
             foreach (var (r, i) in glowSlots)
             {
                 if (r == null) continue;
@@ -250,9 +293,20 @@ namespace HollowTower.Enemies.Boss
                 model.localRotation = Quaternion.Euler(Mathf.Min(70f, dying * 35f) * tilt, 0f, Mathf.Sin(dying * 3f) * 6f * tilt) * modelRot;
                 if (aura != null) aura.intensity = Mathf.Max(0f, 3f - dying * 1.2f);
             }
+            // 18 Dec: teleport vanish stays 3D: shrinks evenly a little and sinks, smoke covers it, then hidden
+            float ve = Mathf.SmoothStep(0f, 1f, vanish);
+            lp += Vector3.down * ve * 1.2f;
             model.localPosition = lp;
-            float vs = 1f - Mathf.SmoothStep(0f, 1f, vanish);
-            model.localScale = new Vector3(vs, 1f + vanish * 0.6f, vs); // squeezes into a thin line and vanishes
+            model.localScale = Vector3.one * Mathf.Lerp(1f, 0.6f, ve);
+            bool show = vanish < 0.97f;
+            if (show != shown && renderers != null)
+            {
+                foreach (var r in renderers) if (r != null) r.enabled = show;
+                shown = show;
+            }
+            float dv = Mathf.Abs(vanish - lastVanish);
+            if (dv > 0.001f && vanishSmoke != null) vanishSmoke.Emit(Mathf.Clamp(Mathf.CeilToInt(dv * 120f), 1, 40));
+            lastVanish = vanish;
 
             // Tentacles, robe, tail sway.
             foreach (var b in sway)
@@ -266,6 +320,7 @@ namespace HollowTower.Enemies.Boss
             Vector3 right = transform.right;
             if (!animated) { ProceduralBody(t, right); }
             talk = Mathf.MoveTowards(talk, talking ? 1f : 0f, dt * 2f);
+            if (animated) IdleLife(t, right); // 21 Dec
             if (!animated && handL != null) handL.localRotation = handLRest; // no Animator: don't let the gesture add up
             if (talk > 0f && !animated) TalkGestures(t, right); // with the Animator, the Talk clip does it
 
@@ -293,6 +348,34 @@ namespace HollowTower.Enemies.Boss
             if (upperR != null) upperR.rotation = Quaternion.AngleAxis(-(g2 * 8f) * k, right) * upperR.rotation;
             if (lowerR != null) lowerR.rotation = Quaternion.AngleAxis(-(10f + g1 * 10f) * k, right) * lowerR.rotation;
             if (head != null) head.rotation = Quaternion.AngleAxis(Mathf.Sin(t * 3.1f) * 5f * k, right) * Quaternion.AngleAxis(Mathf.Sin(t * 0.9f) * 6f * k, Vector3.up) * head.rotation;
+        }
+
+        /// <summary>21 Dec: on top of his clips: slow breathing in the spine and the head looking around a little.
+        /// Fades out while he casts, raises his arms, slams, channels, talks, vanishes or dies.</summary>
+        private void IdleLife(float t, Vector3 right)
+        {
+            float k = (1f - cast) * (1f - raise) * (1f - slam) * (1f - channel) * (1f - talk) * (1f - vanish) * (dying < 0f ? 1f : 0f);
+            float breathe = Mathf.Sin(t * 1.1f);
+            foreach (var b in spine)
+                if (b.t != null) Sway(b.t, Quaternion.AngleAxis(breathe * 1.8f * k, right));
+            if (head != null)
+            {
+                float look = Mathf.Sin(t * 0.33f) * 0.7f + Mathf.Sin(t * 0.71f + 1.3f) * 0.3f; // slow, uneven
+                Sway(head, Quaternion.AngleAxis(look * 16f * k, Vector3.up)
+                         * Quaternion.AngleAxis((Mathf.Sin(t * 0.5f) * 4f - breathe * 1.5f) * k, right));
+            }
+        }
+
+        // 21 Dec (fix: "his head spins"): his clips don't re-pose the head every frame, so turning it on top of last
+        // frame's turn added up into a spin. Sway() remembers the clean pose: if nothing re-posed the bone since we
+        // last touched it, it starts again from that clean pose, so the sway never builds up.
+        private readonly Dictionary<Transform, (Quaternion clean, Quaternion set)> idlePose = new Dictionary<Transform, (Quaternion, Quaternion)>();
+        private void Sway(Transform bone, Quaternion worldOffset)
+        {
+            if (idlePose.TryGetValue(bone, out var p) && bone.localRotation == p.set) bone.localRotation = p.clean;
+            Quaternion clean = bone.localRotation;
+            bone.rotation = worldOffset * bone.rotation;
+            idlePose[bone] = (clean, bone.localRotation);
         }
 
         private void ProceduralBody(float t, Vector3 right)

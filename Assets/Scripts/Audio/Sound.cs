@@ -14,6 +14,8 @@
 // The manager creates itself before the first scene loads; nothing to place in scenes.
 // 14 Dec (Tala): the Boss level starts with a normal fight track (Knights' Hall); the Warden's music only starts
 //   when his fight begins (WardenEncounter.Begin).
+// 21 Dec (Tala's audio design): Sound.PlayPitched() plays a one-shot at a chosen pitch (Soul Ink climbs in pitch
+//   when several come in quickly).
 
 using System.Collections.Generic;
 using HollowTower.Core;
@@ -27,6 +29,10 @@ namespace HollowTower.Audio
         /// <summary>Plays a sound effect once. Returns false if it was skipped (missing or just played).</summary>
         public static bool Play(string id, float volume = 1f, float pitchJitter = 0.04f, float minInterval = 0.05f)
             => SoundManager.Instance != null && SoundManager.Instance.PlayOneShot(id, volume, pitchJitter, minInterval);
+
+        /// <summary>21 Dec: a one-shot at a set pitch (1 = normal), with a tiny random wobble.</summary>
+        public static bool PlayPitched(string id, float volume, float pitch, float minInterval = 0.05f)
+            => SoundManager.Instance != null && SoundManager.Instance.PlayOneShot(id, volume, 0.015f, minInterval, pitch);
 
         /// <summary>A looping sound that follows <paramref name="owner"/> and fades with distance to the witch. Destroy the returned object (or the owner) to stop it.</summary>
         public static LoopEmitter Loop(string id, Transform owner, float hearRange = 12f, float volume = 1f)
@@ -133,7 +139,7 @@ namespace HollowTower.Audio
             return clip;
         }
 
-        internal bool PlayOneShot(string id, float volume, float pitchJitter, float minInterval)
+        internal bool PlayOneShot(string id, float volume, float pitchJitter, float minInterval, float basePitch = 1f)
         {
             float now = Time.unscaledTime;
             if (lastPlayed.TryGetValue(id, out float last) && now - last < minInterval) return false;
@@ -154,7 +160,7 @@ namespace HollowTower.Audio
 
             s.clip = clip;
             s.volume = Mathf.Clamp01(volume * clipVolume * GameSettings.SfxVolume);
-            s.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
+            s.pitch = basePitch + Random.Range(-pitchJitter, pitchJitter);
             s.Play();
             return true;
         }

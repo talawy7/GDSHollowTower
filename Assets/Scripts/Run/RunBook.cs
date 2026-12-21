@@ -4,6 +4,7 @@
 // 4 Dec: Tala's book on the lectern (Rostrum_Preset_01 on the star rug) in the Cell. Walk up to it and press F (Interact)
 // to climb the tower: starts a new run (same as the old RunStart light, which it replaces).
 // The book glows and floats a little; the glow gets stronger when you are close.
+// 21 Dec (Tala recorded it herself): opening the book plays SFX_RunBook_Open.
 
 using HollowTower.Core;
 using HollowTower.Environment;
@@ -67,6 +68,7 @@ namespace HollowTower.Run
             if (RunManager.Exists && RunManager.Instance.InRun) return;
             used = true;
             prompt.Visible = false;
+            HollowTower.Audio.Sound.Play("SFX_RunBook_Open", 0.9f, 0.03f); // 21 Dec
             RunManager.Instance.StartRun();
         }
     }
