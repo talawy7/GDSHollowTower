@@ -14,6 +14,10 @@
 //                 the enemy that killed you most.
 //   Fallbacks     broken save -> "My ledger is smudged..."; missing blank -> line without it;
 //                 nothing to say -> lore or a greeting.
+// 22 Dec (Tala): the AI mode. The player can type to her; MorganaLLM asks a language model, which PROPOSES
+//   her reply, the player's intent and a boon. ApplyModel() DECIDES: intent friendly/rude/help changes trust like
+//   the written answers do, and a boon is given only from the fixed list, at most once per run, never to a rude
+//   witch or by a Stranger. MemorySummary() is what the model is told. No model answer -> ModelFallback().
 
 using System.Collections.Generic;
 using System.Linq;
@@ -264,6 +268,80 @@ namespace HollowTower.Scribe
             SaveSystem.Save();
             return text ?? "...";
         }
+
+        // ---------- 22 Dec: the language model (MorganaLLM) ----------
+
+        /// <summary>The player can still say something this visit (typed messages count like answers).</summary>
+        public static bool CanAskMore => questionsThisVisit < MaxQuestionsPerVisit;
+
+        /// <summary>Her memory as plain facts for the model (no numbers it could invent).</summary>
+        public static string MemorySummary()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("Your mood toward her: " + Mood + " (trust " + M.trust + ").");
+            sb.AppendLine("Her runs: " + Save.totalRuns + ", wins: " + Save.wins + ", best floor reached: " + (M.bestFloor >= 5 ? "the Warden" : M.bestFloor.ToString()) + " of 4.");
+            if (!string.IsNullOrEmpty(Save.lastKiller))
+            {
+                var k = Save.deathsByEnemy.Find(x => x.id == Save.lastKiller);
+                sb.AppendLine("What killed her last: " + Save.lastKiller + (k != null ? " (" + k.count + " times in total)." : "."));
+            }
+            var deadly = MostDeadlyEnemy();
+            if (!string.IsNullOrEmpty(deadly)) sb.AppendLine("What killed her most: " + deadly + ".");
+            var fav = FavouriteElement();
+            if (fav != null) sb.AppendLine("Her favourite element: " + fav + ".");
+            var unused = UnusedElement();
+            if (unused != null) sb.AppendLine("An element she never uses: " + unused + ".");
+            if (M.earlyDeathStreak > 0) sb.AppendLine("She died early " + M.earlyDeathStreak + " runs in a row.");
+            if (!string.IsNullOrEmpty(M.lastAnswer)) sb.AppendLine("Last time she " + (M.lastAnswer == "left" ? "walked off without a word" : M.lastAnswer == "rude" ? "was rude to you" : "thanked you") + ".");
+            if (Save.totalRuns == 0) sb.AppendLine("She has not climbed yet.");
+            return sb.ToString();
+        }
+
+        /// <summary>The code decides what the model's answer does. Returns the boon text, or null for no boon.</summary>
+        public static string ApplyModel(string intent, string boon)
+        {
+            choseSomething = true;
+            questionsThisVisit++;
+            switch (intent)
+            {
+                case "friendly":
+                    if (!thankedThisVisit) { M.trust++; thankedThisVisit = true; }
+                    M.lastAnswer = "thanked";
+                    break;
+                case "rude":
+                    M.trust = Mathf.Max(0, M.trust - 1);
+                    M.rudeCount++;
+                    M.lastAnswer = "rude";
+                    rudeThisVisit = true;
+                    break;
+                case "help":
+                    adviceThisVisit++;
+                    break;
+            }
+            LastLineId = "model_" + intent;
+            UpdateMood();
+
+            string boonText = null;
+            var mood = Mood;
+            bool allowed = Save.totalRuns > 0 && M.lastBoonRun != Save.totalRuns && string.IsNullOrEmpty(M.pendingBoon)
+                           && intent != "rude" && mood != ScribeMood.Stranger;
+            if (allowed && boon == "less_damage")
+            {
+                string enemy = MostDeadlyEnemy();
+                if (!string.IsNullOrEmpty(enemy)) { M.pendingBoon = BoonLessDamage; M.pendingBoonEnemy = enemy; }
+            }
+            else if (allowed && boon == "vitality") M.pendingBoon = BoonVitality;
+            if (allowed && !string.IsNullOrEmpty(M.pendingBoon))
+            {
+                M.lastBoonRun = Save.totalRuns;
+                boonText = BoonDescription(M.pendingBoon, M.pendingBoonEnemy);
+            }
+            SaveSystem.Save();
+            return boonText;
+        }
+
+        /// <summary>No usable model answer: she gives a written line instead (her advice), so play goes on.</summary>
+        public static string ModelFallback() => Choose(ScribeChoiceId.Advice, out _);
 
         /// <summary>Leaving with Esc: counts as walking off if nothing was said.</summary>
         public static void LeaveSilently()

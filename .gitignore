@@ -122,3 +122,6 @@ Assets/_SoundWork.meta
 # Our own skeleton prefabs, controllers, data and scripts ARE committed.
 /Assets/Skeleton Mega Pack/
 /Assets/Skeleton Mega Pack.meta
+
+# 22 Dec: Morgana AI key (never commit it)
+morgana_key.txt

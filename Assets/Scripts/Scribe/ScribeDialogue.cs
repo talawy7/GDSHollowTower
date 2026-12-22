@@ -18,6 +18,9 @@
 //   (no escape screen, you stay in the Cell). Esc keeps the ending for the next talk.
 // 14 Dec (Tala's new UI): the boon card uses her card art (UITheme.boonCard): "Morgana's Boon" and the text
 //   are written on the parchment. Without the art it is the old plain card.
+// 22 Dec (Tala): the AI mode. A "Say something to Morgana..." field under her line: Enter sends it to MorganaLLM
+//   (a language model) while she shows "Morgana is writing..."; her answer, mood, face and any boon come back
+//   through ScribeBrain.ApplyModel (the code decides). No key, no internet or a bad answer -> a written line.
 
 using HollowTower.Core;
 using HollowTower.UI;
@@ -40,6 +43,8 @@ namespace HollowTower.Scribe
         private Image face;
         private bool art;
         private float openTime;
+        private InputField sayField;   // 22 Dec: type to Morgana (AI mode)
+        private bool waiting;          // 22 Dec: waiting for the model
 
         private static readonly Color Parchment = new Color(0.90f, 0.72f, 0.70f, 1f);
         private static readonly Color Plum = new Color(0.25f, 0.08f, 0.22f, 1f);
@@ -218,7 +223,7 @@ namespace HollowTower.Scribe
             lineText = UIFactory.Label(box, "", 32, theme.settingsText, TextAnchor.UpperLeft);
             var lr = lineText.rectTransform;
             lr.anchorMin = new Vector2(0, 0); lr.anchorMax = new Vector2(1, 1);
-            lr.offsetMin = new Vector2(320, 30);
+            lr.offsetMin = new Vector2(320, 100); // 22 Dec: room for the say field
             lr.offsetMax = new Vector2(-560, -85);
             SetLine(reply.text);
 
@@ -234,6 +239,8 @@ namespace HollowTower.Scribe
             answers.anchoredPosition = new Vector2(-24, 0);
             answers.sizeDelta = new Vector2(480, -36);
             UIFactory.VerticalList(answers, 8f, 0, TextAnchor.MiddleCenter);
+            BuildSay(box, 26);
+            Place(sayField.GetComponent<RectTransform>(), new Vector2(0, 0), new Vector2(652, 52), new Vector2(664, 56));
             ShowChoices();
 
             // Boon card.
@@ -286,6 +293,8 @@ namespace HollowTower.Scribe
             answers = UIFactory.Rect(box, "Answers");
             ArtPlace(answers, 1350, 160, 660, 390);
             UIFactory.VerticalList(answers, 12f, 0, TextAnchor.MiddleCenter);
+            BuildSay(box, 32);
+            ArtPlace(sayField.GetComponent<RectTransform>(), 566, 470, 730, 72);
             ShowChoices();
         }
 
@@ -450,6 +459,8 @@ namespace HollowTower.Scribe
         private void ShowChoices()
         {
             for (int i = answers.childCount - 1; i >= 0; i--) Destroy(answers.GetChild(i).gameObject);
+            if (sayField != null)
+                sayField.gameObject.SetActive(endingIndex < 0 && introIndex < 0 && !answered && !waiting && ScribeBrain.CanAskMore);
             if (endingIndex >= 0)
             {
                 if (endingIndex == 1) Answer("Come with me.", EndingNext, false);
@@ -490,6 +501,7 @@ namespace HollowTower.Scribe
             if (ends)
             {
                 answered = true;
+                if (sayField != null) sayField.gameObject.SetActive(false); // 22 Dec
                 for (int i = answers.childCount - 1; i >= 0; i--) Destroy(answers.GetChild(i).gameObject);
                 Answer("(Leave)", Close, false);
             }
@@ -523,6 +535,9 @@ namespace HollowTower.Scribe
 
         private void Update()
         {
+            // 22 Dec: waiting for the model: animated dots.
+            if (waiting)
+                lineText.text = "Morgana is writing" + new string('.', 1 + Mathf.FloorToInt(Time.unscaledTime * 3f) % 3);
             // Type the line out.
             if (typed < fullLine.Length)
             {
@@ -540,6 +555,61 @@ namespace HollowTower.Scribe
                 else if (!answered) ScribeBrain.LeaveSilently();
                 Close();
             }
+        }
+
+        // ---------- 22 Dec: AI mode (MorganaLLM) ----------
+
+        private void BuildSay(Transform parent, int fontSize)
+        {
+            var bg = UIFactory.Image(parent, "SayToMorgana", new Color(0.12f, 0.04f, 0.08f, 0.85f), null);
+            sayField = bg.gameObject.AddComponent<InputField>();
+            var text = UIFactory.Label(bg.transform, "", fontSize, new Color(0.98f, 0.92f, 0.84f), TextAnchor.MiddleLeft);
+            text.supportRichText = false;
+            UIFactory.Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(18, 4); text.rectTransform.offsetMax = new Vector2(-18, -4);
+            var hint = UIFactory.Label(bg.transform, "Say something to Morgana... (Enter)", fontSize, new Color(0.98f, 0.92f, 0.84f, 0.45f), TextAnchor.MiddleLeft);
+            hint.fontStyle = FontStyle.Italic;
+            UIFactory.Stretch(hint.rectTransform);
+            hint.rectTransform.offsetMin = new Vector2(18, 4); hint.rectTransform.offsetMax = new Vector2(-18, -4);
+            sayField.textComponent = text;
+            sayField.placeholder = hint;
+            sayField.characterLimit = 160;
+            sayField.lineType = InputField.LineType.SingleLine;
+            sayField.onEndEdit.AddListener(OnSayEnd);
+        }
+
+        private void OnSayEnd(string said)
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            bool enter = kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame);
+            if (!enter) return; // clicked away: keep the text
+            Send(said);
+        }
+
+        private void Send(string said)
+        {
+            if (waiting || answered || string.IsNullOrWhiteSpace(said) || !ScribeBrain.CanAskMore) return;
+            waiting = true;
+            sayField.text = "";
+            sayField.gameObject.SetActive(false);
+            for (int i = answers.childCount - 1; i >= 0; i--) Destroy(answers.GetChild(i).gameObject);
+            fullLine = ""; typed = 0f;
+            MorganaLLM.Ask(said.Trim(), ScribeBrain.MemorySummary(), OnModel);
+        }
+
+        private void OnModel(MorganaLLM.Reply r)
+        {
+            if (this == null) return; // the dialogue was closed while she was writing
+            waiting = false;
+            string boonText = null;
+            string line;
+            if (r != null) { line = r.reply; boonText = ScribeBrain.ApplyModel(r.intent, r.boon); }
+            else line = ScribeBrain.ModelFallback();
+            SetLine(line);
+            if (art) { moodText.text = ArtMood(ScribeBrain.Mood); SetFace(FaceFor(ScribeBrain.Mood, null, ScribeBrain.LastLineId)); }
+            else { moodText.text = MoodLabel(ScribeBrain.Mood); moodText.color = MoodColor(ScribeBrain.Mood); }
+            if (!string.IsNullOrEmpty(boonText)) BuildBoonCard(boonText);
+            ShowChoices();
         }
 
         private void Close()
