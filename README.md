@@ -1,6 +1,6 @@
 # The Hollow Tower
 
-A dark fantasy roguelite where a witch locked in a cursed prison tower fights her way to the top by mixing her own spells, while an old prisoner, the Scribe, remembers every run.
+A dark fantasy roguelite where a witch locked in a cursed prison tower fights her way to the top by mixing her own spells, while an old prisoner, Morgana the Scribe, remembers every run and talks back when you type to her.
 
 ## Team
 | Name | Student No | GitHub | Role |
@@ -9,6 +9,37 @@ A dark fantasy roguelite where a witch locked in a cursed prison tower fights he
 | Kerem Yaşar | 230404019 | [KeremYasar-DotKent](https://github.com/KeremYasar-DotKent) | Sound design (all sound effects, music and the Warden's voice), audio integration in Unity, Floor 2 and Tutorial level design |
 
 Repository: https://github.com/talawy7/GDSHollowTower · Engine: Unity 6 (6000.6.11f1), URP
+
+## Quick start (from a clean Windows PC)
+1. Download `Turtles_Final_Build.zip` and unzip it anywhere (for example the Desktop). Unity does not need to be installed.
+2. **For Morgana's AI (optional):** put the file `morgana_key.txt` in the same folder as `HollowTower.exe`. For grading, this file is only in our private Uzem upload. Without it, the whole game still plays from start to end; Morgana then answers with her written lines.
+3. Double-click `HollowTower.exe`.
+4. In the main menu press **New Game**. The tutorial floor teaches the controls; then you start in the Cell next to Morgana.
+5. Esc opens the pause menu (Resume, Settings, Main Menu, Give Up, Quit).
+
+## The AI feature: talking to Morgana
+- **What it does:** in the Cell, press F next to Morgana and type anything in the box "Say something to Morgana... (Enter)". She answers in character, using her memory of your runs (deaths, killers, spells, best floor). Being friendly raises her trust, being rude lowers it, and asking for help can earn a boon for the next run (for example less damage from the enemy that kills you most).
+- **Local or cloud:** cloud. Google Gemini API, model `gemini-3.5-flash-lite`, called from `Assets/Scripts/Scribe/MorganaLLM.cs` with UnityWebRequest (async; "Morgana is writing..." shows while it waits).
+- **The model proposes, the code decides:** the reply must be 2–240 characters with no code, links or "as an AI"; the intent must be friendly, rude, help or other; a boon can only come from our list, once per run and never after a rude message.
+- **Fallback:** no key file, no internet, a 15 s timeout or a bad answer → Morgana says one of her written lines. The game never needs the model.
+- **Measured:** 4.1–7.6 s per reply in our test (3 calls, 22 Dec). Cost per play session on Gemini's free tier: €0.
+- **How to set it up:**
+  1. Create a key at https://aistudio.google.com ("Get API key" → "Create API key").
+  2. Make a text file `morgana_key.txt` whose first line is the key and nothing else.
+  3. In the Unity editor, put it in the project folder (next to `Assets`). In a build, put it next to `HollowTower.exe`.
+  4. Optional: a second line names another Gemini model.
+  5. Never commit the key: `.gitignore` already ignores `morgana_key.txt`.
+- **Test in the editor:** menu **Hollow Tower → Debug → Test Morgana AI** sends three test lines and writes the replies and times to the Console.
+
+## Unity version and packages
+- Unity **6000.6.11f1**, Universal Render Pipeline (URP 17.6.0)
+- Input System 1.20.1, AI Navigation 2.0.16 (NavMesh), Timeline 6.6.0, uGUI 2.6.0, Shader Graph 17.6.0, Post Processing 3.5.4
+- Asset packs: see section 8 (Credits & Licences)
+
+## Known bugs
+- No known crashes or soft-locks on the normal path through the game.
+- Morgana's AI replies take 4–8 seconds, and need internet and the key file; otherwise she uses her written lines.
+- One floor tile on Floor 4 (`Floor_04 (45)`) has a negative-scale BoxCollider; Unity logs a warning about it, but it does not affect play.
 
 ## 1. Concept
 You play a witch who was locked in the Hollow Tower, a gothic prison for people who used forbidden magic. You climb it floor by floor: on each floor waves of skeleton enemies attack, and you fight with spells you build yourself from an element (Fire, Ice, Lightning) and a delivery style (Projectile, Orb, Nova). After each floor you pick a reward, and at the top you fight the Warden, the tower's jailer. When you die you wake up in your cell next to the Scribe, who remembers how you died and changes what she says. The goal is to beat the Warden and escape.
@@ -26,7 +57,7 @@ Wake up in the Cell → talk to the Scribe, buy upgrades with Soul Ink → step 
 | WASD | Move |
 | Mouse | Aim |
 | Left mouse button | Normal spell attack |
-| 1 / 2 or mouse wheel | Switch between your 2 elements |
+| Mouse wheel | Switch between your 3 element slots |
 | E (hold E + wheel to choose) | Cast the delivery style: Projectile, Orb or Nova |
 | Q (hold Q + wheel to choose) | Big skill: Chain Reaction or Fusion Strike (charges up as you deal damage) |
 | Space | Dodge |
@@ -55,7 +86,7 @@ Wake up in the Cell → talk to the Scribe, buy upgrades with Soul Ink → step 
 
 ## 7. Sound List
 Updated as we work. All files are in `Assets/Audio` and registered in `Assets/Resources/Audio/SoundLibrary.asset`; the exact prompts for every AI sound are kept in `Docs/SoundPrompts.txt`.
-Note: the floor music, skeleton, Warden and voice sounds were added on 14 Dec; Kerem will confirm their exact prompts in `Docs/SoundPrompts.txt`.
+Note: the floor music, skeleton, Warden and voice sounds were added on 14 Dec.
 
 | # | Sound | Category | Trigger | Where / When | Source | Why | Status |
 |---|---|---|---|---|---|---|---|

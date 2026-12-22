@@ -4,12 +4,15 @@
 //   (Google Gemini, cloud) reads her memory + the message and PROPOSES her reply, the player's intent and a boon.
 //   The game's code DECIDES (ScribeBrain.ApplyModel): the reply is checked (length, no code or links, no "as an AI"),
 //   the intent must be one of four, the boon must be on the fixed list and is still limited to one per run.
-//   Fallback: no key file, no internet, a timeout (8 s) or a bad answer -> null, and Morgana says a written line.
+//   Fallback: no key file, no internet, a timeout (15 s) or a bad answer -> null, and Morgana says a written line.
 //   The call runs async (a coroutine), so the game never freezes; ScribeDialogue shows "Morgana is writing...".
 //   Key: the first line of morgana_key.txt next to the .exe (in the editor: the project folder). Never in the code
 //   or the repository (.gitignore). An optional second line names another Gemini model.
-//   thinkingBudget 0: no hidden "thinking" (faster, and it cannot use up the reply's tokens).
+//   thinkingLevel minimal: almost no hidden "thinking" (faster, and it cannot use up the reply's tokens).
+//   (22 Dec: Gemini 3.x models refuse the old thinkingBudget setting.)
 //   Every call's response time is written to the Console and to morgana_timing.txt (persistentDataPath) for the report.
+//   22 Dec: a failed request also logs Google's error message (ErrorText), never the key.
+//   22 Dec: model changed to gemini-3.5-flash-lite (Google: gemini-2.5-flash is no longer available to new users).
 
 using System;
 using System.Collections;
@@ -24,8 +27,8 @@ namespace HollowTower.Scribe
 {
     public static class MorganaLLM
     {
-        public const string DefaultModel = "gemini-2.5-flash";
-        public const int TimeoutSeconds = 8;
+        public const string DefaultModel = "gemini-3.5-flash-lite"; // 22 Dec: 2.5-flash is closed to new keys
+        public const int TimeoutSeconds = 15; // 22 Dec: was 8 (Gemini 3.5 replies took about 7 s)
         public const int MaxReplyChars = 240;
         public static readonly string[] Intents = { "friendly", "rude", "help", "other" };
         public static readonly string[] Boons = { "none", "vitality", "less_damage" };
@@ -85,7 +88,7 @@ namespace HollowTower.Scribe
             string body =
                 "{\"systemInstruction\":{\"parts\":[{\"text\":" + Json(SystemPrompt) + "}]}," +
                 "\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":" + Json(user) + "}]}]," +
-                "\"generationConfig\":{\"temperature\":0.8,\"maxOutputTokens\":300,\"responseMimeType\":\"application/json\",\"thinkingConfig\":{\"thinkingBudget\":0}}}";
+                "\"generationConfig\":{\"temperature\":0.8,\"maxOutputTokens\":300,\"responseMimeType\":\"application/json\",\"thinkingConfig\":{\"thinkingLevel\":\"minimal\"}}}";
 
             string url = "https://generativelanguage.googleapis.com/v1beta/models/" + UnityWebRequest.EscapeURL(model) + ":generateContent";
             var watch = Stopwatch.StartNew();
@@ -103,7 +106,7 @@ namespace HollowTower.Scribe
 
                 if (req.result != UnityWebRequest.Result.Success)
                 {
-                    Log(LastMs, "request failed: " + req.responseCode + " " + req.error);
+                    Log(LastMs, "request failed: " + req.responseCode + " " + req.error + " " + ErrorText(req.downloadHandler.text));
                     onDone?.Invoke(null);
                     yield break;
                 }
@@ -113,6 +116,17 @@ namespace HollowTower.Scribe
                 Log(LastMs, "ok, intent " + reply.intent + ", boon " + reply.boon);
                 onDone?.Invoke(reply);
             }
+        }
+
+        // 22 Dec: Google's own error message (e.g. "API key not valid"), so a failed call says why. It never holds the key.
+        private static string ErrorText(string body)
+        {
+            if (string.IsNullOrEmpty(body)) return "";
+            int i = body.IndexOf("\"message\"");
+            if (i < 0) return "";
+            int a = body.IndexOf('"', body.IndexOf(':', i) + 1);
+            int b = a < 0 ? -1 : body.IndexOf('"', a + 1);
+            return (a < 0 || b < 0) ? "" : "(" + body.Substring(a + 1, Mathf.Min(b - a - 1, 160)) + ")";
         }
 
         // ---------- the code decides: checks on what the model proposed ----------
