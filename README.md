@@ -10,6 +10,8 @@ A dark fantasy roguelite where a witch locked in a cursed prison tower fights he
 
 Repository: https://github.com/talawy7/GDSHollowTower · Engine: Unity 6 (6000.6.11f1), URP
 
+Gameplay video (2:54): [Docs/Turtles_Gameplay_Video.mp4](Docs/Turtles_Gameplay_Video.mp4)
+
 ## Quick start (from a clean Windows PC)
 1. Download `Turtles_Final_Build.zip` and unzip it anywhere (for example the Desktop). Unity does not need to be installed.
 2. **For Morgana's AI (optional):** put the file `morgana_key.txt` in the same folder as `HollowTower.exe`. For grading, this file is only in our private Uzem upload. Without it, the whole game still plays from start to end; Morgana then answers with her written lines.
