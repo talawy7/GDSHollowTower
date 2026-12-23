@@ -102,11 +102,11 @@ namespace HollowTower.Audio
             if (stepTimer <= 0f)
             {
                 stepTimer = stepInterval;
-                Sound.Play("SFX_Footstep_Stone", 0.35f, 0.08f, 0.1f);
+                Sound.PlayAt(transform.position, "SFX_Footstep_Stone", 0.35f, 0.08f, 0.1f);
             }
         }
 
-        private void OnDodge() => Sound.Play("SFX_Dodge", 0.8f);
+        private void OnDodge() => Sound.PlayAt(transform.position, "SFX_Dodge", 0.8f);
 
         private void OnSlotSelected(int slot)
         {
@@ -117,14 +117,14 @@ namespace HollowTower.Audio
         private void OnDamaged(float amount, GameObject source)
         {
             if (health.IsDead || health.Current <= 0f) return; // the death sound plays instead (OnDamaged comes just before OnDied)
-            if (amount >= health.Max * bigHitShare) Sound.Play("SFX_Player_BigHit", 0.9f, 0.04f, 0.3f);
-            else Sound.Play("SFX_Player_Hurt", 0.75f, 0.06f, 0.3f);
+            if (amount >= health.Max * bigHitShare) Sound.PlayAt(transform.position, "SFX_Player_BigHit", 0.9f, 0.04f, 0.3f);
+            else Sound.PlayAt(transform.position, "SFX_Player_Hurt", 0.75f, 0.06f, 0.3f);
         }
 
-        private void OnDied(GameObject killer) => Sound.Play("SFX_Player_Death");
+        private void OnDied(GameObject killer) => Sound.PlayAt(transform.position, "SFX_Player_Death");
 
-        private void OnChainFired(int targets) => Sound.Play("SFX_Q_ChainReaction");
+        private void OnChainFired(int targets) => Sound.PlayAt(transform.position, "SFX_Q_ChainReaction");
 
-        private void OnFusion(HollowTower.Data.ElementData a, HollowTower.Data.ElementData b) => Sound.Play("SFX_Q_FusionStrike");
+        private void OnFusion(HollowTower.Data.ElementData a, HollowTower.Data.ElementData b) => Sound.PlayAt(transform.position, "SFX_Q_FusionStrike");
     }
 }

@@ -135,7 +135,7 @@ namespace HollowTower.Run
                     MoveToReachableSpot(); // 14 Dec
                     rise = 0f;
                     bookRoot.gameObject.SetActive(true);
-                    HollowTower.Audio.Sound.Play("SFX_ExitBook_Rise", 0.9f, 0f, 0.5f); // sound
+                    HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_ExitBook_Rise", 0.9f, 0f, 0.5f); // sound
                     glow.enabled = true;
                 }
                 return;
@@ -197,7 +197,7 @@ namespace HollowTower.Run
             if (!near || used || !IsOpen || GameInput.MenuOpen || !GameInput.Interact.WasPressedThisFrame()) return;
             used = true;
             if (prompt != null) prompt.Visible = false;
-            if (UsesBook) HollowTower.Audio.Sound.Play("SFX_ExitBook_Read", 0.9f, 0f, 0.5f); // sound
+            if (UsesBook) HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_ExitBook_Read", 0.9f, 0f, 0.5f); // sound
             SpellFX.Flash(transform.position + Vector3.up * 1.5f, openColor, 6f, 8f, 0.5f);
             RunManager.Instance.CompleteFloor();
         }

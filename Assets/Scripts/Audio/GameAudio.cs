@@ -106,10 +106,17 @@ namespace HollowTower.Audio
             yield return new WaitForSecondsRealtime(3f);
             while (true)
             {
-                if (Random.value < 0.75f) Sound.Play("SFX_Water_Drip", Random.Range(0.25f, 0.45f), 0.12f);
-                else Sound.Play("SFX_Chains", 0.3f, 0.08f);
+                if (Random.value < 0.75f) Sound.PlayAt(Around(), "SFX_Water_Drip", Random.Range(0.25f, 0.45f), 0.12f);
+                else Sound.PlayAt(Around(), "SFX_Chains", 0.3f, 0.08f);
                 yield return new WaitForSecondsRealtime(Random.Range(minGap, maxGap));
             }
+        }
+
+        // 23 Dec: somewhere in the dark around the witch, a different side each time (3D)
+        private static Vector3 Around()
+        {
+            float a = Random.value * Mathf.PI * 2f;
+            return ListenerPosition + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Random.Range(4f, 9f);
         }
 
         // ---------- finding things that need sound ----------
@@ -149,7 +156,7 @@ namespace HollowTower.Audio
             foreach (var kv in new List<KeyValuePair<LevelExit, bool>>(exits))
             {
                 if (kv.Key == null) { exits.Remove(kv.Key); continue; }
-                if (kv.Key.IsOpen && !kv.Value) Sound.Play("SFX_Exit_Open");
+                if (kv.Key.IsOpen && !kv.Value) Sound.PlayAt(kv.Key.transform.position, "SFX_Exit_Open");
                 exits[kv.Key] = kv.Key.IsOpen;
             }
 
@@ -230,9 +237,9 @@ namespace HollowTower.Audio
         {
             switch (type)
             {
-                case ReactionType.Shatter: Sound.Play("SFX_Reaction_Shatter"); break;
-                case ReactionType.Overload: Sound.Play("SFX_Reaction_Overload"); break;
-                case ReactionType.ChargedFreeze: Sound.Play("SFX_Reaction_ChargedFreeze"); break;
+                case ReactionType.Shatter: Sound.PlayAt(pos, "SFX_Reaction_Shatter"); break;
+                case ReactionType.Overload: Sound.PlayAt(pos, "SFX_Reaction_Overload"); break;
+                case ReactionType.ChargedFreeze: Sound.PlayAt(pos, "SFX_Reaction_ChargedFreeze"); break;
             }
         }
 
@@ -249,8 +256,8 @@ namespace HollowTower.Audio
         public static void SpellCast(SpellPayload p)
         {
             if (p == null || p.element == null || p.fusionElement != null) return; // Fusion Strike has its own sound
-            if (p.delivery == DeliveryType.Orb) Sound.Play("SFX_Orb_Cast", 0.9f);
-            else Sound.Play($"SFX_{ElementName(p.element.type)}_Cast", p.delivery == null ? 0.55f : 0.9f, 0.06f, 0.07f);
+            if (p.delivery == DeliveryType.Orb) Sound.PlayAt(ListenerPosition, "SFX_Orb_Cast", 0.9f);
+            else Sound.PlayAt(ListenerPosition, $"SFX_{ElementName(p.element.type)}_Cast", p.delivery == null ? 0.55f : 0.9f, 0.06f, 0.07f);
         }
 
         /// <summary>The flying hum of a big spell (E abilities and Fusion Strike). Normal shots stay quiet.</summary>
@@ -261,11 +268,11 @@ namespace HollowTower.Audio
         }
 
         /// <summary>A spell hits something. explode = Nova / area spells.</summary>
-        public static void SpellImpact(SpellPayload p, bool explode)
+        public static void SpellImpact(SpellPayload p, bool explode, Vector3 at)
         {
             if (p == null || p.element == null) return;
-            if (explode) Sound.Play("SFX_Nova_Explosion", 0.9f);
-            else Sound.Play($"SFX_{ElementName(p.element.type)}_Impact", p.delivery == null ? 0.45f : 0.85f, 0.08f, 0.06f);
+            if (explode) Sound.PlayAt(at, "SFX_Nova_Explosion", 0.9f);
+            else Sound.PlayAt(at, $"SFX_{ElementName(p.element.type)}_Impact", p.delivery == null ? 0.45f : 0.85f, 0.08f, 0.06f);
         }
     }
 }

@@ -47,6 +47,7 @@ namespace HollowTower.Audio
             instance.source = go.AddComponent<AudioSource>();
             instance.source.playOnAwake = false;
             instance.source.spatialBlend = 0f;
+            instance.source.outputAudioMixerGroup = SoundManager.Group("Voice"); // 23 Dec
             instance.source.ignoreListenerPause = true;
             instance.source.pitch = Pitch;
             var reverb = go.AddComponent<AudioReverbFilter>();

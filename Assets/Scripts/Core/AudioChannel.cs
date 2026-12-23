@@ -19,7 +19,11 @@ namespace HollowTower.Core
 
         private AudioSource source;
 
-        private void Awake() => source = GetComponent<AudioSource>();
+        private void Awake()
+        {
+            source = GetComponent<AudioSource>();
+            if (source.outputAudioMixerGroup == null) source.outputAudioMixerGroup = HollowTower.Audio.SoundManager.Group(channel == AudioChannelType.Music ? "Music" : "SFX"); // 23 Dec
+        }
 
         private void Update()
         {

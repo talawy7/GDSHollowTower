@@ -62,6 +62,7 @@ namespace HollowTower.Spells
             }
             SpellVfx.Spawn(p.attack.castVfx, origin, go.transform.rotation, p.attack.vfxScale * (orb ? 1.4f : 1f), p.Color);
             if (mine) SpellFeel.Cast(origin, proj.direction, p.element, p.delivery.HasValue, orb);
+            HollowTower.Audio.GameAudio.SpellFlying(p, go.transform); // sound (23 Dec: the 3 sound lines are back, they were lost in the 5 Dec merge)
             return proj;
         }
 
@@ -119,6 +120,7 @@ namespace HollowTower.Spells
         private void Explode(Vector3 point)
         {
             SpellHit.Explode(payload, point, explosionRadius);
+            HollowTower.Audio.GameAudio.SpellImpact(payload, true, point); // sound
             SpellFeel.Impact(point, payload.element, true, payload.casterTeam == Team.Player);
             SpellFX.Hit(point, payload.Color, true);
             if (payload.fusionElement != null) { SpellFX.Hit(point, payload.fusionElement.color, true); SpellFX.Shake(SpellFX.FusionShake); }
@@ -130,6 +132,7 @@ namespace HollowTower.Spells
 
         private void Impact(Vector3 point, bool hitEnemy = false)
         {
+            HollowTower.Audio.GameAudio.SpellImpact(payload, false, point); // sound
             if (payload.casterTeam == HollowTower.Core.Team.Player) SpellFX.Hit(point, payload.Color, false);
             SpellFeel.Impact(point, payload.element, payload.delivery.HasValue || payload.fusionElement != null, payload.casterTeam == HollowTower.Core.Team.Player, hitEnemy && (payload.delivery.HasValue || payload.fusionElement != null));
             if (payload.attack.hitVfx != null)

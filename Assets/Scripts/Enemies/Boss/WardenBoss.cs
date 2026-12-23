@@ -137,7 +137,7 @@ namespace HollowTower.Enemies.Boss
             anim = GetComponent<WardenAnimator>();
             Health.OnDied += _ => Die();
             Health.OnDamaged += (a, s) => { if (anim != null) anim.Hit(); };
-            Health.OnDamaged += (a, s) => { if (!Health.IsDead) HollowTower.Audio.Sound.Play("SFX_Warden_Hurt", 0.6f, 0.06f, 1.5f); }; // sound
+            Health.OnDamaged += (a, s) => { if (!Health.IsDead) HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_Warden_Hurt", 0.6f, 0.06f, 1.5f); }; // sound
             Health.OnDamaged += (a, s) => { if (Fighting && !Health.IsDead) HollowTower.Audio.WardenVoice.Fight("VO_Warden_Hurt", 0.15f); }; // voice
         }
 
@@ -302,7 +302,7 @@ namespace HollowTower.Enemies.Boss
             yield return Teleport(middle, blast: false);
             Health.Invulnerable = true;
             if (anim != null) { anim.BigCast(); anim.Channel(2.2f); }
-            HollowTower.Audio.Sound.Play("SFX_Warden_Roar", 1f, 0f, 1f); // sound
+            HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_Warden_Roar", 1f, 0f, 1f); // sound
             HollowTower.Audio.WardenVoice.Say("VO_Warden_Phase2", 2f); // voice (after the roar)
             Color c = ColorOf(Element);
             for (int i = 0; i < 4; i++)
@@ -341,7 +341,7 @@ namespace HollowTower.Enemies.Boss
                     foreach (var s in spots) AttackTelegraph.Show(s, r, windup, transform);
                     yield return new WaitForSeconds(windup);
                     if (anim != null) anim.Slam();
-                    HollowTower.Audio.Sound.Play("SFX_Warden_Slam_Fire", 0.9f, 0.05f, 0.2f); // sound
+                    HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_Warden_Slam_Fire", 0.9f, 0.05f, 0.2f); // sound
                     foreach (var s in spots) { Explode(s, r, c); hazards.Add(BurningGround(s, r * 0.85f, PhaseTwo ? 5f : 4f)); }
                     break;
                 }
@@ -356,7 +356,7 @@ namespace HollowTower.Enemies.Boss
                     foreach (var s in spots) AttackTelegraph.Show(s, r, windup, transform);
                     yield return new WaitForSeconds(windup);
                     if (anim != null) anim.Slam();
-                    HollowTower.Audio.Sound.Play("SFX_Warden_Slam_Ice", 0.9f, 0.05f, 0.2f); // sound
+                    HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_Warden_Slam_Ice", 0.9f, 0.05f, 0.2f); // sound
                     foreach (var s in spots)
                     {
                         bool hit = Explode(s, r, c);
@@ -392,7 +392,7 @@ namespace HollowTower.Enemies.Boss
             Vector3 g = Ground(at);
             SpellVisuals.ChainArc(g + Vector3.up * 12f, g, c);
             SpellVisuals.ChainArc(g + Vector3.up * 12f + UnityEngine.Random.insideUnitSphere, g, Color.white);
-            HollowTower.Audio.Sound.Play("SFX_Warden_Slam_Lightning", 0.8f, 0.08f, 0.15f); // sound
+            HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_Warden_Slam_Lightning", 0.8f, 0.08f, 0.15f); // sound
             Explode(at, r, c);
         }
 
@@ -474,7 +474,7 @@ namespace HollowTower.Enemies.Boss
             var v = boltVfx != null && boltVfx.Length > e ? boltVfx[e] : null;
             var h = hitVfx != null && hitVfx.Length > e ? hitVfx[e] : null;
             EnemyProjectile.Spawn(origin, dir, speed, 0.35f, boltDamage, c, gameObject, v, h, 1.5f);
-            HollowTower.Audio.Sound.Play("SFX_Warden_Bolt_Cast", 0.6f, 0.08f, 0.12f); // sound (a fan of bolts = one sound)
+            HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_Warden_Bolt_Cast", 0.6f, 0.08f, 0.12f); // sound (a fan of bolts = one sound)
         }
 
         // ---------- Beam ----------
@@ -517,7 +517,7 @@ namespace HollowTower.Enemies.Boss
                 glows.Add(glow);
             }
             float warn = 1.1f * Tempo;
-            HollowTower.Audio.Sound.Play("SFX_Warden_Beam_Charge", 0.85f, 0f, 0.5f); // sound
+            HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_Warden_Beam_Charge", 0.85f, 0f, 0.5f); // sound
             HollowTower.Audio.WardenVoice.Fight("VO_Warden_Beam", 0.7f); // voice
             for (float t = 0f; t < warn && Fighting; t += Time.deltaTime)
             {
@@ -625,7 +625,7 @@ namespace HollowTower.Enemies.Boss
             float h = Mathf.Max(2f, Bounds(p).size.y);
             Vector3 top = p.transform.position;
             Vector3 low = top - Vector3.up * h;
-            HollowTower.Audio.Sound.Play("SFX_Warden_Pillar_Rise", 0.8f, 0.06f, 0.4f); // sound (several pillars = one sound)
+            HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_Warden_Pillar_Rise", 0.8f, 0.06f, 0.4f); // sound (several pillars = one sound)
             SpellFX.Sparks(top + Vector3.up * 0.2f, new Color(0.6f, 0.55f, 0.5f), 20, 4f, 0.25f, 0.7f, 1f, false);
             SpellFX.Shake(0.08f);
             for (float t = 0f; t < 1f && p != null; t += Time.deltaTime / 0.8f)
@@ -665,7 +665,7 @@ namespace HollowTower.Enemies.Boss
             foreach (var col in cols) col.enabled = false;
             Vector3 from = transform.position;
             SpellFX.Sparks(from + Vector3.up * 2.5f, c, 40, 7f, 0.25f, 0.7f);
-            HollowTower.Audio.Sound.Play("SFX_Warden_Teleport", 0.8f, 0.05f, 0.2f); // sound
+            HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_Warden_Teleport", 0.8f, 0.05f, 0.2f); // sound
             if (Fighting) HollowTower.Audio.WardenVoice.Fight("VO_Warden_Teleport", blast ? 0.6f : 0.15f); // voice
             // 18 Dec: one step back, fading out during the second half of it
             Vector3 back = -(anim != null ? anim.VisualForward : transform.forward); back.y = 0f;
@@ -756,7 +756,7 @@ namespace HollowTower.Enemies.Boss
             go.transform.position = new Vector3(inkCenter.x, groundY, inkCenter.z);
             hazards.Add(go);
             var ink = go.AddComponent<WardenInkFlood>();
-            HollowTower.Audio.Sound.Play("SFX_Warden_Ink_Rise", 0.8f, 0.04f, 0.5f); // sound
+            HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_Warden_Ink_Rise", 0.8f, 0.04f, 0.5f); // sound
             HollowTower.Audio.WardenVoice.Fight("VO_Warden_Ink", 0.7f); // voice
             ink.Init(this, inkRadius, spots, 2.2f, ColorOf(Element), warn: 2.8f * Tempo, flood: (PhaseTwo ? 5.5f : 4.5f));
             // He keeps attacking a little while the ink is up (phase 2 only).
@@ -816,7 +816,7 @@ namespace HollowTower.Enemies.Boss
             Color col = ColorOf(Element);
             SpellFX.Flash(transform.position + Vector3.up * 3f, col, 16f, 30f, 1.5f);
             foreach (var loop in GetComponentsInChildren<HollowTower.Audio.LoopEmitter>()) Destroy(loop.gameObject); // sound: hover/beam stop
-            HollowTower.Audio.Sound.Play("SFX_Warden_Death", 0.7f, 0f, 1f); // sound (a bit quieter so his last words are heard)
+            HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_Warden_Death", 0.7f, 0f, 1f); // sound (a bit quieter so his last words are heard)
             HollowTower.Audio.WardenVoice.Say("VO_Warden_Death_01", 0.3f); // voice
             SpellFX.Shake(0.6f);
             StartCoroutine(DeathBursts(col));

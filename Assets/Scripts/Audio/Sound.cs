@@ -16,10 +16,15 @@
 //   when his fight begins (WardenEncounter.Begin).
 // 21 Dec (Tala's audio design): Sound.PlayPitched() plays a one-shot at a chosen pitch (Soul Ink climbs in pitch
 //   when several come in quickly).
+// 23 Dec (Kerem, sound course): every source goes through Resources/Audio/HollowTowerMixer (Music, SFX, Ambience, UI, Voice).
+//   Sound.PlayAt() plays a sound in the world: a 3D source at that place. The "ear" (AudioListener) stands on the witch and
+//   looks the way the camera looks, so left and right on the screen are left and right in the headphones.
+//   World sounds get quieter with distance but never silent, so attack warnings off-screen are still heard.
 
 using System.Collections.Generic;
 using HollowTower.Core;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
 
 namespace HollowTower.Audio
@@ -29,6 +34,10 @@ namespace HollowTower.Audio
         /// <summary>Plays a sound effect once. Returns false if it was skipped (missing or just played).</summary>
         public static bool Play(string id, float volume = 1f, float pitchJitter = 0.04f, float minInterval = 0.05f)
             => SoundManager.Instance != null && SoundManager.Instance.PlayOneShot(id, volume, pitchJitter, minInterval);
+
+        /// <summary>23 Dec: a one-shot in the world (3D), heard from where it happens.</summary>
+        public static bool PlayAt(Vector3 position, string id, float volume = 1f, float pitchJitter = 0.04f, float minInterval = 0.05f)
+            => SoundManager.Instance != null && SoundManager.Instance.PlayOneShot(id, volume, pitchJitter, minInterval, 1f, position);
 
         /// <summary>21 Dec: a one-shot at a set pitch (1 = normal), with a tiny random wobble.</summary>
         public static bool PlayPitched(string id, float volume, float pitch, float minInterval = 0.05f)
@@ -68,6 +77,9 @@ namespace HollowTower.Audio
         private const float MusicBaseVolume = 0.55f; // music sits under the effects
 
         private SoundLibrary library;
+        private AudioListener ear; // 23 Dec
+        private static AudioMixer mixer;
+        private static readonly Dictionary<string, AudioMixerGroup> groups = new Dictionary<string, AudioMixerGroup>();
         private readonly List<AudioSource> voices = new List<AudioSource>();
         private int nextVoice;
         private readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
@@ -97,9 +109,14 @@ namespace HollowTower.Audio
             library = Resources.Load<SoundLibrary>(SoundLibrary.ResourcePath);
             if (library == null) Debug.LogWarning("[Sound] No SoundLibrary found. Use Hollow Tower > Audio > Rebuild Sound Library.");
 
+            var earObject = new GameObject("Ear");
+            earObject.transform.SetParent(transform, false);
+            ear = earObject.AddComponent<AudioListener>();
+            UseOwnEar();
+
             for (int i = 0; i < VoiceCount; i++) voices.Add(NewSource("Voice " + i));
-            musicA = NewSource("Music A"); musicA.loop = true;
-            musicB = NewSource("Music B"); musicB.loop = true;
+            musicA = NewSource("Music A"); musicA.loop = true; musicA.priority = 0; musicA.outputAudioMixerGroup = Group("Music");
+            musicB = NewSource("Music B"); musicB.loop = true; musicB.priority = 0; musicB.outputAudioMixerGroup = Group("Music");
 
             SceneManager.activeSceneChanged += OnSceneChanged;
         }
@@ -118,14 +135,83 @@ namespace HollowTower.Audio
             go.transform.SetParent(transform, false);
             var s = go.AddComponent<AudioSource>();
             s.playOnAwake = false;
-            s.spatialBlend = 0f; // top-down camera: everything is heard "on screen"
+            s.spatialBlend = 0f; // 2D until PlayAt makes it a world sound
+            s.outputAudioMixerGroup = Group("SFX"); // each sound sets its own group when it plays
+            SetWorldRolloff(s);
             return s;
         }
 
         private void OnSceneChanged(Scene from, Scene to)
         {
+            UseOwnEar();
             musicDuck = 1f;
             if (SceneMusic.TryGetValue(to.name, out string id)) PlayMusic(id, 1.5f);
+        }
+
+        // ---------- 23 Dec: mixer and 3D ----------
+
+        /// <summary>Unity plays a 3D source about 2.7 dB louder than the same one in 2D (measured): this keeps the old balance.</summary>
+        internal const float WorldLevel = 0.73f;
+
+        /// <summary>The mixer group of a sound, from its name.</summary>
+        internal static AudioMixerGroup GroupFor(string id)
+        {
+            string g = "SFX";
+            if (id.StartsWith("Music_Cell_Ambience") || id.StartsWith("Ambience_") || id.StartsWith("SFX_Torch") || id.StartsWith("SFX_Water_Drip")
+                || id.StartsWith("SFX_Chains") || id.StartsWith("SFX_Abyss")) g = "Ambience";
+            else if (id.StartsWith("Music_")) g = "Music";
+            else if (id.StartsWith("VO_") || id == "SFX_Player_Hurt") g = "Voice";
+            else if (id.StartsWith("SFX_UI_") || id.StartsWith("SFX_Menu_") || id.StartsWith("SFX_Reward_") || id.StartsWith("SFX_Upgrade_")
+                || id == "SFX_ElementSwitch" || id == "SFX_Skill_Ready" || id == "SFX_Q_Charged" || id == "SFX_SoulInk_Gain"
+                || id == "SFX_Scribe_TextBlip" || id == "SFX_Tutorial_TaskDone" || id == "SFX_DeathScreen") g = "UI";
+            return Group(g);
+        }
+
+        internal static AudioMixerGroup Group(string groupName)
+        {
+            if (groups.TryGetValue(groupName, out var found) && found != null) return found;
+            if (mixer == null) mixer = Resources.Load<AudioMixer>("Audio/HollowTowerMixer");
+            if (mixer == null) return null; // no mixer: sounds still play, straight to the speakers
+            foreach (var m in mixer.FindMatchingGroups(groupName))
+                if (m.name == groupName) return groups[groupName] = m;
+            return null;
+        }
+
+        // One-shots in the world: full volume within 6 m, down to 45 % at 40 m, never silent.
+        private static void SetWorldRolloff(AudioSource s)
+        {
+            s.rolloffMode = AudioRolloffMode.Custom;
+            s.maxDistance = 40f;
+            s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(new Keyframe(0f, 1f, 0f, 0f), new Keyframe(0.15f, 1f, 0f, 0f), new Keyframe(1f, 0.45f, 0f, 0f)));
+            Soften(s);
+        }
+
+        /// <summary>No pitch bending when things move fast, and close sounds don't jump hard from ear to ear.</summary>
+        internal static void Soften(AudioSource s)
+        {
+            s.dopplerLevel = 0f;
+            s.spread = 70f;
+        }
+
+        /// <summary>Height doesn't count, only the distance on the floor.</summary>
+        internal static Vector3 OnEarHeight(Vector3 p)
+        {
+            p.y = GameAudio.ListenerPosition.y;
+            return p;
+        }
+
+        // Unity allows one listener: ours. The ones on the scene cameras are switched off.
+        private void UseOwnEar()
+        {
+            foreach (var l in FindObjectsByType<AudioListener>())
+                if (l != ear) l.enabled = false;
+        }
+
+        private void LateUpdate()
+        {
+            ear.transform.position = GameAudio.ListenerPosition;
+            var cam = Camera.main;
+            if (cam != null) ear.transform.rotation = Quaternion.Euler(0f, cam.transform.eulerAngles.y, 0f);
         }
 
         // ---------- sound effects ----------
@@ -139,7 +225,7 @@ namespace HollowTower.Audio
             return clip;
         }
 
-        internal bool PlayOneShot(string id, float volume, float pitchJitter, float minInterval, float basePitch = 1f)
+        internal bool PlayOneShot(string id, float volume, float pitchJitter, float minInterval, float basePitch = 1f, Vector3? at = null)
         {
             float now = Time.unscaledTime;
             if (lastPlayed.TryGetValue(id, out float last) && now - last < minInterval) return false;
@@ -161,6 +247,9 @@ namespace HollowTower.Audio
             s.clip = clip;
             s.volume = Mathf.Clamp01(volume * clipVolume * GameSettings.SfxVolume);
             s.pitch = basePitch + Random.Range(-pitchJitter, pitchJitter);
+            s.outputAudioMixerGroup = GroupFor(id);
+            s.spatialBlend = at.HasValue ? 1f : 0f;
+            if (at.HasValue) { s.transform.position = OnEarHeight(at.Value); s.volume *= WorldLevel; }
             s.Play();
             return true;
         }
@@ -173,7 +262,7 @@ namespace HollowTower.Audio
             var go = new GameObject("Loop " + id);
             go.transform.SetParent(owner, false);
             var e = go.AddComponent<LoopEmitter>();
-            e.Begin(clip, volume * clipVolume, hearRange);
+            e.Begin(clip, volume * clipVolume, hearRange, GroupFor(id));
             return e;
         }
 
@@ -190,6 +279,7 @@ namespace HollowTower.Audio
             if (clip != null)
             {
                 next.clip = clip;
+                next.outputAudioMixerGroup = GroupFor(id);
                 next.volume = 0f;
                 next.Play();
                 musicCurrent = next;

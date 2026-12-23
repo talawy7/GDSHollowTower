@@ -33,7 +33,7 @@ namespace HollowTower.Enemies
 
         public static AttackTelegraph Show(Vector3 center, float radius, float duration, Transform owner)
         {
-            HollowTower.Audio.Sound.Play("SFX_Telegraph_Warning", 0.45f, 0.05f, 0.3f); // sound
+            HollowTower.Audio.Sound.PlayAt(center, "SFX_Telegraph_Warning", 0.45f, 0.05f, 0.3f); // sound
             var go = new GameObject("AttackTelegraph");
             var tg = go.AddComponent<AttackTelegraph>();
             tg.radius = radius;

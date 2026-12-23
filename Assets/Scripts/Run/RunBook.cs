@@ -68,7 +68,7 @@ namespace HollowTower.Run
             if (RunManager.Exists && RunManager.Instance.InRun) return;
             used = true;
             prompt.Visible = false;
-            HollowTower.Audio.Sound.Play("SFX_RunBook_Open", 0.9f, 0.03f); // 21 Dec
+            HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_RunBook_Open", 0.9f, 0.03f); // 21 Dec
             RunManager.Instance.StartRun();
         }
     }

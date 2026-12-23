@@ -92,7 +92,7 @@ namespace HollowTower.Enemies
                 else SpellVisuals.Burst(at, color, 0.8f);
                 HadesFeel.EnemyShotLand(at, soul); // 21 Dec
                 var archer = owner != null ? owner.GetComponent<SkeletonEnemy>() : null; // sound
-                if (archer != null && archer.kind == SkeletonKind.Archer) HollowTower.Audio.Sound.Play("SFX_Arrow_Impact", 0.6f, 0.1f, 0.08f); // sound
+                if (archer != null && archer.kind == SkeletonKind.Archer) HollowTower.Audio.Sound.PlayAt(at, "SFX_Arrow_Impact", 0.6f, 0.1f, 0.08f); // sound
                 End();
                 return;
             }

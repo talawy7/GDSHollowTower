@@ -56,7 +56,7 @@ namespace HollowTower.Enemies.Boss
 
         private void Start()
         {
-            HollowTower.Audio.Sound.Play("SFX_SoulHeart_Appear", 0.7f, 0.05f, 0.3f); // sound
+            HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_SoulHeart_Appear", 0.7f, 0.05f, 0.3f); // sound
             HollowTower.Audio.Sound.Loop("SFX_SoulHeart_Loop", transform, 8f, 0.4f); // sound (stops when the heart is gone)
             float ground = SpellVisuals.GroundBelow(transform.position + Vector3.up).y;
             transform.position = new Vector3(transform.position.x, ground, transform.position.z);
@@ -140,7 +140,7 @@ namespace HollowTower.Enemies.Boss
         {
             taken = true;
             playerHealth.Heal(playerHealth.Max * healFraction);
-            HollowTower.Audio.Sound.Play("SFX_SoulHeart_Pickup", 0.85f, 0.03f, 0.2f); // sound
+            HollowTower.Audio.Sound.PlayAt(transform.position, "SFX_SoulHeart_Pickup", 0.85f, 0.03f, 0.2f); // sound
             HollowTower.Audio.WardenVoice.Fight("VO_Warden_Heal_01", 0.6f); // sound: "Lick your wounds."
             Vector3 p = player.position + Vector3.up;
             SpellFX.Flash(p, Crimson, 6f, 6f, 0.5f);

@@ -67,6 +67,7 @@ namespace HollowTower.UI
             source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
+            source.outputAudioMixerGroup = HollowTower.Audio.SoundManager.Group("SFX"); // 23 Dec: through the mixer
             source.ignoreListenerPause = false;
             beat = MakeHeartbeat();
         }

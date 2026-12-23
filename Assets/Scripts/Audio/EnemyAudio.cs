@@ -1,5 +1,6 @@
 // AI-assisted: Claude (Anthropic) wrote the first version of this script.
 // Team changes: (none yet)
+// 23 Dec (Kerem): these are 3D sounds at the enemy (Sound.PlayAt).
 // 13 Dec (Kerem): skeletons too - spotting the witch, melee swing, hurt, death (their special attacks play
 // their own sounds in SkeletonEnemy). 14 Dec: skeleton footsteps too.
 //
@@ -48,7 +49,7 @@ namespace HollowTower.Audio
         {
             lastState = EnemyState.Idle; // wave enemies start already chasing: they still "spot" the witch
             lastPos = transform.position;
-            if (enemy != null && enemy.IsElite) Sound.Play("SFX_Elite_Spawn", 0.9f, 0f, 1f);
+            if (enemy != null && enemy.IsElite) Sound.PlayAt(transform.position, "SFX_Elite_Spawn", 0.9f, 0f, 1f);
             if (kind == Kind.Ghost) Sound.Loop("SFX_Ghost_Idle_Loop", transform, 10f, 0.35f);
         }
 
@@ -71,9 +72,9 @@ namespace HollowTower.Audio
             if (state != lastState)
             {
                 if (lastState == EnemyState.Idle && state == EnemyState.Chase && kind == Kind.Goblin)
-                    Sound.Play("SFX_Goblin_Alert", 0.7f, 0.08f, 1.5f); // a goblin spots the witch
+                    Sound.PlayAt(transform.position, "SFX_Goblin_Alert", 0.7f, 0.08f, 1.5f); // a goblin spots the witch
                 if (lastState == EnemyState.Idle && state == EnemyState.Chase && kind == Kind.Skeleton)
-                    Sound.Play("SFX_Skeleton_Alert", 0.7f, 0.08f, 1.5f);
+                    Sound.PlayAt(transform.position, "SFX_Skeleton_Alert", 0.7f, 0.08f, 1.5f);
                 if (state == EnemyState.Attack) Attack();
                 lastState = state;
             }
@@ -81,8 +82,8 @@ namespace HollowTower.Audio
             if (status == null) status = GetComponent<StatusEffects>();
             if (status != null)
             {
-                if (status.IsFrozen && !wasFrozen) Sound.Play("SFX_Enemy_Frozen", 0.7f, 0.06f, 0.15f);
-                if (status.IsStunned && !wasStunned) Sound.Play("SFX_Enemy_Stunned", 0.6f, 0.06f, 0.15f);
+                if (status.IsFrozen && !wasFrozen) Sound.PlayAt(transform.position, "SFX_Enemy_Frozen", 0.7f, 0.06f, 0.15f);
+                if (status.IsStunned && !wasStunned) Sound.PlayAt(transform.position, "SFX_Enemy_Stunned", 0.6f, 0.06f, 0.15f);
                 wasFrozen = status.IsFrozen;
                 wasStunned = status.IsStunned;
             }
@@ -95,12 +96,12 @@ namespace HollowTower.Audio
         {
             switch (kind)
             {
-                case Kind.Goblin: Sound.Play("SFX_Goblin_Attack", 0.7f, 0.08f, 0.1f); break;
-                case Kind.Knight: Sound.Play("SFX_Knight_Attack", 0.85f, 0.05f, 0.1f); break;
-                case Kind.Ghost: Sound.Play("SFX_Ghost_Attack", 0.7f, 0.06f, 0.1f); break;
+                case Kind.Goblin: Sound.PlayAt(transform.position, "SFX_Goblin_Attack", 0.7f, 0.08f, 0.1f); break;
+                case Kind.Knight: Sound.PlayAt(transform.position, "SFX_Knight_Attack", 0.85f, 0.05f, 0.1f); break;
+                case Kind.Ghost: Sound.PlayAt(transform.position, "SFX_Ghost_Attack", 0.7f, 0.06f, 0.1f); break;
                 case Kind.Skeleton: // archers and mages play their own shooting sound
                     var sk = (SkeletonEnemy)enemy;
-                    if (sk.kind != SkeletonKind.Archer && sk.kind != SkeletonKind.Mage) Sound.Play("SFX_Skeleton_Attack", 0.75f, 0.06f, 0.1f);
+                    if (sk.kind != SkeletonKind.Archer && sk.kind != SkeletonKind.Mage) Sound.PlayAt(transform.position, "SFX_Skeleton_Attack", 0.75f, 0.06f, 0.1f);
                     break;
             }
         }
@@ -111,10 +112,10 @@ namespace HollowTower.Audio
             hurtCooldown = 0.35f; // burns and shocks tick often: don't yelp every tick
             switch (kind)
             {
-                case Kind.Goblin: Sound.Play("SFX_Goblin_Hurt", 0.6f, 0.1f, 0.08f); break;
-                case Kind.Knight: Sound.Play("SFX_Knight_ArmorHit", 0.6f, 0.08f, 0.08f); break;
-                case Kind.Ghost: Sound.Play("SFX_Ghost_Hurt", 0.6f, 0.08f, 0.08f); break;
-                case Kind.Skeleton: Sound.Play("SFX_Skeleton_Hurt", 0.6f, 0.08f, 0.08f); break;
+                case Kind.Goblin: Sound.PlayAt(transform.position, "SFX_Goblin_Hurt", 0.6f, 0.1f, 0.08f); break;
+                case Kind.Knight: Sound.PlayAt(transform.position, "SFX_Knight_ArmorHit", 0.6f, 0.08f, 0.08f); break;
+                case Kind.Ghost: Sound.PlayAt(transform.position, "SFX_Ghost_Hurt", 0.6f, 0.08f, 0.08f); break;
+                case Kind.Skeleton: Sound.PlayAt(transform.position, "SFX_Skeleton_Hurt", 0.6f, 0.08f, 0.08f); break;
             }
         }
 
@@ -122,10 +123,10 @@ namespace HollowTower.Audio
         {
             switch (kind)
             {
-                case Kind.Goblin: Sound.Play("SFX_Goblin_Death", 0.8f, 0.08f, 0.08f); break;
-                case Kind.Knight: Sound.Play("SFX_Knight_Death", 0.9f, 0.05f, 0.08f); break;
-                case Kind.Ghost: Sound.Play("SFX_Ghost_Death", 0.8f, 0.06f, 0.08f); break;
-                case Kind.Skeleton: Sound.Play("SFX_Skeleton_Death", 0.8f, 0.06f, 0.08f); break;
+                case Kind.Goblin: Sound.PlayAt(transform.position, "SFX_Goblin_Death", 0.8f, 0.08f, 0.08f); break;
+                case Kind.Knight: Sound.PlayAt(transform.position, "SFX_Knight_Death", 0.9f, 0.05f, 0.08f); break;
+                case Kind.Ghost: Sound.PlayAt(transform.position, "SFX_Ghost_Death", 0.8f, 0.06f, 0.08f); break;
+                case Kind.Skeleton: Sound.PlayAt(transform.position, "SFX_Skeleton_Death", 0.8f, 0.06f, 0.08f); break;
             }
             foreach (var loop in GetComponentsInChildren<LoopEmitter>()) Destroy(loop.gameObject);
         }
@@ -143,7 +144,7 @@ namespace HollowTower.Audio
 
             // Only knights near the witch clank, so a big group doesn't sound like a factory.
             if (Vector3.Distance(transform.position, GameAudio.ListenerPosition) < 12f)
-                Sound.Play(stepId, 0.35f, 0.08f, 0.15f);
+                Sound.PlayAt(transform.position, stepId, 0.35f, 0.08f, 0.15f);
         }
     }
 }
